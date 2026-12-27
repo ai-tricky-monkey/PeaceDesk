@@ -1,0 +1,39 @@
+PeaceDesk
+Copyright (C) 2026 ai-tricky-monkey (https://github.com/ai-tricky-monkey/PeaceDesk)
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, version 3 of the License only.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public
+License for more details.
+
+SPDX-License-Identifier: AGPL-3.0-only
+See the LICENSE file in the root of the repository for the full license text.
+
+NAMES AND ICONS
+---------------
+The names "PeaceDesk" and "PeaceDeskHost" and the application icons are not
+part of the license. It gives you no right to use them as marks of your own
+(AGPL-3.0, sections 7(c) and 7(e)). Unmodified copies may keep them. If you
+release a modified version, give it another name and another icon, so that
+nobody takes it for a release from ai-tricky-monkey. You may always say that
+your version is based on PeaceDesk.
+
+THIRD-PARTY SOFTWARE
+--------------------
+PeaceDesk.app and PeaceDeskDemo.app include code written by other people,
+under its own licenses. See THIRD_PARTY_NOTICES.md.
+
+SEPARATE LICENSING
+------------------
+The copyright holder may also offer this software under other terms.
+
+CONTRIBUTIONS
+-------------
+By submitting a pull request or a patch you confirm that the work is your own,
+or that you have the right to submit it. You agree that it is released under
+AGPL-3.0-only, and that the copyright holder may also release it under other
+terms as part of PeaceDesk.

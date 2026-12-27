@@ -1,0 +1,40 @@
+name: 想要的功能 / Feature request
+description: 你想做、现在做不到的事。 / Something you want to do and can't do yet.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        有两样不会做：账号和中转服务器；在 `PeaceDesk.app` 里录屏、监听端口、模拟键盘鼠标。原因写在 [CONTRIBUTING.md](https://github.com/ai-tricky-monkey/PeaceDesk/blob/main/CONTRIBUTING.md#中文) 里。
+
+        Two things won't be added: accounts or relay servers, and anything in `PeaceDesk.app` that records the screen, listens for network connections or simulates the keyboard and mouse. [CONTRIBUTING.md](https://github.com/ai-tricky-monkey/PeaceDesk/blob/main/CONTRIBUTING.md) explains why.
+
+        不要贴真实的 IP 地址、电脑名和用户名。 / Leave out real IP addresses, computer names and user names.
+
+  - type: textarea
+    id: situation
+    attributes:
+      label: 你想做什么 / What you want to do
+      description: 说具体的一次：当时在用哪台 Mac，要做什么，卡在哪一步。 / Describe one real situation. Which Mac were you using, what did you need, and where did you get stuck?
+    validations:
+      required: true
+
+  - type: textarea
+    id: today
+    attributes:
+      label: 现在怎么办的 / What you do today
+      description: 绕过去的办法，或者换了哪个软件来做。 / Your workaround, or the other app you use for it.
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: 你觉得怎么做好 / How it could work
+      description: 有想法就写，没有就空着。 / Leave it empty if you have no idea yet.
+
+  - type: checkboxes
+    id: private
+    attributes:
+      label: 提交之前 / Before you submit
+      options:
+        - label: 我看过一遍，上面没有真实的 IP 地址和名字。 / I checked that nothing above contains a real IP address or name.
+          required: true

@@ -1,0 +1,3 @@
+import PeaceDeskHostKit
+
+HostApplication.run()

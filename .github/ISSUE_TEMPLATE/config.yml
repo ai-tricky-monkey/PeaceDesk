@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全问题 / Security problem
+    url: https://github.com/ai-tricky-monkey/PeaceDesk/security/advisories/new
+    about: 私下报告，不要开公开的 issue。 / Report it privately, not in a public issue.
+  - name: 连不上，或者不会用 / Can't connect, or not sure how it works
+    url: https://github.com/ai-tricky-monkey/PeaceDesk#readme
+    about: 先看 README，常见的几种情况都有办法。 / Start with the README. It covers the common cases.

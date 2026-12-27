@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key><string>zh-Hans</string>
+	<key>CFBundleDisplayName</key><string>PeaceDeskHost</string>
+	<key>CFBundleExecutable</key><string>PeaceDeskHost</string>
+	<key>CFBundleIconFile</key><string>PeaceDeskHost</string>
+	<key>CFBundleIdentifier</key><string>io.peacedesk.host</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundleName</key><string>PeaceDeskHost</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>0.9.0</string>
+	<key>CFBundleVersion</key><string>1</string>
+	<key>LSMinimumSystemVersion</key><string>26.0</string>
+	<key>LSUIElement</key><true/>
+	<key>NSBonjourServices</key><array><string>_peacedesk._tcp</string></array>
+	<key>NSDesktopFolderUsageDescription</key><string>让已配对的 Mac 取回这里的文件，也把发来的文件存到「下载」里。</string>
+	<key>NSDocumentsFolderUsageDescription</key><string>让已配对的 Mac 取回这里的文件，也把发来的文件存到「下载」里。</string>
+	<key>NSDownloadsFolderUsageDescription</key><string>让已配对的 Mac 取回这里的文件，也把发来的文件存到「下载」里。</string>
+	<key>NSHighResolutionCapable</key><true/>
+	<key>NSLocalNetworkUsageDescription</key><string>让同一局域网里已配对的 Mac 能发现并控制这台 Mac。</string>
+	<key>NSNetworkVolumesUsageDescription</key><string>让已配对的 Mac 取回这里的文件，也把发来的文件存到「下载」里。</string>
+	<key>NSPrincipalClass</key><string>NSApplication</string>
+	<key>NSRemovableVolumesUsageDescription</key><string>让已配对的 Mac 取回这里的文件，也把发来的文件存到「下载」里。</string>
+	<key>NSSupportsAutomaticTermination</key><false/>
+	<key>NSSupportsSuddenTermination</key><false/>
+</dict>
+</plist>

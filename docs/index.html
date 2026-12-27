@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PeaceDesk：一台 Mac 控制另一台 Mac</title>
+  <meta name="description" content="一台 Mac 控制另一台 Mac，两台直接连。打开就是那台 Mac 的桌面，⌘Tab 也归它；断开就锁屏。免费，源码公开，不用注册账号。要 Apple 芯片和 macOS 26 以上。0.9.0 预览版。">
+  <link rel="canonical" href="https://ai-tricky-monkey.github.io/PeaceDesk/">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FBFCFE" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0A0C10" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PeaceDesk">
+  <meta property="og:title" content="PeaceDesk：一台 Mac 控制另一台 Mac，两台直接连">
+  <meta property="og:description" content="打开就是那台 Mac 的桌面，画面一出来就能打字，断开就锁屏。免费，源码公开，不用注册账号。0.9.0 预览版。">
+  <meta property="og:url" content="https://ai-tricky-monkey.github.io/PeaceDesk/">
+  <meta property="og:image" content="https://ai-tricky-monkey.github.io/PeaceDesk/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PeaceDesk：一台 Mac 控制另一台 Mac。下面画着两台 Mac，屏幕上是同一个桌面">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>
+    // 画第一笔之前就定好外观和语言，免得闪一下。
+    (function () {
+      var root = document.documentElement, saved = function (key) { try { return localStorage.getItem(key); } catch (e) { return null; } };
+      root.classList.add("js");
+      var theme = saved("peacedesk_site_theme");
+      if (theme === "light" || theme === "dark") root.setAttribute("data-theme", theme);
+      var lang = (location.search.match(/[?&]lang=(zh|en)\b/) || [])[1] || saved("peacedesk_site_lang");
+      if (lang !== "zh" && lang !== "en") {
+        var wanted = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"]).map(function (l) { return l.slice(0, 2).toLowerCase(); });
+        lang = wanted.filter(function (l) { return l === "zh" || l === "en"; })[0] || "en";
+      }
+      root.setAttribute("data-lang", lang);
+      if (lang === "en") { root.classList.add("switching"); setTimeout(function () { root.classList.remove("switching"); }, 1500); }
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main" data-i18n="skip">跳到正文</a>
+
+<header class="site-header" id="top">
+  <div class="container header-inner">
+    <a class="brand" href="#top">
+      <img src="assets/icon.png" width="512" height="512" alt="">
+      <span>PeaceDesk</span>
+      <span class="brand-ver" data-i18n="version">0.9.0 预览版</span>
+    </a>
+    <nav class="nav-links" aria-label="这一页的内容" data-i18n-attr="aria-label:nav_label">
+      <a href="#try" data-i18n="nav_try">试一试</a>
+      <a href="#features" data-i18n="nav_features">功能</a>
+      <a href="#security" data-i18n="nav_security">安全</a>
+      <a href="#compare" data-i18n="nav_compare">对比</a>
+      <a href="#start" data-i18n="nav_start">怎么装</a>
+      <a href="#status" data-i18n="nav_status">进展</a>
+      <a href="#faq" data-i18n="nav_faq">常见问题</a>
+    </nav>
+    <div class="header-actions">
+      <button class="pill-btn needs-js" id="lang-toggle" type="button" lang="en" aria-label="Switch to English">EN</button>
+      <button class="pill-btn icon-only needs-js" id="theme-toggle" type="button" aria-label="切换到深色">
+        <svg class="moon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M16.6 12.3A7 7 0 0 1 7.7 3.4a7 7 0 1 0 8.9 8.9Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <svg class="sun" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v1.5M10 16.3v1.5M2.2 10h1.5M16.3 10h1.5M4.5 4.5l1 1M14.5 14.5l1 1M4.5 15.5l1-1M14.5 5.5l1-1"/></g></svg>
+      </button>
+      <a class="pill-btn wide-only" href="https://github.com/ai-tricky-monkey/PeaceDesk">GitHub</a>
+      <details class="nav-menu" id="nav-menu">
+        <summary class="pill-btn" data-i18n="nav_menu">目录</summary>
+        <nav aria-label="这一页的内容" data-i18n-attr="aria-label:nav_label">
+          <a href="#try" data-i18n="nav_try">试一试</a>
+          <a href="#features" data-i18n="nav_features">功能</a>
+          <a href="#security" data-i18n="nav_security">安全</a>
+          <a href="#compare" data-i18n="nav_compare">对比</a>
+          <a href="#start" data-i18n="nav_start">怎么装</a>
+          <a href="#status" data-i18n="nav_status">进展</a>
+          <a href="#faq" data-i18n="nav_faq">常见问题</a>
+          <a href="#download" data-i18n="nav_download">下载</a>
+          <a href="https://github.com/ai-tricky-monkey/PeaceDesk">GitHub</a>
+        </nav>
+      </details>
+      <a class="btn btn-primary btn-sm" href="#download" data-i18n="nav_download">下载</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <noscript><p class="fine center no-english" lang="en">The English version needs JavaScript. The same information is in the <a href="https://github.com/ai-tricky-monkey/PeaceDesk#readme">README</a>.</p></noscript>
+
+  <!-- 首屏 -->
+  <section class="hero">
+    <div class="container hero-in">
+      <img class="hero-icon" src="assets/icon.png" width="512" height="512" alt="PeaceDesk 的图标：蓝底，一台显示器，中间一个鼠标箭头" data-i18n-attr="alt:alt_icon">
+      <p class="hero-tag"><a href="#status"><b data-i18n="version">0.9.0 预览版</b><span data-i18n="hero_tag">还没有在两台真机之间<span class="nb">完整连过</span></span></a></p>
+      <h1 data-i18n="h1">一台 Mac <wbr>控制<wbr>另一台 Mac。<br>两台直接连。</h1>
+      <p class="hero-sub" data-i18n="hero_sub"><span class="nb">打开就是那台 Mac 的桌面，</span><span class="nb">画面一出来就能打字。</span><span class="nb">⌘Tab 这类快捷键也归它，</span><span class="nb">关掉窗口就是断开。</span></p>
+      <div class="get-row">
+        <a class="get get-here" href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDesk.zip">
+          <strong data-i18n="get_here">下载 PeaceDesk</strong>
+          <span data-i18n="get_here_where">装在你拿来控制的 Mac 上<i class="eg">，例如随身的 MacBook Pro</i></span>
+        </a>
+        <a class="get get-there" href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskHost.zip">
+          <strong data-i18n="get_there">下载 PeaceDeskHost</strong>
+          <span data-i18n="get_there_where">装在要被控制的 Mac 上<i class="eg">，例如书房的 Mac mini</i></span>
+        </a>
+      </div>
+      <p class="hero-note" data-i18n="hero_note">两个都要装，一台一个。<span class="nb">两台都要 Apple 芯片、</span><span class="nb">macOS 26 以上，</span><span class="nb">连着同一个局域网，</span>或者同一个私有网络。<br><b class="nb">现在是预览版</b>，第一次打开会被系统拦下。<span class="go"><a href="#status">做到哪一步了</a><a href="#start">先看怎么装</a></span></p>
+    </div>
+    <div class="stage">
+      <picture>
+        <source srcset="assets/hero-dark.webp" media="(prefers-color-scheme: dark)" id="hero-dark">
+        <img class="shot" src="assets/hero-light.webp" width="2400" height="1604" fetchpriority="high" alt="PeaceDesk 的窗口，标题是「书房的 Mac mini」，里面是那台 Mac 的整个桌面" data-i18n-attr="alt:alt_hero">
+      </picture>
+      <script>
+        // 手动选过外观的，图也跟着，不等脚本加载完。
+        (function () { var t = document.documentElement.getAttribute("data-theme"); if (t) document.getElementById("hero-dark").media = t === "dark" ? "all" : "not all"; })();
+      </script>
+      <p class="fine center" data-i18n="hero_cap">这一页的图都用演示数据，不是真机截屏，<span class="nb">也不是真机上测出来的结果。</span></p>
+    </div>
+    <div class="container">
+      <dl class="facts">
+        <div><dt data-i18n="fact1_t">断开就锁屏</dt><dd data-i18n="fact1_d">旁边有人的话，<span class="nb">还能把那台的屏幕遮黑。</span></dd></div>
+        <div><dt data-i18n="fact2_t">活停下来就叫你</dt><dd data-i18n="fact2_d">终端里的活忙了一阵停下来，<span class="nb">你这台弹一条通知。</span></dd></div>
+        <div><dt data-i18n="fact3_t">免费，源码公开</dt><dd data-i18n="fact3_d">不分会员，没有账号，<span class="nb">也没有我们的服务器。</span></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 能动手的演示 -->
+  <section class="sec alt" id="try" aria-labelledby="try-h">
+    <div class="container">
+      <div class="head">
+        <h2 id="try-h" data-i18n="try_h">窗口就是那台 Mac。</h2>
+        <p data-i18n="try_p">这里画了两台 Mac，一台是你拿来控制的，一台是要被控制的。<span class="needs-js">点一下窗口里的便笺，打几个字看看。</span></p>
+      </div>
+
+      <div class="acts needs-js" role="group" aria-label="看看会发生什么" data-i18n-attr="aria-label:acts_label">
+        <button type="button" class="act" data-act="cut" aria-pressed="false" data-i18n="act_cut">断网</button>
+        <button type="button" class="act" data-act="lock" aria-pressed="false" data-i18n="act_lock">锁屏</button>
+        <button type="button" class="act" data-act="cover" aria-pressed="false" data-i18n="act_cover">遮住那台的屏幕</button>
+        <button type="button" class="act" data-act="mini" aria-pressed="false" data-i18n="act_mini">小窗</button>
+        <button type="button" class="act" data-act="close" aria-pressed="false" data-i18n="act_close">关掉窗口</button>
+      </div>
+      <p class="say" id="say" role="status">窗口里写着「点一下画面继续」，说明键盘还在你这边。</p>
+
+      <div class="demo" id="demo" data-conn="on">
+        <figure class="here">
+          <div class="book">
+            <div class="lid">
+              <div class="glass" id="own-screen">
+                <div class="own" aria-hidden="true">
+                  <div class="own-bar"><b></b><i></i><i></i><i></i></div>
+                  <div class="own-doc"><div class="lights"><i></i><i></i><i></i></div><p></p><p></p><p></p><p></p><p></p><p></p><p></p></div>
+                </div>
+
+                <div class="pd" id="pd" tabindex="-1">
+                  <div class="pd-bar">
+                    <div class="lights"><button type="button" id="pd-close" aria-label="关闭窗口" data-i18n-attr="aria-label:d_close"></button><i></i><i></i></div>
+                    <div class="pd-name"><b data-i18n="d_mac">书房的 Mac mini</b><span id="pd-sub">点一下画面继续</span></div>
+                    <div class="pd-tools" aria-hidden="true">
+                      <i><svg viewBox="0 0 26 16"><path d="M2 3.8h7.4M12.6 3.8H15M2 8h2.2M7.4 8H15M2 12.2h7.4M12.6 12.2H15"/><circle cx="11" cy="3.8" r="1.6"/><circle cx="5.8" cy="8" r="1.6"/><circle cx="11" cy="12.2" r="1.6"/><path d="m19.4 6.8 2.4 2.4 2.4-2.4"/></svg></i>
+                      <i><svg viewBox="0 0 38 16"><path d="M1.6 12V4.1c0-.7.5-1.2 1.2-1.2h2.9L7.1 4.4h5.6c.7 0 1.2.5 1.2 1.2V12c0 .7-.5 1.2-1.2 1.2H2.8c-.7 0-1.2-.5-1.2-1.2Z"/><path d="M3.4 6.7h8.7"/><rect x="23.4" y="2.9" width="13" height="10.3" rx="1.5"/><path d="m25.8 5.7 1.8 1.4-1.8 1.4M29.2 8.9h2.4"/></svg></i>
+                      <i><svg viewBox="0 0 26 16"><path class="dots" d="M3 8h.01M8 8h.01M13 8h.01"/><path d="m19.4 6.8 2.4 2.4 2.4-2.4"/></svg></i>
+                    </div>
+                  </div>
+                  <div class="pd-pic">
+                    <div class="desk" id="desk-here">
+                      <div class="desk-bar" aria-hidden="true"><b data-i18n="d_app">便笺</b><span data-i18n="d_menu1">文件</span><span data-i18n="d_menu2">编辑</span><span data-i18n="d_menu3">窗口</span><time data-clock>9:41:07</time></div>
+                      <div class="job" aria-hidden="true"><div class="lights"><i></i><i></i><i></i></div><p><b>shop</b> % make</p><p data-job>编译 214 / 480</p><div class="meter"><i data-meter></i></div></div>
+                      <div class="note"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+                        <textarea id="note" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="那台 Mac 上的便笺" data-i18n-attr="aria-label:d_note_label">今天
+1. 把测试跑完
+2. </textarea>
+                      </div>
+                      <div class="lock" aria-hidden="true"><time data-lock-clock>9:41</time><span data-lock-date></span><i class="face"></i><i class="field"></i></div>
+                    </div>
+                    <div class="tip" id="pd-tip" hidden><span id="pd-tip-text"></span><button type="button" id="pd-unlock" data-i18n="d_unlock">按指纹解锁</button></div>
+                    <div class="veil" id="pd-veil" hidden>
+                      <div class="card">
+                        <i class="spinner" aria-hidden="true"></i>
+                        <b id="card-title">连接断了，正在重连</b>
+                        <p id="card-text">画面停在断开前的样子。</p>
+                        <p class="count" id="card-count"></p>
+                        <div class="card-btns"><button type="button" id="card-leave" data-i18n="d_leave">断开</button><button type="button" class="blue" id="card-retry" data-i18n="d_retry">现在重试</button></div>
+                      </div>
+                    </div>
+                    <button type="button" class="mini-cover" id="mini-cover" hidden title="双击回到原来的大小" aria-label="小窗。双击回到原来的大小" data-i18n-attr="title:d_mini_tip;aria-label:d_mini_label"></button>
+                  </div>
+                </div>
+
+                <div class="macs" id="macs" hidden>
+                  <div class="pd-bar"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><div class="pd-name"><b data-i18n="d_macs">我的 Mac</b></div></div>
+                  <div class="macs-body">
+                    <i class="box" aria-hidden="true"></i>
+                    <b data-i18n="d_mac">书房的 Mac mini</b>
+                    <span class="ready" data-i18n="d_ready">可以连接</span>
+                    <button type="button" class="blue" id="macs-connect" data-i18n="d_connect">连接</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="deck"></div>
+          </div>
+          <figcaption><img src="assets/icon.png" width="512" height="512" alt=""><span><b data-i18n="here_name">你拿来控制的 Mac</b><small>PeaceDesk</small></span></figcaption>
+        </figure>
+
+        <figure class="there">
+          <div class="display">
+            <div class="wire" aria-hidden="true"></div>
+            <div class="panel">
+              <div class="glass">
+                <div class="desk" id="desk-there" aria-hidden="true">
+                  <div class="desk-bar"><b data-i18n="d_app">便笺</b><span data-i18n="d_menu1">文件</span><span data-i18n="d_menu2">编辑</span><span data-i18n="d_menu3">窗口</span><time data-clock>9:41:07</time></div>
+                  <div class="job"><div class="lights"><i></i><i></i><i></i></div><p><b>shop</b> % make</p><p data-job>编译 214 / 480</p><div class="meter"><i data-meter></i></div></div>
+                  <div class="note"><div class="lights"><i></i><i></i><i></i></div><div class="mirror" id="mirror">今天
+1. 把测试跑完
+2. </div></div>
+                  <div class="lock"><time data-lock-clock>9:41</time><span data-lock-date></span><i class="face"></i><i class="field"></i></div>
+                </div>
+                <button type="button" class="black" id="there-cover" hidden><span data-i18n="d_black">这台 Mac 正在被远程使用。<br>连按 3 次 Esc，或快速点 3 下鼠标，可以收回；收回后会锁屏。</span></button>
+              </div>
+            </div>
+            <div class="neck"></div><div class="foot"></div>
+            <div class="mini-box"></div>
+          </div>
+          <figcaption><img src="assets/icon-host.png" width="512" height="512" alt=""><span><b data-i18n="d_mac">书房的 Mac mini</b><small>PeaceDeskHost</small></span></figcaption>
+        </figure>
+      </div>
+
+      <p class="fine center" data-i18n="try_fine">这是画出来的示意，<span class="nb">没有真的连到哪台 Mac。</span>窗口里的话，都是应用里的原文。</p>
+      <noscript>
+        <dl class="noscript-list">
+          <div><dt>断网</dt><dd>「连接断了，正在重连。画面停在断开前的样子。」过 30 秒还没接上，那台 Mac 自己锁屏。</dd></div>
+          <div><dt>锁屏</dt><dd>「已锁屏」，旁边一个「按指纹解锁」。</dd></div>
+          <div><dt>遮住那台的屏幕</dt><dd>那边全黑，写着「这台 Mac 正在被远程使用」。你这边照常用。</dd></div>
+          <div><dt>小窗</dt><dd>缩成一小块，一直在最前面，只看不控。双击回到原来的大小。</dd></div>
+          <div><dt>关掉窗口</dt><dd>就是断开，那台 Mac 马上锁屏。</dd></div>
+        </dl>
+      </noscript>
+    </div>
+  </section>
+
+  <!-- 功能 -->
+  <section class="sec" id="features" aria-labelledby="type-h">
+    <div class="container row">
+      <div class="copy">
+        <h2 id="type-h" data-i18n="type_h">⌘Tab 也发得过去。</h2>
+        <p data-i18n="type_p2">⌘空格、⌃ 加方向键也一样，先给一项授权就行。留给 PeaceDesk 的，只有 ⌃⌥⌘ 加上的几个键，<span class="nb">别的组合照样发过去。</span></p>
+        <p class="keys"><span class="combo"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>Esc</kbd></span><span data-i18n="type_key">把键盘收回来</span></p>
+      </div>
+      <div class="figure small">
+        <picture><source class="dark-src" srcset="assets/home-dark.webp" media="(prefers-color-scheme: dark)"><img class="shot" src="assets/home.webp" width="1040" height="632" loading="lazy" decoding="async" alt="「我的 Mac」窗口，列着三台：书房的 Mac mini 和工作室的 Mac Studio 可以连接，客厅的 MacBook Air 现在连不上" data-i18n-attr="alt:alt_home"></picture>
+        <p class="fine" data-i18n="type_p1">只配对过一台，打开就直接连上去。配对过<span class="nb">好几台的，</span><span class="nb">先让你挑一台。</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec tight" aria-labelledby="screens-h">
+    <div class="container">
+      <div class="head">
+        <h2 id="screens-h" data-i18n="screens_h">每块屏一个窗口。</h2>
+        <p data-i18n="screens_p">那台 Mac 接了几块屏，就能开几个窗口，各摆各的。不够还能再加虚拟的屏幕，关掉窗口就撤。</p>
+      </div>
+      <div class="figure"><img class="shot" src="assets/screens.webp" width="2560" height="1720" loading="lazy" decoding="async" alt="那台 Mac 的两块屏，各开在一个窗口里" data-i18n-attr="alt:alt_screens"></div>
+      <p class="keys center"><span class="combo"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>1</kbd></span><span data-i18n="screens_key">到 9，换一块屏看</span></p>
+      <p class="fine center" data-i18n="screens_fine"><span class="nb">主窗口以外，最多再开 3 个窗口，</span><span class="nb">其中虚拟的最多 2 块。</span><br>窗口多了，前面那个最高 60 帧，<span class="nb">其余 30 帧。</span></p>
+      <div class="row one-app">
+        <div class="copy">
+          <h3 data-i18n="app_h">只打开一个应用 <i class="trial">试验</i></h3>
+          <p data-i18n="app_p">从那台 Mac 开着的应用里挑一个，单独放进一个窗口里，和你这台的窗口摆在一起用。<span class="nb">关掉窗口，</span>它就回到原来的地方。</p>
+          <p class="fine" data-i18n="app_fine">在工具栏的「显示 → 在新窗口打开」里选。<span class="nb">还没有在两台真机上试过。</span></p>
+        </div>
+        <div class="figure"><img class="shot" src="assets/app.webp" width="2200" height="1236" loading="lazy" decoding="async" alt="你这台的桌面上开着排版软件，前面叠着一个窗口，里面只有书房的 Mac mini 上的代码编辑器" data-i18n-attr="alt:alt_app"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec tight" aria-labelledby="files-h">
+    <div class="container row flip">
+      <div class="copy">
+        <h2 id="files-h" data-i18n="files_h">复制过去，或者拖过去。</h2>
+        <p data-i18n="files_p1">剪贴板两台共用，第一次连上时会<span class="nb">问你一句。</span>这边 ⌘C，<span class="nb">那边 ⌘V，</span>文字、图片、<span class="nb">文件、</span><span class="nb">文件夹都行。</span></p>
+        <p data-i18n="files_p2">文件拖到画面上，停在访达的哪个文件夹，就放进哪个；认不出来的，放进<span class="nb">「下载」里的</span> PeaceDesk。画面里的<span class="nb">文件，</span>也能<span class="nb">直接</span><span class="nb">拖到你这台上。</span>浏览器和「照片」里的图片，拖过去就是<span class="nb">一个文件。</span></p>
+        <p data-i18n="files_p3">从那台拷过来的，超过 1&nbsp;GB，或者要传半分钟以上，等你点<span class="nb">一下才取。</span></p>
+        <p class="keys"><span class="combo"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>F</kbd></span><span data-i18n="files_key">打开文件面板</span></p>
+      </div>
+      <div class="figure"><picture><source class="dark-src" srcset="assets/files-dark.webp" media="(prefers-color-scheme: dark)"><img class="shot" src="assets/files.webp" width="2482" height="1304" loading="lazy" decoding="async" alt="远程窗口右侧开着文件面板，列着那台 Mac「文稿」里的文件，下面是正在传的" data-i18n-attr="alt:alt_files"></picture></div>
+    </div>
+  </section>
+
+  <section class="sec tight" aria-labelledby="dev-h">
+    <div class="container">
+      <div class="head">
+        <h2 id="dev-h" data-i18n="dev_h">写代码，还有两样用得上。</h2>
+        <p data-i18n="dev_p">那台 Mac 要先打开系统的「远程登录」。终端要先连上过一次；端口映射第一次用，点一下「授权」。</p>
+      </div>
+      <div class="pair">
+        <article class="panel-card">
+          <div class="panel-copy">
+            <h3 data-i18n="term_h">终端里的活停下来，就叫你</h3>
+            <p data-i18n="term_p">让那台 Mac 的终端开着，去做别的。里面的活忙了一阵停下来，你这台就弹一条通知，点一下回到那里。Claude Code、Codex 停下来等你回话也算。它分不出是做完了，还是在等你，<span class="nb">两种都会叫。</span></p>
+            <p data-i18n="term_p2">不用先开画面。关掉窗口，里面的<span class="nb">程序接着跑，</span>下次打开<span class="nb">还接得上。</span></p>
+            <p class="keys"><span class="combo"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>T</kbd></span></p>
+          </div>
+          <div class="term"><img src="assets/terminal.webp" width="1520" height="496" loading="lazy" decoding="async" alt="终端窗口，连着书房的 Mac mini，里面正在导出一段视频" data-i18n-attr="alt:alt_terminal"></div>
+        </article>
+        <article class="panel-card">
+          <div class="panel-copy">
+            <h3 data-i18n="ports_h">端口映射</h3>
+            <p data-i18n="ports_p">那台 Mac 上跑着的网页，填上端口，这边打开 <code>http://localhost:端口</code> <span class="nb">就能看。</span><span class="nb">走系统自带的 ssh，</span><span class="nb">只在 127.0.0.1 上监听。</span></p>
+          </div>
+          <picture><source class="dark-src" srcset="assets/ports-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/ports.webp" width="920" height="784" loading="lazy" decoding="async" alt="端口映射面板：四个端口，三个通了，一个关着" data-i18n-attr="alt:alt_ports"></picture>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 人不在旁边的时候 -->
+  <section class="sec alt" id="unattended" aria-labelledby="away-h">
+    <div class="container">
+      <div class="head left">
+        <h2 id="away-h" data-i18n="away_h">人不在它旁边的时候。</h2>
+        <p data-i18n="away_p">你看不见那台 Mac 旁边有谁，所以断开就锁屏，屏幕也能遮住。</p>
+      </div>
+      <div class="away">
+        <details name="away" open>
+          <summary><h3 data-i18n="away1_h">断开就锁屏，回来按指纹</h3></summary>
+          <p data-i18n="away1_p">关掉窗口，那台马上锁屏，也可以改成 <span class="nb">1 分钟</span>或 <span class="nb">5 分钟后。</span>那台锁着的时候，点画面顶上的「记住密码…」存一次，以后按指纹就能解锁。密码用安全芯片里的<span class="nb">密钥加密，</span>存在<span class="nb">你这台上，</span><span class="nb">默认不存。</span></p>
+          <div class="away-fig"><img src="assets/unlock.webp" width="2400" height="1604" loading="lazy" decoding="async" alt="远程窗口里是那台 Mac 的锁屏，上方提示「已锁屏」，旁边是「按指纹解锁」" data-i18n-attr="alt:alt_unlock"></div>
+        </details>
+        <details name="away">
+          <summary><h3 data-i18n="away2_h">把那台的屏幕遮住</h3></summary>
+          <p data-i18n="away2_p">你照常用，旁边的人看到的是黑屏。坐在那台前面的人连按 3 次 Esc，或者<span class="nb">快速点 3 下鼠标，</span>就能收回。收回以后<span class="nb">会锁屏，</span><span class="nb">10 分钟内</span>不能再遮。有三样<span class="nb">遮不住：</span><span class="nb">光标</span>会跟着动，系统的<span class="nb">密码弹窗</span>会露在上面，刚插上的显示器可能<span class="nb">露出来约半秒。</span>没遮成的话，画面顶上会<span class="nb">一直写着。</span></p>
+          <div class="away-fig"><img src="assets/cover.webp" width="2800" height="1680" loading="lazy" decoding="async" alt="左边是被遮住的屏幕，一片黑，只有两行小字；右边的 PeaceDesk 窗口照常用" data-i18n-attr="alt:alt_cover"></div>
+        </details>
+        <details name="away">
+          <summary><h3 data-i18n="away3_h">出门前看一眼</h3></summary>
+          <p data-i18n="away3_p">会让你连不上的，PeaceDeskHost 的窗口里直接列着，写着怎么办，大多有按钮可点。值得先做的，还有它自己查不出来的，例如盖子要开着、私有网络会过期，都在这一页。再做一遍「出门前实测」：真的录一次屏、动一次鼠标、锁一次屏，<span class="nb">看行不行。</span></p>
+          <div class="away-fig tall"><picture><source class="dark-src" srcset="assets/check-ready-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/check-ready.webp" width="960" height="1120" loading="lazy" decoding="async" alt="「出门前看一眼」的窗口：先是值得先做的三件事，旁边都有「去打开」；接着是「出门前实测」和「开始…」按钮；最下面是那台 Mac 自己查不出来的事" data-i18n-attr="alt:alt_check"></picture></div>
+        </details>
+        <details name="away">
+          <summary><h3 data-i18n="away4_h">连不上，就说为什么</h3></summary>
+          <p data-i18n="away4_p">这台没连着私有网络、防火墙挡住了、那台的 PeaceDeskHost 没在接受连接，窗口里各有各的说法。那台锁着屏、看不到画面，也会告诉你改用系统的「屏幕共享」去解锁。查不准的时候也直说：多半关机了、睡着了，或者那边断网了。</p>
+          <div class="away-fig"><img src="assets/reach.webp" width="1520" height="1054" loading="lazy" decoding="async" alt="连不上时，窗口中间的卡片写着原因和能做的事：那台 Mac 开着，但 PeaceDeskHost 没接受连接" data-i18n-attr="alt:alt_reach"></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 安全 -->
+  <section class="sec blue-band" id="security" aria-labelledby="sec-h">
+    <div class="container">
+      <div class="head left">
+        <h2 id="sec-h" data-i18n="sec_h">没有账号，<wbr>没有我们的服务器。</h2>
+        <p data-i18n="sec_p">两台 Mac 自己认识对方，自己加密，不经过我们。</p>
+      </div>
+      <div class="statements">
+        <div><h3 data-i18n="sec1_h">配对要两边都有人</h3><p data-i18n="sec1_p">两台 Mac 上出现同一个 6 位数字，两边都点<span class="nb">「一致」</span>才算数。配好以后随时能连，不再问<span class="nb">坐在那台前面的人。</span></p></div>
+        <div><h3 data-i18n="sec2_h">密钥导不出来</h3><p data-i18n="sec2_p">每台 Mac 的身份密钥都在它自己的<span class="nb">安全芯片里。</span></p></div>
+        <div><h3 data-i18n="sec3_h">没配对过的，握手就被拒</h3><p data-i18n="sec3_p">连接走 TLS 1.3。画面、声音和键鼠走 AES-GCM 加密的 UDP，每次连接<span class="nb">换新密钥。</span></p></div>
+        <div><h3 data-i18n="sec4_h">别人不能靠它控制你这台</h3><p data-i18n="sec4_p">PeaceDesk.app 里没有录屏、监听端口、<span class="nb">模拟键鼠的代码。</span>仓库里的 <code>scripts/check.sh</code> 会在<span class="nb">构建出来的应用里找，</span>找到就不通过。</p></div>
+        <div><h3 data-i18n="sec5_h">先认人，再连接</h3><p data-i18n="sec5_p">每次打开应用后第一次连接，要按一次<span class="nb">指纹或输密码。</span>一直开着的话，过了 12&nbsp;小时<span class="nb">再连，</span><span class="nb">又要一次。</span></p></div>
+        <div><h3 data-i18n="sec6_h">日志里没有你打的字</h3><p data-i18n="sec6_p">你这台每次连完记一行：什么时候、有多快、断了几次、怎么结束的。那台还记设备名<span class="nb">和地址。</span>两边都不记按键、<span class="nb">剪贴板和文件内容。</span></p></div>
+      </div>
+      <p class="fine" data-i18n="sec_fine">那台 Mac 只处理来自局域网和私有网络地址的连接，端口 7790，配对时另开 7791。不要在路由器上把<span class="nb">它们</span><span class="nb">开放到外网。</span></p>
+    </div>
+  </section>
+
+  <!-- 功能格 -->
+  <section class="sec" id="more" aria-labelledby="more-h">
+    <div class="container">
+      <div class="head left">
+        <h2 id="more-h" data-i18n="more_h">还有这些。</h2>
+        <p data-i18n="more_p">点开看细节。</p>
+      </div>
+      <div class="cells" id="cells">
+        <details class="cell">
+          <summary><b data-i18n="c1_t">小窗</b><span data-i18n="c1_s">一直在最前面，只看不控。</span></summary>
+          <div class="cell-body" data-i18n="c1_b"><p>盯着编译或者下载的时候，把窗口缩成一小块。它一直在最前面，点它不会动到那台 Mac。双击回到原来的大小。</p><p class="keys"><span class="combo"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>M</kbd></span></p><img src="assets/mini.webp" width="2200" height="1236" loading="lazy" decoding="async" alt="小窗浮在别的应用上面"></div>
+        </details>
+        <details class="cell">
+          <summary><b data-i18n="c2_t">全屏</b><span data-i18n="c2_s">只剩画面。</span></summary>
+          <div class="cell-body" data-i18n="c2_b"><p>全屏以后，没有标题栏，也没有边。鼠标推到顶边正中，会浮出一条工具条。</p><p class="keys"><span class="combo"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>回车</kbd></span></p></div>
+        </details>
+        <details class="cell">
+          <summary><b data-i18n="c3_t">快捷键</b><span data-i18n="c3_s">⌃⌥⌘ 加这几个键，归 PeaceDesk。</span></summary>
+          <div class="cell-body" data-i18n="c3_b"><p>按下的键都发给那台 Mac，只有 ⌃⌥⌘（Control、Option、Command 一起按）加上下面这几个，归 PeaceDesk。多按了 ⇧ 就不算，没列出来的照样发过去。</p><table class="keytable"><tbody><tr><th scope="row"><kbd>Esc</kbd></th><td>把键盘收回来</td></tr><tr><th scope="row"><kbd>1</kbd> 到 <kbd>9</kbd></th><td>换到第几块屏</td></tr><tr><th scope="row"><kbd>回车</kbd></th><td>进出全屏</td></tr><tr><th scope="row"><kbd>M</kbd></th><td>进出小窗</td></tr><tr><th scope="row"><kbd>F</kbd></th><td>文件</td></tr><tr><th scope="row"><kbd>T</kbd></th><td>终端</td></tr><tr><th scope="row"><kbd>C</kbd></th><td>拷下那台此刻的画面</td></tr><tr><th scope="row"><kbd>S</kbd></th><td>开关那台的声音</td></tr><tr><th scope="row"><kbd>`</kbd></th><td>换到下一台 Mac 的窗口（Tab 上面那个键）</td></tr><tr><th scope="row"><kbd>0</kbd></th><td>放大的画面回到原来大小（试验）</td></tr><tr><th scope="row"><kbd>H</kbd></th><td>藏起所有窗口</td></tr></tbody></table><p>⌘Tab 这类系统快捷键，要先给一项授权：<a href="#override">各版本系统里叫什么、怎么给</a>。</p></div>
+        </details>
+        <details class="cell">
+          <summary><b data-i18n="c10_t">触控板和鼠标</b><span data-i18n="c10_s">停在画面上就能滚，不用先点。</span></summary>
+          <div class="cell-body" data-i18n="c10_b"><p>鼠标停在画面上就能滚，不用先点一下。同一台 Mac 的几个窗口之间，第一下点击就算数。</p><p>三指、四指划动归你这台。要换那台的桌面，按 <span class="nb">⌃←</span> 或 <span class="nb">⌃→</span>；看它的所有窗口，按 ⌃↑。这几个键要先给系统快捷键那项授权。</p><p>捏合、旋转、双指轻点两下，送给那台 Mac。手势这部分是试验，还没有在两台真机上试过。</p></div>
+        </details>
+        <details class="cell">
+          <summary><b data-i18n="c11_t">放大画面 <i class="trial">试验</i></b><span data-i18n="c11_s">按住 ⌃⌥⌘ 滚动，看清小字。</span></summary>
+          <div class="cell-body" data-i18n="c11_b"><p>按住 ⌃⌥⌘ 滚动，画面就放大，最多 8 倍；鼠标靠近边缘，看到的部分慢慢挪过去。按 ⌃⌥⌘0 回到原来大小。小窗里双指捏合也行。</p><p>只是你这边看得大一些，那台 Mac 上什么都没变。还没有在两台真机上试过。</p></div>
+        </details>
+        <details class="cell">
+          <summary><b data-i18n="c12_t">桌面跟着窗口变 <i class="trial">试验</i></b><span data-i18n="c12_s">没有黑边，字不缩放。</span></summary>
+          <div class="cell-body" data-i18n="c12_b"><p>在工具栏的「显示」里选「另建一块，大小跟着窗口变」；那台有两块以上的屏，就在「屏幕」里选。以后拉一下窗口，松手后那台的菜单、图标、文字都重新排好，没有黑边，字不缩放。</p><p>换一次要一两秒。它靠一块虚拟的屏幕，断开一分钟后撤掉。还没有在两台真机上试过。</p></div>
+        </details>
+        <details class="cell">
+          <summary><b data-i18n="c13_t">从别处一下连上</b><span data-i18n="c13_s">程序坞、书签、快捷指令。</span></summary>
+          <div class="cell-body" data-i18n="c13_b"><p>按住程序坞里的 PeaceDesk 图标，选连哪台。</p><p>在「我的 Mac」里点那台的「⋯ → 拷贝快捷网址」，得到 <code>peacedesk://connect/3fa9c1d2</code> 这样一行，放进书签、快捷指令、Raycast 都能用。把 <code>connect</code> 换成 <code>terminal</code>，打开的就是终端。</p><p>连之前会先问一句，因为网页也能打开这种网址。想以后不再问，要用从「⋯」里拷出来的那种带编号的。</p></div>
+        </details>
+        <details class="cell">
+          <summary><b data-i18n="c14_t">终端的细节</b><span data-i18n="c14_s">字体记得住，人回去还能接着用。</span></summary>
+          <div class="cell-body" data-i18n="c14_b"><p>走系统自带的 ssh，密钥在你这台的安全芯片里，随时能收回。断了网，程序也接着跑；要结束，输入 <code>exit</code>。</p><p>往上滑，看到的是前面的输出。字体和大小都记得住。</p><p>回到那台 Mac 前面，点菜单栏图标里的「在这里接着用远程终端」，接着用的是同一个。</p><p>要不要叫你，它只看有没有新的输出：一声不吭干活的，也会当成停了；太短的活不叫。程序响铃、传了 10 秒以上的文件传完，也会通知你。在「设置…」里能分别关。</p></div>
+        </details>
+        <details class="cell">
+          <summary><b data-i18n="c7_t">输入法</b><span data-i18n="c7_s">用那台 Mac 自己的。</span></summary>
+          <div class="cell-body" data-i18n="c7_b"><p>中文在那台 Mac 上组字。要换输入法，这边就能切，不用去菜单栏里找。</p></div>
+        </details>
+        <details class="cell">
+          <summary><b data-i18n="c6_t">声音</b><span data-i18n="c6_s">在你这边响，那台不出声。</span></summary>
+          <div class="cell-body" data-i18n="c6_b"><p>立体声，默认只在你这台上放，按 ⌃⌥⌘S 开关。想让那台也出声，在「更多 → 不常改的」里打开。</p></div>
+        </details>
+        <details class="cell">
+          <summary><b data-i18n="c4_t">画质</b><span data-i18n="c4_s">自己挑，小字的边专门处理过。</span></summary>
+          <div class="cell-body" data-i18n="c4_b"><p>网络好就用最清楚的，不好就先省着用。画面大面积变化时先糊一下，停住后很快补清楚。彩色小字的边专门处理过，真彩 4:4:4 还没有。</p><p>码率有上限：同一个局域网里最多 80&nbsp;Mbps；在外面，或者打开了省流量，最多 20&nbsp;Mbps。网络跟不上，会自己<span class="nb">往下降。</span></p></div>
+        </details>
+        <details class="cell">
+          <summary><b data-i18n="c5_t">帧率和 HDR</b><span data-i18n="c5_s">最高 120 帧，真机还没验证。</span></summary>
+          <div class="cell-body" data-i18n="c5_b"><p>帧率照两边屏幕里刷新慢的那块走，最高 120。同时开着几个窗口时，最前面那个最高 60 帧，其余 30 帧。</p><p>两边屏幕都支持时，可以在工具栏的「显示」里打开 HDR。</p><p>这几样都还没有在真机上验证过。</p></div>
+        </details>
+        <details class="cell">
+          <summary><b data-i18n="c8_t">没接显示器</b><span data-i18n="c8_s">一样能用。</span></summary>
+          <div class="cell-body" data-i18n="c8_b"><p>Mac mini 没接显示器也行：连上时自动补一块，和你这台 Mac 的屏幕一样大。</p></div>
+        </details>
+        <details class="cell">
+          <summary><b data-i18n="c15_t">连接记录</b><span data-i18n="c15_s">谁什么时候连过，谁没让连。</span></summary>
+          <div class="cell-body" data-i18n="c15_b"><p>在 PeaceDeskHost 里点「连接记录…」：谁什么时候连过、连了多久；没让连的，写着为什么。</p><p>它只从那台 Mac 自己的日志里读，不往外送。点「清空记录…」，日志也一起删掉。</p></div>
+        </details>
+        <details class="cell">
+          <summary><b data-i18n="c9_t">电源</b><span data-i18n="c9_s">锁屏、睡眠、重启、关机。</span></summary>
+          <div class="cell-body" data-i18n="c9_b"><p>远程锁屏、关屏幕、睡眠、重启、<span class="nb">关机都行。</span></p><p>PeaceDeskHost 接受连接期间，那台 Mac 不会自己睡着；没人连的时候，屏幕照常会关。没接显示器时合上盖子、没电、手动睡眠，拦不住。</p><p>重启以后要先有人登录，才连得回来。登录窗口里打不了字，要用系统自带的「屏幕共享」登录，在外面不一定进得去。所以人在外面，别点重启。</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 对比 -->
+  <section class="sec alt" id="compare" aria-labelledby="cmp-h">
+    <div class="container">
+      <div class="head left">
+        <h2 id="cmp-h" data-i18n="cmp_h">和 UU 远程、「屏幕共享」比。</h2>
+        <p data-i18n="cmp_p">先说 PeaceDesk 没有的，再说做法不一样的。<span class="nb">「—」是没有查到。</span></p>
+      </div>
+      <p class="fine swipe" data-i18n="cmp_swipe">左右滑，看另外两列。</p>
+      <div class="table-wrap" role="region" aria-labelledby="cmp-h" tabindex="0">
+        <table class="compare">
+          <thead>
+            <tr><td></td><th scope="col">PeaceDesk 0.9.0<small data-i18n="from_us">来自源码，还没有在两台真机之间验过</small></th><th scope="col"><span data-i18n="col_uu">UU 远程</span><small data-i18n="from_uu">来自它 <span class="nb">2026-12-27</span> 的公开文档，<span class="nb">没有实测</span></small></th><th scope="col"><span data-i18n="col_ss">系统自带<span class="nb">「屏幕共享」</span></span><small data-i18n="from_ss">来自苹果的使用手册，没有实测</small></th></tr>
+          </thead>
+          <tbody>
+            <tr class="group"><th colspan="4" scope="rowgroup"><span data-i18n="g1">别家有，PeaceDesk 没有</span></th></tr>
+            <tr><th scope="row" data-i18n="r1">在外面用，不必另装<span class="nb">私有网络</span></th><td data-i18n="r1a"><span class="nb">不行，</span><span class="nb">没有自己的</span><span class="nb">中转服务器</span></td><td data-i18n="r1b">可以，两台登录<span class="nb">同一个账号</span></td><td data-i18n="r1c">可以填 Apple 账户来连，在外面<span class="nb">行不行，</span>文档没写</td></tr>
+            <tr><th scope="row" data-i18n="r2">手机和 Windows&nbsp;版</th><td data-i18n="no">没有</td><td data-i18n="yes">有</td><td>—</td></tr>
+            <tr><th scope="row" data-i18n="r3">远程协助<span class="nb">别人</span></th><td data-i18n="no">没有</td><td data-i18n="yes">有</td><td data-i18n="r3c">有，填对方的 Apple 账户发请求</td></tr>
+            <tr><th scope="row" data-i18n="r4">在登录窗口里打字</th><td data-i18n="cannot">不能</td><td data-i18n="r4b">能，在远控画面里<span class="nb">登录</span></td><td data-i18n="r4c">能，手册没写</td></tr>
+            <tr><th scope="row" data-i18n="r5">真彩 4:4:4</th><td data-i18n="no">没有</td><td data-i18n="r5b">会员有，要看<span class="nb">系统和显卡</span></td><td data-i18n="r5c">高性能模式有</td></tr>
+            <tr><th scope="row" data-i18n="r18">合上盖子<span class="nb">也能连</span></th><td data-i18n="r18a">要接着<span class="nb">显示器和电源</span></td><td data-i18n="r18b">能，要先打开<span class="nb">「保持唤醒」</span></td><td>—</td></tr>
+            <tr><th scope="row" data-i18n="r6">不用安装</th><td data-i18n="r6a">两台各装<span class="nb">一个应用</span></td><td data-i18n="r6b">要装客户端</td><td data-i18n="r6c">系统自带</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="4" scope="rowgroup"><span data-i18n="g2">不一样的地方</span></th></tr>
+            <tr><th scope="row" data-i18n="r16">只打开<span class="nb">一个应用</span></th><td data-i18n="r16a">有，试验中，<span class="nb">真机没试过</span></td><td data-i18n="unwritten">文档没有写到</td><td>—</td></tr>
+            <tr><th scope="row" data-i18n="r17">终端里的活停下来<span class="nb">就通知</span></th><td data-i18n="yes">有</td><td data-i18n="unwritten">文档没有写到</td><td>—</td></tr>
+            <tr><th scope="row" data-i18n="r8">把画面里的文件拖出来</th><td data-i18n="r8a">直接拖到<span class="nb">你这台上</span></td><td data-i18n="r8b">先拖到悬浮球，<span class="nb">再点发送</span></td><td data-i18n="r8a">直接拖到<span class="nb">你这台上</span></td></tr>
+            <tr><th scope="row" data-i18n="r9">帧率</th><td data-i18n="r9a">最高 120，<span class="nb">真机没验证</span></td><td data-i18n="r9b">会员最高 144，Mac 上的虚拟屏<span class="nb">最高 60</span></td><td data-i18n="r9c">高性能模式 30 或 60</td></tr>
+            <tr><th scope="row">HDR</th><td data-i18n="r10a">两边屏幕都支持时能打开，<span class="nb">真机没验证</span></td><td data-i18n="r10b">会员有，只有 Windows <span class="nb">之间行</span></td><td data-i18n="r5c">高性能模式有</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="4" scope="rowgroup"><span data-i18n="g3">PeaceDesk 和 UU 远程都有</span></th></tr>
+            <tr><th scope="row" data-i18n="r12">每块屏一个窗口、小窗</th><td data-i18n="yes">有</td><td data-i18n="yes">有</td><td>—</td></tr>
+            <tr><th scope="row" data-i18n="r13">终端、<span class="nb">端口映射</span></th><td data-i18n="yes">有</td><td data-i18n="yes">有</td><td>—</td></tr>
+            <tr><th scope="row" data-i18n="r14">遮住<span class="nb">那台的屏幕</span></th><td data-i18n="yes">有</td><td data-i18n="yes">有</td><td data-i18n="r5c">高性能模式有</td></tr>
+            <tr><th scope="row" data-i18n="r15">记住密码<span class="nb">来解锁</span></th><td data-i18n="yes">有</td><td data-i18n="r15b">有，Mac 上<span class="nb">行不行，</span><span class="nb">文档没写</span></td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="pick" data-i18n="cmp_pick">只是偶尔进去看一眼，系统自带的就够了。<span class="nb">要用手机控制，</span>或者不想装私有网络，<span class="nb">选登录账号就能连的。</span></p>
+      <p class="fine" data-i18n="cmp_src">出处：<a href="https://uuyc.163.com/docs/llms-full.txt">UU 远程的文档</a>；Apple 的使用手册《<a href="https://support.apple.com/zh-cn/guide/mac-help/mh14066/mac">共享另一台 Mac 的屏幕</a>》《<a href="https://support.apple.com/zh-cn/guide/mac-help/mchl1883115d/mac">Mac 上的屏幕共享类型选项</a>》。高性能模式要两台都是 <span class="nb">Apple 芯片。</span></p>
+    </div>
+  </section>
+
+  <!-- 怎么装 -->
+  <section class="sec" id="start" aria-labelledby="start-h">
+    <div class="container">
+      <div class="head left">
+        <h2 id="start-h" data-i18n="start_h">怎么装。</h2>
+        <p data-i18n="start_p">两台都先装好、都放行，再配对。还要给几项授权，两台的登录密码都会用到，下面都写了。配好以后，打开就连。</p>
+      </div>
+      <div class="sides">
+        <article class="side">
+          <header><img src="assets/icon-host.png" width="512" height="512" loading="lazy" alt=""><h3><span data-i18n="side1_h">要被控制的 Mac</span><small>PeaceDeskHost</small></h3></header>
+          <ol class="steps">
+            <li data-i18n="s1"><a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskHost.zip">下载 PeaceDeskHost</a>，解压，拖进「应用程序」，<span class="nb">打开。</span><a class="nb" href="#first-open">系统会拦一次</a>。</li>
+            <li data-i18n="s2">照着窗口一项一项做。要去系统设置的，<span class="nb">点「去打开」，</span>把 PeaceDeskHost <span class="nb">的开关打开；</span>弹窗来问的，<span class="nb">点「允许」。</span>键盘和鼠标那项，macOS 27.3 起<a class="nb" href="#override">要多点几步</a>；也可以点<span class="nb">「先不开，只看画面」。</span></li>
+            <li data-i18n="s3">最后一步是配对。先去把另一台<span class="nb">装好、打开，</span><span class="nb">再回来点</span><span class="nb">「那边打开了，开始配对」。</span>两分钟没等到，<span class="nb">就点「再等两分钟」。</span></li>
+          </ol>
+          <div class="peek"><picture><source class="dark-src" srcset="assets/host-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/host.webp" width="960" height="948" loading="lazy" decoding="async" alt="PeaceDeskHost 的窗口，写着「可以连接」" data-i18n-attr="alt:alt_host"></picture></div>
+        </article>
+        <article class="side">
+          <header><img src="assets/icon.png" width="512" height="512" loading="lazy" alt=""><h3><span data-i18n="side2_h">你拿来控制的 Mac</span><small>PeaceDesk</small></h3></header>
+          <ol class="steps">
+            <li data-i18n="s4"><a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDesk.zip">下载 PeaceDesk</a>，解压，拖进「应用程序」，<span class="nb">打开。</span><a class="nb" href="#first-open">系统会拦一次</a>。</li>
+            <li data-i18n="s5">系统问「本地网络」，点「允许」，不给就<span class="nb">连不上</span>同一<span class="nb">局域网里的</span> Mac。想把 ⌘Tab 这类<span class="nb">系统快捷键</span><span class="nb">也发过去，</span>到「设置…」里<span class="nb">点「去打开」，</span>给它和那台一样的<a class="nb" href="#override">键盘和鼠标授权</a>；<span class="nb">不给也能连。</span></li>
+            <li data-i18n="s6">那台 Mac 会自己出现在窗口里。<span class="nb">点「配对」，</span><span class="nb">按指纹或输密码。</span><span class="nb">先点哪边都行，</span>这边最多等 <span class="nb">10 分钟。</span>两边出现同一个 <span class="nb">6 位数字，</span><span class="nb">都点「一致」，</span><span class="nb">就直接连上。</span>一直没出现，就在那台开始配对以后点<span class="nb">「列表里没有？」，</span>把它显示的地址填进这边的<span class="nb">「用地址配对…」。</span></li>
+          </ol>
+          <div class="peek whole"><picture><source class="dark-src" srcset="assets/pairing-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/pairing.webp" width="840" height="840" loading="lazy" decoding="async" alt="配对时显示 6 位数字，下面问：两台上的数字一样吗？" data-i18n-attr="alt:alt_pairing"></picture></div>
+        </article>
+      </div>
+
+      <div class="faq folds">
+        <details id="override">
+          <summary data-i18n="over_h">键盘和鼠标那项授权：各版本系统里叫什么、怎么给</summary>
+          <div data-i18n="override"><table class="keytable"><tbody><tr><th scope="row">macOS 26</th><td>辅助功能</td><td>打开应用旁边的开关</td></tr><tr><th scope="row">27.0 到 27.2</th><td>设备控制和数据访问</td><td>打开应用旁边的开关</td></tr><tr><th scope="row">27.3 起</th><td>系统与 App 保护覆盖</td><td>照下面三步</td></tr></tbody></table><ol class="steps"><li>点列表下面的「＋」，从「最近请求」里选这个应用。没有就点「选取 App…」，到「应用程序」里找。</li><li>问「可控制的 App」时，点左下角的「覆盖系统保护」。别点右边的「选取 App」，那样只能控制选中的几个。</li><li>系统列出五项，逐项点「好」，再点「允许系统与 App 保护覆盖」，输管理员密码，点「修改设置」。</li></ol><p>左下角那个按钮，苹果的说明里写「绕过系统保护」，别的开发者看到的是「覆盖系统保护」。我们没有在 27.3 上亲自对过，名字可能是这两个里的一个，认位置就行：左下角。</p><p>点错了，窗口会说「现在只能控制你选的那几个 App」。在列表里选中它，点「−」移除，再加一次。</p><p>PeaceDeskHost 靠这一项动那台 Mac 的键盘和鼠标。先不开也能看画面，只是断开后会锁屏，锁了从外面解不开。PeaceDesk 只用它发 ⌘Tab 这类系统快捷键。</p><p>录屏那项简单些：打开开关，系统说要退出才能生效，就点「退出并重新打开」。</p></div>
+        </details>
+        <details>
+          <summary data-i18n="curl_h">用一行命令装</summary>
+          <p data-i18n="curl_p1">在要装的那台 Mac 上打开「终端」，粘贴运行。要被控制的 Mac：</p>
+          <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/ai-tricky-monkey/PeaceDesk/main/install.sh | bash -s -- host</code><button type="button" class="btn btn-secondary btn-sm needs-js" aria-live="polite" data-i18n="copy">复制</button></div>
+          <p data-i18n="curl_p2">你拿来控制的 Mac：</p>
+          <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/ai-tricky-monkey/PeaceDesk/main/install.sh | bash</code><button type="button" class="btn btn-secondary btn-sm needs-js" aria-live="polite" data-i18n="copy">复制</button></div>
+          <p data-i18n="curl_p3">只有一台 Mac，先看演示：</p>
+          <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/ai-tricky-monkey/PeaceDesk/main/install.sh | bash -s -- demo</code><button type="button" class="btn btn-secondary btn-sm needs-js" aria-live="polite" data-i18n="copy">复制</button></div>
+          <p data-i18n="curl_p4">它下载最新版，核对校验值和签名，放进「应用程序」，再打开。不要管理员密码，不改系统设置，不留后台程序。不放心就先<a href="https://github.com/ai-tricky-monkey/PeaceDesk/blob/main/install.sh">打开脚本看一眼</a>。用 curl 下载的文件，系统不加隔离标记，所以第一次打开不会被拦。</p>
+          <p data-i18n="curl_p5">平时不怎么用「终端」的，粘贴从网页拷来的命令，系统会说<a href="https://support.apple.com/zh-cn/127377">「可能是恶意软件，已阻止粘贴」</a>。先对一遍，是上面这一行，再点<span class="nb">「仍然粘贴」。</span></p>
+        </details>
+      </div>
+
+      <div class="gate" id="first-open">
+        <div class="gate-head">
+          <h3 data-i18n="gate_h">第一次打开，<wbr>系统会拦一下。</h3>
+          <p data-i18n="gate_p">两个应用都没有苹果公证，<span class="nb">是自己签名的。</span>每台<span class="nb">放行一次，</span>以后<span class="nb">双击就开。</span><span class="nb">装新版时，</span><span class="nb">可能还要再放行。</span></p>
+        </div>
+        <ol class="steps">
+          <li data-i18n="gate1">双击应用。系统弹出「未打开“PeaceDeskHost”」（另一台上是“PeaceDesk”），说 Apple 无法验证它有没有恶意软件。没有公证的应用都会看到这句，<span class="nb">不是查出了病毒。</span><span class="nb">点 <span class="sys">完成</span>，</span><span class="nb">不要点 <span class="sys no">移到废纸篓</span>。</span></li>
+          <li data-i18n="gate2">打开「系统设置 → 隐私与安全性」，往下拉到「安全性」，找到写着<span class="nb">这个应用名字的</span>那一行，<span class="nb">点 <span class="sys">仍要打开</span>。</span><span class="nb">这个按钮</span>只在双击后<span class="nb">约一小时内有，</span><span class="nb">没看到就</span><span class="nb">再双击一次。</span></li>
+          <li data-i18n="gate3">系统再问一次。确认打开，输这台 Mac 的登录密码，或者按指纹。</li>
+        </ol>
+        <p class="fine" data-i18n="gate_fine">按住 Control 点「打开」已经不管用。提示「已损坏」就重新下载，不要硬开。<span class="nb">公司管理的 Mac，</span><span class="nb">可能不让放行。</span></p>
+      </div>
+
+      <div class="gate out" id="away">
+        <div class="gate-head">
+          <h3 data-i18n="out_h">在外面也连得上</h3>
+          <p data-i18n="out_p">PeaceDesk 没有自己的中转服务器，两台要在同一个私有网络里。用 Tailscale 的话，在家做一次就行。</p>
+        </div>
+        <ol class="steps">
+          <li data-i18n="out1">两台 Mac 都装上 Tailscale，登录同一个账号。系统问要不要添加 <span class="nb">VPN 配置，</span><span class="nb">点「允许」。</span></li>
+          <li data-i18n="out2">两台都显示已连接以后，用 PeaceDesk 连一次，那台 Mac 的地址<span class="nb">就记下了。</span></li>
+          <li data-i18n="out3">在 Tailscale 的管理页面里，给那台 Mac 关掉密钥过期。不关的话，默认 180 天后要有人到它前面<span class="nb">重新登录。</span></li>
+          <li data-i18n="out4">出门前试一次：关掉手边这台的 <span class="nb">Wi-Fi，</span>换成手机热点，<span class="nb">再连。</span></li>
+        </ol>
+        <p class="fine" data-i18n="out_fine">Tailscale 是别人家的产品，要注册<span class="nb">它的账号。</span>两台直连不上时，它会经中转，<span class="nb">慢一些；</span>PeaceDesk 在那之前已经加密过，中转<span class="nb">看不到内容。</span></p>
+      </div>
+
+      <div class="last-check">
+        <h3 data-i18n="test_h">走远之前</h3>
+        <p data-i18n="test_p">到那台 Mac 前面，存好没保存的东西，点<span class="nb">「出门前看一眼…」，</span>做一遍<span class="nb">「出门前实测」。</span>它会真的录屏、动鼠标，锁屏<span class="nb">约两分钟，</span>这期间别碰键盘鼠标，做完要<span class="nb">自己输密码解锁。</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 进展 -->
+  <section class="sec alt" id="status" aria-labelledby="status-h">
+    <div class="container">
+      <div class="head left">
+        <h2 id="status-h" data-i18n="status_h">现在做到哪一步。</h2>
+        <p data-i18n="status_p">0.9 是预览版。录屏、键盘鼠标、锁屏和虚拟屏，还没有在两台真机之间完整试过。<br>现在适合愿意帮忙试的人：两台&nbsp;Mac&nbsp;都够得着，出了问题能走到那台前面。<br>平时靠远程干活的，先接着用你现在的软件。</p>
+      </div>
+      <div class="ledger">
+        <div>
+          <h3 data-i18n="led1_h">测过的</h3>
+          <p class="fine" data-i18n="led1_p">都在一台 Mac 上，用合成画面、模拟的网络和一台「假 Mac」。</p>
+          <ul>
+            <li data-i18n="led1_1">两千多个自动测试。</li>
+            <li data-i18n="led1_5">配对、断线接回、断开锁屏、按指纹解锁、共用剪贴板，还有文件传到一半断了接着传，<span class="nb">都走过。</span><span class="nb">锁屏是假的。</span></li>
+            <li data-i18n="led1_2">一帧画面压缩、传过去、解出来，中位数 12.1&nbsp;ms，95% 在 16.2&nbsp;ms 以内。3456×2234，清晰画质，60&nbsp;帧，M4&nbsp;Max，<span class="nb">2026 年 12 月 26 日。</span>不含录屏、显示和<span class="nb">真实网络。</span>之后<span class="nb">画面代码改过，</span><span class="nb">还没重测。</span></li>
+            <li data-i18n="led1_4">往返 40&nbsp;ms，省流量画质：随机丢 1%、3%、5% 的包，画面最长停 76&nbsp;ms；连着丢包（平均 2%）时最长 117&nbsp;ms。</li>
+          </ul>
+        </div>
+        <div>
+          <h3 data-i18n="led2_h">等真机验证的</h3>
+          <p class="fine" data-i18n="led2_p">这些要系统授权，在「假 Mac」上试不出来。</p>
+          <ul>
+            <li data-i18n="led2_1">从安装、授权、配对到连上，完整走一遍。同一个局域网一次，私有网络一次。</li>
+            <li data-i18n="led2_2">录屏、键盘鼠标、锁屏后解开、遮住屏幕。</li>
+            <li data-i18n="led2_3">没接显示器、虚拟屏幕、120 帧、HDR。</li>
+            <li data-i18n="led2_5">标着「试验」的四样：只打开一个应用，桌面跟着窗口变，放大画面，触控板手势。</li>
+            <li data-i18n="led2_4">文件拖到访达的文件夹上，<span class="nb">放得对不对；</span><span class="nb">传 1&nbsp;GB 的文件。</span></li>
+            <li data-i18n="led2_6">断网一分钟，自己恢复；连续<span class="nb">用两小时。</span></li>
+          </ul>
+        </div>
+        <div>
+          <h3 data-i18n="led3_h">还不能的</h3>
+          <p class="fine" data-i18n="led3_p">这几样现在没有。</p>
+          <ul>
+            <li data-i18n="led3_1">不在同一个网络里就连不上，没有自己的<span class="nb">中转服务器。</span></li>
+            <li data-i18n="led3_2">刚重启、还没登录的 Mac，<span class="nb">登录窗口里打不了字。</span></li>
+            <li data-i18n="led3_5">没有手机和 Windows 版，不能远程<span class="nb">协助别人。</span></li>
+            <li data-i18n="led3_3">录像、批注、手柄、麦克风、真彩&nbsp;4:4:4。</li>
+            <li data-i18n="led3_4">界面只有中文。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="heads-up">
+        <h3 data-i18n="crash_h">测试时出过一次整机重启</h3>
+        <p data-i18n="crash_p">在一台 Mac 上跑自动测试时，苹果的视频编码器驱动崩过一次，整台机器重启了。<span class="nb">当时好几个</span><span class="nb">测试进程</span>同时在用编码器，原因<span class="nb">没有确定。</span>连接前，先存好两台上<span class="nb">手头的东西；</span><span class="nb">出远门要靠它之前，</span><span class="nb">先连着用几天。</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 常见问题 -->
+  <section class="sec" id="faq" aria-labelledby="faq-h">
+    <div class="container narrow">
+      <div class="head left"><h2 id="faq-h" data-i18n="faq_h">常见问题</h2></div>
+      <div class="faq">
+        <details open><summary data-i18n="q1">在外面能用吗？</summary><p data-i18n="a1">能，两台都在同一个私有网络里就行，例如都装了 Tailscale，<a href="#away">在家做一次就好</a>。PeaceDesk 没有自己的中转服务器，不在同一个网络里<span class="nb">就连不上。</span></p></details>
+        <details><summary data-i18n="q9">要钱吗？</summary><p data-i18n="a9">不要，也不分会员。源码公开，下载就能用。</p></details>
+        <details><summary data-i18n="q10">它会联网吗？</summary><p data-i18n="a10">它只在你自己的两台 Mac 之间通信，只有一个例外：问 GitHub 最新的是哪一版。默认不问。你点「检查更新…」时问一次；你打开了「每天自动检查更新」，才会每天问一次，没问到就过一小时再试。</p><p data-i18n="a10_2">只问 api.github.com，发出去的只有这个请求本身和应用的名字，没有版本号、系统、语言、编号，也没有 Cookie。和打开任何网站一样，GitHub 会看到你的网络地址。两台各查各的，要分别关。应用不会自己下载或替换，「去下载」只是用浏览器打开 GitHub 上的发布页。</p></details>
+        <details><summary data-i18n="q8">会收集数据吗？</summary><p data-i18n="a8">不会。没有账号，也没有我们的服务器。日志只留在各自的 Mac 上，不记按键、剪贴板和文件内容。</p></details>
+        <details><summary data-i18n="q2">没有苹果公证，怎么知道装的是什么？</summary><p data-i18n="a2">公证是苹果替你扫一遍，这两个应用没有做。源码全部公开，想更放心，就自己从源码构建。直接下载的这份，是作者在自己的 Mac 上打的包。SHA256SUMS.txt 只能说明文件没下坏，不能证明它<span class="nb">出自哪份源码。</span></p></details>
+        <details><summary data-i18n="q3">网断了会怎样？</summary><p data-i18n="a3">窗口停在断开前的样子，自己一直重连，不用你点。30 秒还没接上，那台 Mac 就锁屏，<span class="nb">这之前</span><span class="nb">桌面是敞着的。</span></p></details>
+        <details><summary data-i18n="q4">那台 Mac 的密码存在哪？</summary><p data-i18n="a4">默认不存，每次在锁屏上自己输。愿意存的话，它用安全芯片里的密钥加密，存在你拿来控制的那台 Mac 上，每次用都要按指纹，或者输这台的<span class="nb">登录密码。</span></p></details>
+        <details><summary data-i18n="q5">刚重启、还没登录，怎么办？</summary><p data-i18n="a5">先用系统自带的「屏幕共享」登录进去，再用 PeaceDesk 连。「屏幕共享」要提前打开，两台还要在同一个局域网里，或者私有网络已经自己连上。Tailscale 的商店版要登录以后才运行，所以人在外面多半进不去。</p><p data-i18n="a5_2">开着文件保险箱的，在这之前还要用 ssh 登录一次，解锁磁盘，所以「远程登录」也得提前打开。出远门前，最好在那个局域网里留一台常开的设备，<span class="nb">从它那里进去。</span></p></details>
+        <details><summary data-i18n="q6">要在路由器上开端口吗？</summary><p data-i18n="a6">不要。那台 Mac 只处理来自局域网和私有网络地址的连接，别把 7790 和 7791 <span class="nb">开放到外网。</span></p></details>
+        <details><summary data-i18n="q7">Intel 的 Mac、Windows、iPhone 能用吗？</summary><p data-i18n="a7">不能。两台都要 Apple 芯片、<span class="nb">macOS 26 以上。</span></p></details>
+        <details><summary data-i18n="q11">怎么更新？</summary><p data-i18n="a11">两台都要换，先换要被控制的那台，换的时候要有人在它前面。解压新的 PeaceDeskHost，双击打开，点「移到「应用程序」并重新打开」，断开十几秒后自己接回来。PeaceDesk 先退出，再换掉「应用程序」里旧的。新下载的应用，可能还要再放行一次。</p><p data-i18n="a11_2">人在外面先别换那台：授权万一没保住，就看不到、也动不了。非换不可的话，先确认系统的「屏幕共享」从外面连得进去。</p></details>
+        <details><summary data-i18n="q12">怎么卸载？</summary><p data-i18n="a12">要被控制的那台，点菜单栏图标里的「卸载 PeaceDeskHost…」。它会取消所有配对，收回登录终端的钥匙，删掉设置和记录，把自己放进废纸篓，以后不再自动打开。只把应用拖进废纸篓不算卸载，自动运行和钥匙都还在。</p><p data-i18n="a12_2">你拿来控制的那台，先在 PeaceDeskHost 里取消它的配对，再退出应用，拖进废纸篓。系统里给过的授权，两台都要自己去掉。应用打不开时怎么做、还剩哪些文件，<a href="https://github.com/ai-tricky-monkey/PeaceDesk/blob/main/README.zh-CN.md#更新和卸载">说明里都写着</a>。</p></details>
+        <details><summary data-i18n="q13">出了问题，怎么告诉作者？</summary><p data-i18n="a13">菜单栏里点「帮助 → 反馈问题…」，PeaceDeskHost 里是窗口最下面的「帮助」。它先把要拷的内容原样给你看：应用和系统的版本、机型，PeaceDesk 里还有最近几次连接有多快、怎么断的，PeaceDeskHost 里还有三项授权给了没有。点「拷贝并打开」才拷到剪贴板，再打开 GitHub 的提问页，由你自己粘贴、自己发出。</p><p data-i18n="a13_2">里面没有名字、地址和账号，这个功能自己不往外发任何东西。</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 下载 -->
+  <section class="sec alt" id="download" aria-labelledby="dl-h">
+    <div class="container">
+      <div class="head">
+        <h2 id="dl-h" data-i18n="dl_h">两台 Mac，各装一个。</h2>
+        <p data-i18n="dl_p">两台都要 Apple 芯片、<span class="nb">macOS 26 以上。</span></p>
+      </div>
+      <div class="dl">
+        <article class="dl-card">
+          <img src="assets/icon.png" width="512" height="512" loading="lazy" alt="">
+          <h3>PeaceDesk</h3>
+          <p data-i18n="dl_here">装在你拿来控制的 Mac 上<br>例如随身的 MacBook Pro</p>
+          <a class="btn btn-primary btn-lg" href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDesk.zip" data-i18n="get_here">下载 PeaceDesk</a>
+        </article>
+        <article class="dl-card">
+          <img src="assets/icon-host.png" width="512" height="512" loading="lazy" alt="">
+          <h3>PeaceDeskHost</h3>
+          <p data-i18n="dl_there">装在要被控制的 Mac 上<br>例如书房的 Mac mini</p>
+          <a class="btn btn-primary btn-lg" href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskHost.zip" data-i18n="get_there">下载 PeaceDeskHost</a>
+        </article>
+      </div>
+      <div class="dl before-you-open">
+        <div><h3 data-i18n="first_h">第一次打开会被拦下</h3><p data-i18n="first_p">没有苹果公证。第一次打开会被系统拦下：到「系统设置 → 隐私与安全性」，拉到「安全性」，<span class="nb">点「仍要打开」，</span><span class="nb">输一次密码。</span>两台 Mac <span class="nb">各做一次，</span>以后装新版可能还要再做。公司管理的 Mac 可能不允许这样打开。<a class="nb" href="#first-open">一步一步看</a></p></div>
+        <div><h3 data-i18n="now_h">0.9 是预览版</h3><p data-i18n="now_p">适合愿意帮忙试的人。录屏、键盘鼠标、锁屏和虚拟屏，还没有在两台真机之间完整试过。第一次用，请在两台 Mac 都够得着的时候试。测试时苹果的视频编码器<span class="nb">崩过一次，</span>整台 Mac 重启，原因没有确定，连接前先存好<span class="nb">手头的东西。</span><a class="nb" href="#status">做到哪一步了</a></p></div>
+      </div>
+      <p class="center demo-line" data-i18n="dl_demo">想先看看？只有一台 Mac 也行：<a class="nb" href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskDemo.zip">下载 PeaceDeskDemo</a>，打开就是<span class="nb">真的 PeaceDesk 窗口，</span>连着一台假的 Mac。画面是合成的，锁屏密码是 1234。</p>
+      <div class="faq folds verify">
+        <details>
+          <summary data-i18n="verify_h">核对下载的文件</summary>
+          <p data-i18n="verify_p">把 <a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a> 和下载的 zip 放在同一个文件夹里，在「终端」里进到那里，运行下面这行。你下载的那个后面是 OK 就没问题，是 FAILED 就删掉重新下载。</p>
+          <div class="cmd"><code>shasum -a 256 --ignore-missing -c SHA256SUMS.txt</code><button type="button" class="btn btn-secondary btn-sm needs-js" aria-live="polite" data-i18n="copy">复制</button></div>
+          <p data-i18n="verify_none">只显示 <code>no file was verified</code>，就是没找到 zip。去废纸篓看看，Safari 可能解压以后把它放进去了。</p>
+        </details>
+      </div>
+      <p class="fine center links" data-i18n="dl_links"><a href="#first-open">第一次打开被拦下怎么办</a><a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest">发布说明</a><a href="https://github.com/ai-tricky-monkey/PeaceDesk">源码</a><a href="https://github.com/ai-tricky-monkey/PeaceDesk/blob/main/LICENSE">AGPL-3.0 许可</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p><b>PeaceDesk</b><br><span data-i18n="foot_1">Copyright (C) 2026 <span class="nb">ai-tricky-monkey</span><br>以 AGPL-3.0-only 许可发布。</span></p>
+    <p data-i18n="foot_2">同一作者的另一个项目：<a href="https://github.com/ai-tricky-monkey/PeaceClaude">PeaceClaude</a>。<br>终端显示用的是 SwiftTerm（MIT），<span class="nb">这是唯一的第三方依赖。</span></p>
+    <p data-i18n="foot_3">Mac 和 macOS 是 Apple Inc. 的商标。<br>PeaceDesk 与 Apple、网易<span class="nb">没有关系。</span></p>
+  </div>
+</footer>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+  <div class="sheet-head"><h2 id="sheet-title"></h2><button type="button" class="pill-btn" id="sheet-close" data-i18n="close">关闭</button></div>
+  <div class="sheet-body" id="sheet-body"></div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
