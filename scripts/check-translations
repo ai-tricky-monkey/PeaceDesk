@@ -303,6 +303,11 @@ checkExplanations()
 // 简体就是原文，这两张表得在，但要空着。少了 .stringsdict，分单复数的那几句会给中文用户显示英文；写了字，就和源码各说各的。
 report("简体的表要空着 / The Simplified Chinese tables must stay empty",
        Array(readTable("zh-Hans.lproj/Localizable.strings").keys) + Array(readPluralTable("zh-Hans.lproj/Localizable.stringsdict").keys))
+// 写法定死成中文的，英文界面里会冒出「6月9日 周二」。
+let sources = (FileManager.default.enumerator(atPath: root.path + "/Sources")?.allObjects as? [String] ?? []).filter { $0.hasSuffix(".swift") && !$0.hasPrefix("peacedesk-bench/") }.sorted().map { "Sources/" + $0 }
+report("日期和大小的写法定死成中文了，换成 Locale.interface / A fixed Chinese format. Use Locale.interface", sources.flatMap { source in
+    lines(of: source).enumerated().filter { $0.element.contains(#/Locale\(identifier: "zh/#) }.map { "\(source):\($0.offset + 1)  " + $0.element.trimmingCharacters(in: .whitespaces) }
+})
 for (what, items) in problems { print("\(what)（\(items.count)）\n  " + items.joined(separator: "\n  ") + "\n") }
 print(problems.isEmpty ? "\(phrases.count) 句都有英文和繁体 / All \(phrases.count) phrases are translated" : "翻译还没做完 / The translations are not complete")
 exit(problems.isEmpty ? 0 : 1)

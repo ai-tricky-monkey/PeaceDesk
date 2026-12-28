@@ -274,7 +274,7 @@ final class DemoPainter {
             let text = string(text, size * unit, weight, NSColor(white: 1, alpha: alpha))
             text.draw(at: CGPoint(x: (screen.size.width - text.size().width) / 2, y: screen.size.height * y))
         }
-        line(time(.dateTime.hour().minute()), 88, .thin, at: 0.13)
+        line(time(Self.bigClock), 88, .thin, at: 0.13)
         line(String(localized: "第 \(screen.number) 块屏"), 24, .semibold, at: 0.35)
         line(String(localized: "\(screen.name)，\(Int(screen.pixels.width)) × \(Int(screen.pixels.height))"), 15, .regular, at: 0.42, alpha: 0.75)
         line(marks.typed.isEmpty ? String(localized: "点一下这里，画几笔，再打几个字") : marks.typed, 18, .medium, at: 0.515, alpha: marks.typed.isEmpty ? 0.6 : 1)
@@ -288,7 +288,7 @@ final class DemoPainter {
         let size = screen.size, now = desktop.machine.now
         NSColor(white: 0, alpha: 0.35).setFill()
         CGRect(origin: .zero, size: size).fill(using: .sourceOver)
-        let clock = string(time(.dateTime.hour().minute()), 96, .semibold, NSColor(white: 1, alpha: 0.9))
+        let clock = string(time(Self.bigClock), 96, .semibold, NSColor(white: 1, alpha: 0.9))
         clock.draw(at: CGPoint(x: (size.width - clock.size().width) / 2, y: size.height * 0.12))
         let face = CGRect(x: size.width / 2 - 36, y: size.height * 0.50, width: 72, height: 72)
         NSColor(white: 1, alpha: 0.25).setFill()
@@ -305,7 +305,10 @@ final class DemoPainter {
     // MARK: 零件
 
     /// 分钟变了才重画，所以不写秒。
-    private func time(_ style: Date.FormatStyle) -> String { desktop.time().formatted(style.locale(Locale(identifier: "zh_CN"))) }
+    private func time(_ style: Date.FormatStyle) -> String { desktop.time().formatted(style.locale(.interface)) }
+
+    /// 大时钟和 macOS 锁屏上的一样，不写上午下午。
+    private static let bigClock = Date.FormatStyle.dateTime.hour(.defaultDigits(amPM: .omitted)).minute()
 
     private func string(_ text: String, _ size: CGFloat, _ weight: NSFont.Weight, _ color: NSColor) -> NSAttributedString {
         NSAttributedString(string: text, attributes: [.font: NSFont.systemFont(ofSize: size, weight: weight), .foregroundColor: color])

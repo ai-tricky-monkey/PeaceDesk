@@ -1,5 +1,10 @@
 # 更新日志 / Changelog
 
+## 还没发布 / Unreleased
+
+- 演示：界面是英文时，假的那台 Mac 上的日期也写成英文。
+- Demo: when the interface is in English, the pretend Mac shows its date in English too.
+
 ## 0.9.1（2026-12，预览版 / preview）
 
 界面有英文了，还修了几处小问题。仍是预览版，还没有在两台真机之间完整连过。
