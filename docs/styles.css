@@ -150,7 +150,7 @@ h1, h2, h3 { font-weight: 600; text-wrap: balance; }
 /* 行首的「不缩进半格。 */
 html:lang(zh) { text-spacing-trim: trim-start; }
 /* 标题和标题下面的短句只在标点处断行；正文照常。 */
-:lang(zh) :is(h1, h2, h3, summary, .head p, .hero-note, .say, .fine.center) { word-break: keep-all; overflow-wrap: anywhere; }
+:lang(zh) :is(h1, h2, h3, summary, .head p, .hero-note, .duo-card p, .say, .fine.center) { word-break: keep-all; overflow-wrap: anywhere; }
 h1 { font-size: clamp(34px, 5.4vw, 64px); line-height: 1.14; letter-spacing: -0.012em; }
 h2 { font-size: clamp(28px, 3.7vw, 44px); line-height: 1.2; letter-spacing: -0.008em; }
 h3 { font-size: 20px; line-height: 1.4; }
@@ -164,7 +164,6 @@ p { text-wrap: pretty; }
 .center { text-align: center; text-wrap: balance; }
 li, dd, td { text-wrap: pretty; }
 .nb { white-space: nowrap; }
-.eg { font-style: normal; }
 /* 还没有在两台真机上试过的功能 */
 .trial { display: inline-block; padding: 0 8px; border: 1px solid var(--warn-edge); border-radius: 99px; background: var(--warn-bg); color: var(--text-sec); font-size: 12px; font-style: normal; font-weight: 500; line-height: 1.7; letter-spacing: 0; vertical-align: 0.16em; white-space: nowrap; }
 .no-english { padding: 14px 24px 0; }
@@ -230,23 +229,29 @@ li, dd, td { text-wrap: pretty; }
 .btn-secondary { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
 .btn-secondary:hover { border-color: var(--accent); }
 
+/* 两台 Mac，各装一个：先说是哪台，再说装什么。箭头从你拿来控制的那台，指向要被控制的那台。首屏和「下载」用同一块。 */
+.duo { display: grid; grid-template-columns: minmax(0, 1fr) 104px minmax(0, 1fr); width: 100%; max-width: 880px; margin: 0 auto; text-align: left; }
+.duo-card { display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 18px 8px; padding: 22px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); box-shadow: var(--shadow-sm); }
+/* 图标四边带着一圈透明，往左挪一点，才和按钮对齐。 */
+.duo-card img { width: 64px; height: 64px; margin-left: -6px; }
+.duo-card p { margin-top: 3px; color: var(--text-sec); font-size: 15px; line-height: 1.5; }
+.duo-card small { display: block; margin-top: 2px; color: var(--muted); font-size: 13.5px; }
+.duo-card .btn { grid-column: 1 / -1; min-height: 48px; padding-inline: 12px; }
+.kind { margin-left: 9px; padding: 0 7px; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 6px; font-size: 12.5px; font-weight: 500; line-height: 1.55; }
+.duo-arrow { position: relative; display: grid; place-content: center; color: var(--accent); font-size: 14.5px; font-weight: 600; line-height: 1; }
+.duo-arrow span { transform: translateY(-15px); }
+.duo-arrow::before { content: ""; position: absolute; left: 14px; right: 14px; top: calc(50% - 1px); height: 2px; border-radius: 2px; background: currentColor; }
+.duo-arrow::after { content: ""; position: absolute; right: 14px; top: calc(50% - 5px); width: 10px; height: 10px; border: solid currentColor; border-width: 2px 2px 0 0; border-radius: 1px; transform: rotate(45deg); }
+
 /* 首屏 */
 .hero { padding: 52px 0 96px; }
 .hero-in { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.hero-icon { width: 96px; height: 96px; margin-bottom: 14px; }
 .hero-tag { margin-bottom: 18px; font-size: 13px; line-height: 1.5; }
 .hero-tag a { display: inline-flex; align-items: center; gap: 9px; padding: 4px 13px 4px 5px; border: 1px solid var(--border-strong); border-radius: 99px; background: var(--surface); color: var(--text-sec); text-decoration: none; }
 .hero-tag a:hover { border-color: var(--accent); color: var(--text); }
 .hero-tag b { flex: none; padding: 2px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; }
 .hero-sub { max-width: 33em; margin-top: 20px; color: var(--text-sec); font-size: 18.5px; line-height: 1.62; text-wrap: balance; }
-.get-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
-.get {
-  display: flex; flex-direction: column; min-width: 256px; padding: 11px 26px 12px; border-radius: 13px;
-  background: var(--accent-fill); color: #FFFFFF; line-height: 1.45; text-decoration: none; transition: background-color 140ms ease;
-}
-.get:hover { background: var(--accent-fill-hover); }
-.get strong { font-size: 16.5px; font-weight: 600; }
-.get span { font-size: 13.5px; }
+.hero .duo-h { margin: 34px 0 16px; font-size: 24px; line-height: 1.35; letter-spacing: -0.005em; }
 .hero-note { margin-top: 20px; color: var(--muted); font-size: 14.5px; line-height: 1.75; }
 .hero-note b { color: var(--text); font-weight: 600; }
 .go { display: inline-block; margin-left: 0.4em; }
@@ -576,10 +581,6 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 /* 下载 */
 #download .head { margin-bottom: 40px; }
 .dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; max-width: 880px; margin: 0 auto; }
-.dl-card { display: flex; flex-direction: column; align-items: center; padding: 30px 28px 34px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); text-align: center; }
-.dl-card img { width: 112px; height: 112px; }
-.dl-card h3 { margin-top: 8px; font-size: 24px; }
-.dl-card p { margin: 2px 0 22px; color: var(--text-sec); font-size: 16px; }
 .before-you-open { gap: 26px 40px; margin-top: 34px; }
 .before-you-open > div { padding-top: 16px; border-top: 1px solid var(--border-strong); }
 .before-you-open h3 { font-size: 18px; }
@@ -633,6 +634,10 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .compare :is(th, td), .compare thead :is(th, td), .compare .group th { padding-inline: 16px; }
   .compare .group span { left: 16px; }
   .facts { gap: 0 28px; }
+  .duo { grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr); }
+  .duo-card { grid-template-columns: 56px minmax(0, 1fr); gap: 16px 6px; padding: 18px; }
+  .duo-card img { width: 56px; height: 56px; margin-left: -5px; }
+  .duo-card h3 { font-size: 18px; }
   .gate { grid-template-columns: minmax(0, 1fr); }
   .gate .steps { margin-top: 24px; }
   .gate .fine { grid-column: 1; }
@@ -666,6 +671,11 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .acts { justify-content: flex-start; }
   .say { min-height: 4.95em; margin: 14px 0 16px; place-items: start; text-align: left; }
   .pair, .sides, .dl { grid-template-columns: minmax(0, 1fr); }
+  .duo { grid-template-columns: minmax(0, 1fr); max-width: 480px; }
+  .duo-arrow { height: 60px; }
+  .duo-arrow span { transform: translateX(calc(50% + 16px)); }
+  .duo-arrow::before { left: calc(50% - 1px); right: auto; top: 10px; bottom: 10px; width: 2px; height: auto; }
+  .duo-arrow::after { left: calc(50% - 5px); right: auto; top: auto; bottom: 10px; transform: rotate(135deg); }
   .last-check { padding: 0; }
   .one-app { margin-top: 48px; }
   .faq p { padding-right: 0; }
@@ -677,11 +687,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .container { padding: 0 18px; }
   .sec { padding: 68px 0; }
   .hero { padding: 34px 0 68px; }
-  .hero-icon { width: 82px; height: 82px; }
   .hero-sub { font-size: 17px; }
-  .get { width: 100%; min-width: 0; align-items: center; }
-  .eg { display: none; }
-  .get-row { align-self: stretch; }
   .go { display: block; margin: 0; }
   .stage { margin-top: 38px; padding: 0 10px; }
   .shot { border-radius: 8px; }

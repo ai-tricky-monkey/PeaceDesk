@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest"><img src="https://img.shields.io/badge/version-0.9.1%20preview-E57A54?style=flat-square" alt="Version 0.9.1 preview" /></a>
+  <a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest"><img src="https://img.shields.io/badge/version-0.9.2%20preview-E57A54?style=flat-square" alt="Version 0.9.2 preview" /></a>
   <a href="#can-i-use-it"><img src="https://img.shields.io/badge/platform-macOS%2026%2B%20%7C%20Apple%20silicon-18181B?style=flat-square" alt="macOS 26 or later, Apple silicon" /></a>
   <a href="#build-from-source"><img src="https://img.shields.io/badge/Swift-6-F05138?style=flat-square&logo=swift&logoColor=white" alt="Written in Swift 6" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--only-2563EB?style=flat-square" alt="License AGPL-3.0-only" /></a>
@@ -24,11 +24,28 @@
 
 <p align="center"><strong>This is a preview. It hasn't been run end to end between two real Macs yet.</strong></p>
 
-<h3 align="center">
-  <a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDesk.zip"><ins>Download PeaceDesk</ins></a> &nbsp;·&nbsp; <a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskHost.zip"><ins>Download PeaceDeskHost</ins></a> &nbsp;·&nbsp; <a href="https://ai-tricky-monkey.github.io/PeaceDesk/"><ins>Visit the website →</ins></a>
-</h3>
+<h3 align="center">One app on each Mac</h3>
 
-<p align="center"><sub>You need both: PeaceDesk on the Mac you control from, and PeaceDeskHost on the Mac to be controlled, called "the other Mac" below.<br />Only have one Mac? <a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskDemo.zip">Try the demo</a> with a pretend one.</sub></p>
+<table align="center">
+  <tr>
+    <th width="45%">The Mac you control from</th>
+    <td width="10%" rowspan="3" align="center" nowrap>controls<br />→</td>
+    <th width="45%">The Mac to be controlled</th>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><img src="docs/assets/icon.png" alt="PeaceDesk icon" width="72" /><br /><sub>You sit at this one and use the other Mac in a window.<br />For example, a MacBook Pro you carry</sub></td>
+    <td align="center" valign="top"><img src="docs/assets/icon-host.png" alt="PeaceDeskHost icon" width="72" /><br /><sub>It sends you its screen and follows your keyboard and mouse.<br />For example, a Mac mini in the study</sub></td>
+  </tr>
+  <tr>
+    <th><a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDesk.dmg">Download PeaceDesk</a> (dmg)</th>
+    <th><a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskHost.dmg">Download PeaceDeskHost</a> (dmg)</th>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="https://ai-tricky-monkey.github.io/PeaceDesk/"><ins>Visit the website →</ins></a><br />
+  <sub>Below, "the other Mac" is the one being controlled.<br />Only have one Mac? <a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskDemo.dmg">Try the demo</a> with a pretend one. There's nothing to install.</sub>
+</p>
 
 <p align="center">
   <picture>
@@ -202,10 +219,10 @@ macOS Screen Sharing is already on your Mac and is enough for an occasional look
 
 | Which Mac | What to install |
 |---|---|
-| The Mac to be controlled, say a Mac mini in the study | [PeaceDeskHost](https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskHost.zip) |
-| The Mac you control from, say a MacBook Pro you carry | [PeaceDesk](https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDesk.zip) |
+| The Mac to be controlled, say a Mac mini in the study | [PeaceDeskHost.dmg](https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskHost.dmg) |
+| The Mac you control from, say a MacBook Pro you carry | [PeaceDesk.dmg](https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDesk.dmg) |
 
-Install both apps and get them to open, then pair them. You'll need each Mac's login password.
+Open the dmg and drag the icon to Applications. Install both apps and get them to open, then pair them. You'll need each Mac's login password.
 
 <details>
 <summary><strong>Install with one command</strong></summary>
@@ -239,9 +256,9 @@ macOS doesn't put the quarantine mark on files downloaded with `curl`, so nothin
 <details>
 <summary><strong>Only have one Mac? Try the demo</strong></summary>
 
-Download [PeaceDeskDemo](https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskDemo.zip), unzip it and double-click it. It opens the real PeaceDesk window, connected to a pretend Mac with synthetic video. When that Mac is locked, its password is 1234. The **Demo** menu in the menu bar can cut the network, lock the screen or plug in a second display, so you can see what the window says.
+Download [PeaceDeskDemo.dmg](https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskDemo.dmg), open it and double-click the icon. There's nothing to install. It's the real PeaceDesk window, connected to a pretend Mac with synthetic video. When that Mac is locked, its password is 1234. The **Demo** menu in the menu bar can cut the network, lock the screen or plug in a second display, so you can see what the window says.
 
-It runs only on your own Mac and doesn't connect to any other. You have to allow it once too, as described below.
+It runs only on your own Mac and doesn't connect to any other. macOS blocks it the first time, too. Allow it with the three steps below.
 
 </details>
 
@@ -249,9 +266,11 @@ It runs only on your own Mac and doesn't connect to any other. You have to allow
 
 The apps aren't notarized by Apple, so macOS blocks them the first time. Allow each one once, and maybe again after an update:
 
-1. Unzip, drag the app into Applications, and double-click it. macOS says **Not Opened**. Click **Done**, not **Move to Trash**. Every app that isn't notarized gets this message. It isn't a sign of malware.
+1. Double-click the app. macOS says **Not Opened**. Click **Done**, not **Move to Trash**. Every app that isn't notarized gets this message. It isn't a sign of malware.
 2. Go to **System Settings → Privacy & Security**, scroll down to **Security**, and click **Open Anyway**. The button stays for about an hour. If it's gone, double-click again.
-3. macOS asks once more. Confirm, then use Touch ID or type your login password.
+3. macOS asks once more. Click **Open Anyway** again, then use Touch ID or type your login password.
+
+Once it's installed, you can eject the disk and delete the dmg. If you double-clicked the icon in the dmg instead of dragging it, that works too: click **Move to Applications and Reopen**, and the app moves itself.
 
 <details>
 <summary><strong>Can't allow it, or macOS says it's damaged?</strong></summary>
@@ -322,9 +341,9 @@ You need someone at the other Mac to help. Put both Macs on the same private net
 
 Send these steps to the person at the other Mac:
 
-1. On the Mac I'll be controlling, open this link to start the download: https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskHost.zip
-2. Open the Downloads folder, drag PeaceDeskHost into Applications, and double-click it there. If you still see a zip, double-click it first to unzip it.
-3. A "Not Opened" message is normal. Click Done. Go to System Settings → Privacy & Security, scroll down to Security, click Open Anyway, and enter this Mac's login password.
+1. On the Mac I'll be controlling, open this link to start the download: https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskHost.dmg
+2. Open PeaceDeskHost.dmg in the Downloads folder, and drag the icon on the left onto Applications on the right. Then open the Applications folder and double-click PeaceDeskHost.
+3. A "Not Opened" message is normal. Click Done. Go to System Settings → Privacy & Security, scroll down to Security and click Open Anyway. macOS asks once more: click Open Anyway again, then enter this Mac's login password.
 4. The window goes through a few items one by one. When it sends you to System Settings, turn on the switch for PeaceDeskHost. When a prompt asks for permission, click Allow.
 5. If the window mentions System & App Protection Override, follow the three steps it lists: click + and pick PeaceDeskHost; click Override System Protections at the bottom left (it may say Bypass System Protections), not Choose Apps; click OK for each item, then Allow System & App Protection Override; enter the password and click Modify Settings.
 6. When you get to "Open PeaceDesk on the other Mac", click "It’s Open, Start Pairing", then "Not in the List?", and read me the address marked "Private Network". If both Macs show the same number, click "They Match". If two minutes have passed, click "Wait Two More Minutes".
@@ -536,12 +555,13 @@ Update both Macs, PeaceDeskHost first, with someone at that Mac. Dragging PeaceD
 
 To look for a new version, choose **Check for Updates…** from the PeaceDesk menu at the top of the screen. For PeaceDeskHost, it's under the menu bar icon.
 
-Keep the old downloads for now. Different versions can still connect, just without the new features.
+It works the same way for both apps: open the new dmg, don't drag anything, and double-click the icon in it. macOS will probably block it once more. Allow it as on [first launch](#first-launch), then click **Move to Applications and Reopen**. It quits the old copy, puts it in the Trash and opens the new one. There's no need to pair again.
 
-- **PeaceDeskHost**: update it at the Mac itself. Unzip the new one, double-click it, and click **Move to Applications and Reopen**. The old copy goes to the Trash, and the connection comes back by itself 10 to 20 seconds later. Don't do this while you're away: if the permissions don't survive, you can't see or control that Mac. If it can't wait, first make sure you can get in from outside with macOS Screen Sharing.
-- **PeaceDesk**: quit it, replace the copy in Applications, and open the new one. There's no need to pair again.
+Update PeaceDeskHost at the Mac itself. It disconnects, and the connection comes back by itself 10 to 20 seconds later. Don't do this while you're away: if the permissions don't survive, you can't see or control that Mac. If it can't wait, first make sure you can get in from outside with macOS Screen Sharing.
 
-macOS will probably block the new download once more. Allow it as on [first launch](#first-launch). Pairing and permissions should still be there. If the PeaceDeskHost window shows nothing under **Problems to Fix**, and your Mac is still listed under **Macs That Can Connect**, all is well.
+Different versions can still connect, just without the new features.
+
+Pairing and permissions should still be there. If the PeaceDeskHost window shows nothing under **Problems to Fix**, and your Mac is still listed under **Macs That Can Connect**, all is well.
 
 </details>
 
@@ -621,7 +641,7 @@ scripts/package.sh
 
 - `build-app.sh` builds and signs `PeaceDesk.app` and `PeaceDeskHost.app` into `build/`.
 - `check.sh` runs all the tests, checks the translations, then looks at both built apps: whether their security settings are right, and whether `PeaceDesk.app` contains code that records the screen, listens on a port or simulates input. It exits with 1 if anything fails.
-- `package.sh` zips both apps and the demo, and writes `SHA256SUMS.txt`.
+- `package.sh` makes a dmg of each app and one of the demo, and writes `SHA256SUMS.txt`.
 
 If a script can't find your certificate, check that you typed its name exactly. `security find-identity -p codesigning` lists what you have. To see whether it compiles at all, use `-` as the name. That gives you an ad-hoc signature, and you'll have to grant permissions again after every build.
 

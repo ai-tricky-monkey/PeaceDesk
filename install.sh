@@ -36,32 +36,34 @@ main() {
     "Cannot write to $folder. Use an administrator account. For PeaceDesk only, you can also create ~/Applications and put PEACEDESK_APPLICATIONS=\"\$HOME/Applications\" before bash."
   if pgrep -xq "$name"; then stop "${name} 正开着，先退出再装。" "$name is running. Quit it first."; fi
 
-  work="$(mktemp -d)"
-  trap 'rm -r "$work"' EXIT
-  echo "→ 下载 / Downloading $name.zip"
-  curl -fL --progress-bar -o "$work/$name.zip" "$from/$name.zip"
+  work="$(mktemp -d)" old="$folder/$name.app"
+  # 先推出再删：磁盘映像就挂在这个文件夹里。换到一半停下的，把旧的放回去。
+  trap 'hdiutil detach -quiet -force "$work/disk" 2>/dev/null || true; [ -e "$old" ] || [ ! -e "$work/old.app" ] || mv "$work/old.app" "$old"; rm -r "$work"' EXIT
+  echo "→ 下载 / Downloading $name.dmg"
+  curl -fL --progress-bar -o "$work/$name.dmg" "$from/$name.dmg"
   curl -fsSL -o "$work/SHA256SUMS.txt" "$from/SHA256SUMS.txt"
 
-  (cd "$work" && grep -F "  $name.zip" SHA256SUMS.txt | shasum -a 256 -c --status -) || stop "下载的文件和发布页上的校验值对不上，再下一次。" "The download does not match its checksum. Try again."
-  ditto -x -k "$work/$name.zip" "$work/new"
-  local new="$work/new/$name.app" old="$folder/$name.app"
+  (cd "$work" && grep -F "  $name.dmg" SHA256SUMS.txt | shasum -a 256 -c --status -) || stop "下载的文件和发布页上的校验值对不上，再下一次。" "The download does not match its checksum. Try again."
+  mkdir "$work/disk"
+  hdiutil attach -quiet -readonly -nobrowse -noautoopen -mountpoint "$work/disk" "$work/$name.dmg" || stop "打不开下载的磁盘映像，没有安装。" "Could not open the disk image. Nothing was installed."
+  local new="$work/disk/$name.app" was
   codesign --verify --strict "$new" 2>/dev/null || stop "签名验不过，没有安装。" "The signature is not valid. Nothing was installed."
   [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$new/Contents/Info.plist")" = "$id" ] || stop "下载到的不是 ${name}，没有安装。" "This is not $name. Nothing was installed."
 
+  # 整份复制好了再换。复制到一半断了，装着的那一份还在。
+  ditto "$new" "$work/new.app" || stop "复制没有成功，没有安装。" "Copying failed. Nothing was installed."
   if [ -e "$old" ]; then
-    # 系统授权跟着签名证书走。换了证书，要么是发布说明里说过的，要么就是有人动了手脚。
-    if [ "$accepts_new_certificate" = 0 ] && ! codesign --verify --strict -R="$(codesign -d -r- "$old" 2>/dev/null | sed 's/^designated => //')" "$new" 2>/dev/null; then
-      stop "新版的签名证书和你装着的那一份不一样，没有安装。发布说明里写明换了证书，再加上 --new-certificate 装一次。" \
-           "The new version is signed with a different certificate. Nothing was installed. If the release notes announce this, run again with --new-certificate."
+    # 系统授权跟着签名证书走。换了证书，要么是发布说明里说过的，要么就是有人动了手脚。装着的那一份本来就残缺，就没有证书可比。
+    was="$(codesign -d -r- "$old" 2>/dev/null | sed 's/^designated => //')" || was=""
+    if [ -n "$was" ] && [ "$accepts_new_certificate" = 0 ] && ! codesign --verify --strict -R="$was" "$new" 2>/dev/null; then
+      stop "新版的签名证书和你装着的那一份不一样，没有安装。发布说明里写明换了证书，再用下面这一行装。" \
+           "The new version is signed with a different certificate. Nothing was installed. If the release notes announce this, install it with the line below.
+  curl -fsSL https://raw.githubusercontent.com/ai-tricky-monkey/PeaceDesk/main/install.sh | ${PEACEDESK_APPLICATIONS:+PEACEDESK_APPLICATIONS=\"$folder\" }bash -s -- $role --new-certificate"
     fi
-    mv "$old" "$work/old.app"
+    mv "$old" "$work/old.app" || stop "换不掉装着的那一份，没有安装。它可能是另一个账号装的：用那个账号再装，或者先把它移到废纸篓。" \
+      "Cannot replace the installed copy. Nothing was installed. It may belong to another account: use that account, or move the app to the Trash first."
   fi
-  # 复制到一半断了，就把旧的放回去。
-  if ! ditto "$new" "$old"; then
-    [ -e "$old" ] && rm -r "$old"
-    [ -e "$work/old.app" ] && mv "$work/old.app" "$old"
-    stop "复制到 ${folder} 没有成功，已经还原。" "Copying to $folder failed. Everything is back as it was."
-  fi
+  mv "$work/new.app" "$old" || { rm -rf "$old"; stop "放不进 ${folder}，已经还原。" "Cannot put it into $folder. Everything is back as it was."; }
   echo "✓ $old $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$old/Contents/Info.plist")"
   [ -n "${PEACEDESK_APPLICATIONS:-}" ] || open "$old"
 }

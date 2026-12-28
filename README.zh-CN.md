@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest"><img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-0.9.1%20%E9%A2%84%E8%A7%88%E7%89%88-E57A54?style=flat-square" alt="版本 0.9.1 预览版" /></a>
+  <a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest"><img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-0.9.2%20%E9%A2%84%E8%A7%88%E7%89%88-E57A54?style=flat-square" alt="版本 0.9.2 预览版" /></a>
   <a href="#能不能用"><img src="https://img.shields.io/badge/%E5%B9%B3%E5%8F%B0-macOS%2026%2B%20%7C%20Apple%20%E8%8A%AF%E7%89%87-18181B?style=flat-square" alt="macOS 26 以上，Apple 芯片" /></a>
   <a href="#从源码构建"><img src="https://img.shields.io/badge/Swift-6-F05138?style=flat-square&logo=swift&logoColor=white" alt="用 Swift 6 写成" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/%E5%BC%80%E6%BA%90%E5%8D%8F%E8%AE%AE-AGPL--3.0--only-2563EB?style=flat-square" alt="开源协议 AGPL-3.0-only" /></a>
@@ -23,11 +23,28 @@
 
 <p align="center"><strong>现在是预览版，还没有在两台真机之间完整连过。</strong></p>
 
-<h3 align="center">
-  <a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDesk.zip"><ins>下载 PeaceDesk</ins></a> &nbsp;·&nbsp; <a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskHost.zip"><ins>下载 PeaceDeskHost</ins></a> &nbsp;·&nbsp; <a href="https://ai-tricky-monkey.github.io/PeaceDesk/"><ins>打开官网 →</ins></a>
-</h3>
+<h3 align="center">两台 Mac，各装一个</h3>
 
-<p align="center"><sub>两个都要装：PeaceDesk 装在你拿来控制的 Mac 上，PeaceDeskHost 装在要被控制的 Mac 上，也就是下面说的「那台 Mac」。<br />只有一台 Mac，想先看看？下载<a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskDemo.zip">演示</a>，它连的是一台假的。</sub></p>
+<table align="center">
+  <tr>
+    <th width="45%">你拿来控制的 Mac</th>
+    <td width="10%" rowspan="3" align="center" nowrap>控制<br />→</td>
+    <th width="45%">要被控制的 Mac</th>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><img src="docs/assets/icon.png" alt="PeaceDesk 的图标" width="72" /><br /><sub>你坐在这台前面，在窗口里用另一台。<br />例如随身的 MacBook Pro</sub></td>
+    <td align="center" valign="top"><img src="docs/assets/icon-host.png" alt="PeaceDeskHost 的图标" width="72" /><br /><sub>它把画面送过来，键盘鼠标听你的。<br />例如书房的 Mac mini</sub></td>
+  </tr>
+  <tr>
+    <th><a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDesk.dmg">下载 PeaceDesk</a>（dmg）</th>
+    <th><a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskHost.dmg">下载 PeaceDeskHost</a>（dmg）</th>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="https://ai-tricky-monkey.github.io/PeaceDesk/"><ins>打开官网 →</ins></a><br />
+  <sub>下面说的「那台 Mac」，就是要被控制的那台。<br />只有一台 Mac，想先看看？下载<a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskDemo.dmg">演示</a>，不用安装，它连的是一台假的。</sub>
+</p>
 
 <p align="center">
   <picture>
@@ -201,10 +218,10 @@
 
 | 哪台 Mac | 装什么 |
 |---|---|
-| 要被控制的，例如书房的 Mac mini | [PeaceDeskHost](https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskHost.zip) |
-| 你拿来控制的，例如随身的 MacBook Pro | [PeaceDesk](https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDesk.zip) |
+| 要被控制的，例如书房的 Mac mini | [PeaceDeskHost.dmg](https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskHost.dmg) |
+| 你拿来控制的，例如随身的 MacBook Pro | [PeaceDesk.dmg](https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDesk.dmg) |
 
-先把两台都装好、都放行，再配对。两台的登录密码都会用到。
+打开 dmg，把图标拖进「应用程序」，就装好了。先把两台都装好、都放行，再配对。两台的登录密码都会用到。
 
 <details>
 <summary><strong>用一行命令装</strong></summary>
@@ -238,9 +255,9 @@ curl -fsSL https://raw.githubusercontent.com/ai-tricky-monkey/PeaceDesk/main/ins
 <details>
 <summary><strong>只有一台 Mac，先看看演示</strong></summary>
 
-下载 [PeaceDeskDemo](https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskDemo.zip)，解压后双击。它打开的是真的 PeaceDesk 窗口，连着一台假的 Mac，画面是合成的。那台锁屏时，密码是 1234。菜单栏的「演示」里能断网、锁屏、接第二块屏，看看窗口里怎么说。
+下载 [PeaceDeskDemo.dmg](https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskDemo.dmg)，打开它，双击里面的图标，不用安装。看到的是真的 PeaceDesk 窗口，连着一台假的 Mac，画面是合成的。那台锁屏时，密码是 1234。菜单栏的「演示」里能断网、锁屏、接第二块屏，看看窗口里怎么说。
 
-它只在本机里跑，不连别的电脑。第一次打开也要照下面放行一次。
+它只在本机里跑，不连别的电脑。第一次打开也会被系统拦下，照下面三步放行。
 
 </details>
 
@@ -248,9 +265,11 @@ curl -fsSL https://raw.githubusercontent.com/ai-tricky-monkey/PeaceDesk/main/ins
 
 没有苹果公证，第一次打开会被系统拦下。两台各放行一次，以后装新版可能还要再做：
 
-1. 解压，把应用拖进「应用程序」，双击。系统说「未打开」，点「完成」，不要点「移到废纸篓」。没有公证的应用都会这样，不是查出了病毒。
+1. 双击应用。系统说「未打开」，点「完成」，不要点「移到废纸篓」。没有公证的应用都会这样，不是查出了病毒。
 2. 到「系统设置 → 隐私与安全性」，往下拉到「安全性」，点「仍要打开」。这个按钮只在双击后约一小时内有，没看到就再双击一次。
-3. 系统再问一次，确认打开，按指纹或输登录密码。以后双击就能开。
+3. 系统再问一次，还是点「仍要打开」，再按指纹或输登录密码。以后双击就能开。
+
+装好就可以推出磁盘，删掉 dmg。没拖，直接双击了 dmg 里的图标也行：点「移到「应用程序」并重新打开」，它自己搬过去。
 
 <details>
 <summary><strong>放行不了，或者提示「已损坏」</strong></summary>
@@ -321,9 +340,9 @@ PeaceDeskHost 靠这一项动那台 Mac 的键盘和鼠标。先不开也能看�
 
 把这几步发给那边的人：
 
-1. 在要让我控制的那台 Mac 上打开这个链接，会开始下载：https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskHost.zip
-2. 打开「下载」文件夹，把 PeaceDeskHost 拖进「应用程序」，再双击它。看到的还是 zip，就先双击解压。
-3. 弹出「未打开」是正常的，点「完成」。打开「系统设置 → 隐私与安全性」，往下拉到「安全性」，点「仍要打开」，输这台 Mac 的登录密码。
+1. 在要让我控制的那台 Mac 上打开这个链接，会开始下载：https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskHost.dmg
+2. 打开「下载」文件夹里的 PeaceDeskHost.dmg，把左边的图标拖到右边写着 Applications 的文件夹上，它就是「应用程序」。再打开「应用程序」文件夹，双击 PeaceDeskHost。
+3. 弹出「未打开」是正常的，点「完成」。打开「系统设置 → 隐私与安全性」，往下拉到「安全性」，点「仍要打开」。系统再问一次，还是点「仍要打开」，再输这台 Mac 的登录密码。
 4. 窗口会一项一项问你。让你去系统设置的，就把 PeaceDeskHost 的开关打开。弹窗问允不允许的，点「允许」。
 5. 窗口里写着「系统与 App 保护覆盖」的话，照着它列的三步做：点「＋」选 PeaceDeskHost；点左下角的「覆盖系统保护」（也可能写作「绕过系统保护」），别点「选取 App」；逐项点「好」，再点「允许系统与 App 保护覆盖」，输密码，点「修改设置」。
 6. 到了「到另一台 Mac 上打开 PeaceDesk」，点「那边打开了，开始配对」，再点「列表里没有？」，把「私有网络」那行地址念给我。两边的数字一样，再点「一致」。过了两分钟，就点「再等两分钟」。
@@ -535,12 +554,13 @@ Tailscale 是别人家的产品，要注册它的账号。两台直连不上时�
 
 想看有没有新版，在菜单栏的「PeaceDesk」里点「检查更新…」；PeaceDeskHost 的在它的菜单栏图标里。
 
-旧的安装包先留着。两边版本不一样也能连，只是新功能用不上。
+两个应用做法一样：打开新的 dmg，不用拖，双击里面的图标。系统多半还会拦一次，照[第一次打开](#第一次打开)放行。然后点「移到「应用程序」并重新打开」。它自己退出旧的，放进废纸篓，再打开新的。不用重新配对。
 
-- **PeaceDeskHost**：在它前面更新。解压新的，双击打开，点「移到「应用程序」并重新打开」。旧的会放进废纸篓，断开十几秒后自己连回来。人在外面先别换：授权万一没保住，就看不到、也动不了。非换不可的话，先确认系统的「屏幕共享」从外面连得进去。
-- **PeaceDesk**：先退出，换掉「应用程序」里旧的，再打开。不用重新配对。
+PeaceDeskHost 要在它前面更新，会断开十几秒，再自己连回来。人在外面先别换：授权万一没保住，就看不到、也动不了。非换不可的话，先确认系统的「屏幕共享」从外面连得进去。
 
-新下载的应用多半还会被系统拦一次，照[第一次打开](#第一次打开)放行。配对和授权应该都还在：PeaceDeskHost 的窗口里没有「要处理的问题」，「能连它的 Mac」里还有你这台，就没问题。
+两边版本不一样也能连，只是新功能用不上。
+
+配对和授权应该都还在：PeaceDeskHost 的窗口里没有「要处理的问题」，「能连它的 Mac」里还有你这台，就没问题。
 
 </details>
 
@@ -620,7 +640,7 @@ scripts/package.sh
 
 - `build-app.sh` 构建并签名 `PeaceDesk.app` 和 `PeaceDeskHost.app`，放在 `build/`。
 - `check.sh` 跑全部测试、查翻译，再查构建好的两个应用：安全设置对不对，`PeaceDesk.app` 里有没有录屏、监听端口、模拟键鼠的代码。有一项不过就以 1 退出。
-- `package.sh` 把两个应用和演示各打一个 zip，再写 `SHA256SUMS.txt`。
+- `package.sh` 把两个应用和演示各做成一个 dmg，再写 `SHA256SUMS.txt`。
 
 脚本找不到证书的话，先看名字写得是不是一模一样，`security find-identity -p codesigning` 能列出来。只想看看能不能编过，就把名字写成 `-`，用临时签名，每次重新构建后授权都要重给。
 

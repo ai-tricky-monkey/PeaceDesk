@@ -1,9 +1,20 @@
 # 更新日志 / Changelog
 
-## 还没发布 / Unreleased
+## 0.9.2（2026-12，预览版 / preview）
 
-- 演示：界面是英文时，假的那台 Mac 上的日期也写成英文。
-- Demo: when the interface is in English, the pretend Mac shows its date in English too.
+安装更简单了：打开 dmg，把图标拖进「应用程序」。仍是预览版，还没有在两台真机之间完整连过。
+
+- **安装包换成 dmg**，不用解压。演示不用安装，直接在 dmg 里打开。
+- **不拖，直接在 dmg 里双击 PeaceDesk 也行**：它会问你要不要「移到「应用程序」并重新打开」，和 PeaceDeskHost 一样。更新也是这样：打开新的 dmg，双击图标，点那个按钮，它自己退出旧的，放进废纸篓。
+- **一行命令安装**：先把新版整份复制好，再换掉旧的。中途停下，旧的也还能用。
+- **演示**：界面是英文时，假的那台 Mac 上的日期也写成英文。
+
+Installing is simpler now: open the dmg and drag the icon to Applications. This is still a preview, not yet run end to end between two real Macs.
+
+- **The downloads are now dmg files.** There's nothing to unzip. There's nothing to install for the demo: double-click its icon in the dmg.
+- **You can also double-click PeaceDesk right in the dmg.** It offers “Move to Applications and Reopen”, as PeaceDeskHost already did. That's also how to update: open the new dmg, double-click the icon and click that button. It quits the old copy and puts it in the Trash.
+- **Installing with one command.** The new version is copied completely before it replaces the old one, so stopping halfway leaves you with a working app.
+- **Demo.** When the interface is in English, the pretend Mac shows its date in English too.
 
 ## 0.9.1（2026-12，预览版 / preview）
 

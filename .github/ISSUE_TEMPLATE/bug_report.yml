@@ -62,7 +62,7 @@ body:
     attributes:
       label: 两个应用的版本 / App versions
       description: 上面贴了就不用填。PeaceDesk 看菜单「PeaceDesk → 关于 PeaceDesk」，PeaceDeskHost 看它窗口的右下角。 / Skip this if you pasted the text above. For PeaceDesk, choose “About PeaceDesk” in its app menu. PeaceDeskHost shows it at the bottom right of its window.
-      placeholder: PeaceDesk 0.9.1, PeaceDeskHost 0.9.1
+      placeholder: PeaceDesk 0.9.2, PeaceDeskHost 0.9.2
 
   - type: dropdown
     id: connection

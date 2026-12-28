@@ -26,7 +26,7 @@ scripts/build-app.sh controller
 scripts/build-app.sh host
 ```
 
-You get `PeaceDesk.app` for the Mac you control from and `PeaceDeskHost.app` for the Mac to be controlled, both in `build/`. `scripts/package.sh` builds these two and the demo, and makes the zip files that go on the release page.
+You get `PeaceDesk.app` for the Mac you control from and `PeaceDeskHost.app` for the Mac to be controlled, both in `build/`. `scripts/package.sh` builds these two and the demo, and makes the dmg files that go on the release page.
 
 If you only have one Mac, run `swift run peacedesk-demo`. It opens the real PeaceDesk window, connected to a pretend Mac on the same computer, and needs no certificate. Its **Demo** menu can cut the network, lock the screen or plug in a second display. It uses the language of your Mac. For the other one, add `-AppleLanguages '(zh-Hans)'` or `-AppleLanguages '(en)'` to the command.
 
@@ -84,7 +84,7 @@ scripts/build-app.sh controller
 scripts/build-app.sh host
 ```
 
-做出来的应用在 `build/` 里：`PeaceDesk.app` 装在你这台，`PeaceDeskHost.app` 装在要被控制的那台。`scripts/package.sh` 会把它们和演示一起构建，打成发布页上的那几个 zip。
+做出来的应用在 `build/` 里：`PeaceDesk.app` 装在你这台，`PeaceDeskHost.app` 装在要被控制的那台。`scripts/package.sh` 会把它们和演示一起构建，做成发布页上的那几个 dmg。
 
 只有一台 Mac 的话，运行 `swift run peacedesk-demo`。打开的是真的 PeaceDesk 窗口，连着的那台 Mac 由同一台电脑上的程序假扮，不用证书。菜单「演示」里能断网、锁屏、接上第二块屏。界面用这台 Mac 的语言，想看英文的，就在命令后面加上 `-AppleLanguages '(en)'`。
 
