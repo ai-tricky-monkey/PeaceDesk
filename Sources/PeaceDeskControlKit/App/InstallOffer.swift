@@ -17,6 +17,8 @@ struct InstallOffer {
     var plan: Plan
     var mover: AppMover
     var version: String?
+    /// 「应用程序」里的那一份是不是正开着。
+    var isInstalledOpen: @MainActor () -> Bool = { false }
     /// 标题、说明、按钮，返回点了第几个。
     var ask: @MainActor (_ title: String, _ detail: String, _ buttons: [String]) async -> Int
 
@@ -41,14 +43,17 @@ struct InstallOffer {
         case .ask(let old):
             let title = old == nil ? String(localized: "把 PeaceDesk 放进「应用程序」吗？") : String(localized: "换成新的 PeaceDesk 吗？")
             let detail = old.map { AppMover.replacement(of: $0, with: version) } ?? String(localized: "放好以后，用聚焦搜索就能找到它。现在打开的是下载来的那一份，还没有装。")
-            guard await ask(title, detail, [String(localized: "移到「应用程序」并重新打开"), old == nil ? String(localized: "先不移") : String(localized: "先不换")]) == 0 else { return true }
+            guard await ask(title, detail, [String(localized: "移到「应用程序」并重新打开"), old == nil ? String(localized: "先不移") : String(localized: "先不换")]) == 0 else {
+                // 旧的正开着就回到旧的。两份一起开着会抢同一份名单，后连上的还会把正连着的顶掉。
+                return isInstalledOpen() ? (try? await mover.openInstalled()) == nil : true
+            }
             do {
                 try await mover.move()
                 return false
             } catch {
                 let advice = error is StillOpen ? "" : String(localized: "\n也可以自己动手：退出 PeaceDesk，把它拖进「应用程序」，再从那里打开。")
                 _ = await ask(String(localized: "没能把 PeaceDesk 放进「应用程序」"), error.localizedDescription + advice, [String(localized: "好")])
-                // 有旧的就接着用旧的。两份一起开着会抢同一份名单，后连上的还会把正连着的顶掉。
+                // 有旧的就接着用旧的，不和它一起开着。
                 return old == nil ? true : (try? await mover.openInstalled()) == nil
             }
         }
@@ -56,8 +61,8 @@ struct InstallOffer {
 }
 
 extension InstallOffer {
-    @MainActor static func live() -> Self {
-        let bundle = Bundle.main.bundleURL, version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String, place = place()
+    @MainActor static func live(to place: URL = place()) -> Self {
+        let bundle = Bundle.main.bundleURL, version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
         let mover = AppMover(
             to: place, reopensOld: false,
             stop: {
@@ -77,7 +82,7 @@ extension InstallOffer {
             })
         let plan = plan(bundlePath: bundle.path, isOnReadOnlyVolume: (try? bundle.resourceValues(forKeys: [.volumeIsReadOnlyKey]))?.volumeIsReadOnly == true,
                         version: version, installedVersion: mover.installedVersion) { AppMover.isIntact(place) }
-        return Self(plan: plan, mover: mover, version: version) { title, detail, buttons in
+        return Self(plan: plan, mover: mover, version: version, isInstalledOpen: { !runningCopies(at: place).isEmpty }) { title, detail, buttons in
             await withCheckedContinuation { answer in MainRunLoop.perform { answer.resume(returning: NSAlert.show(title, detail, buttons: buttons)) } }
         }
     }

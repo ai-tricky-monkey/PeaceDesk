@@ -55,7 +55,7 @@ import XCTest
         var opened: [String?] = []
     }
 
-    private func launch(_ plan: InstallOffer.Plan, old: String? = nil, answer: Int = 0, stop: @escaping @Sendable () throws -> Void = {}, open: @escaping @Sendable () throws -> Void = {}) async throws -> Launch {
+    private func launch(_ plan: InstallOffer.Plan, old: String? = nil, answer: Int = 0, isOldOpen: Bool = false, stop: @escaping @Sendable () throws -> Void = {}, open: @escaping @Sendable () throws -> Void = {}) async throws -> Launch {
         let folder = FileManager.default.temporaryDirectory.appending(path: "peacedesk-install-\(UUID().uuidString)"), launch = Launch(), opened = Mutex<[String?]>([])
         addTeardownBlock { try? FileManager.default.removeItem(at: folder) }
         let source = folder.appending(path: "Image/PeaceDesk.app"), installed = folder.appending(path: "Applications/PeaceDesk.app")
@@ -77,7 +77,7 @@ import XCTest
             return staging
         }
         mover.trash = { try FileManager.default.moveItem(at: $0, to: folder.appending(path: "Trash.app")) }
-        launch.startsThisCopy = await InstallOffer(plan: plan, mover: mover, version: "0.9.2") { title, detail, buttons in
+        launch.startsThisCopy = await InstallOffer(plan: plan, mover: mover, version: "0.9.2", isInstalledOpen: { isOldOpen }) { title, detail, buttons in
             launch.asked.append(Question(title: title, detail: detail, buttons: buttons))
             launch.openedBeforeLastQuestion = opened.withLock { $0.count }
             return launch.asked.count == 1 ? answer : 0
@@ -108,6 +108,15 @@ import XCTest
             XCTAssertEqual(launch.installed, old, "什么都没动")
             XCTAssertEqual(launch.opened, [])
         }
+    }
+
+    /// 两份一起开着会抢同一份名单，后连上的还会把正连着的顶掉。
+    func testSayingNoGoesBackToTheOldCopyIfItIsOpen() async throws {
+        let launch = try await launch(.ask(installed: "0.9.1"), old: "0.9.1", answer: 1, isOldOpen: true)
+        XCTAssertFalse(launch.startsThisCopy)
+        XCTAssertEqual(launch.asked.count, 1)
+        XCTAssertEqual(launch.installed, "0.9.1", "什么都没动")
+        XCTAssertEqual(launch.opened, ["0.9.1"], "带回前面")
     }
 
     func testAFailureSaysWhyAndStillStarts() async throws {
