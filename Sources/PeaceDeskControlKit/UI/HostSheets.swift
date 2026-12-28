@@ -78,7 +78,7 @@ struct HowToUpdateSheet: View {
 
     var body: some View {
         SheetLayout(title: String(localized: "更新那台 Mac 上的 PeaceDeskHost")) {
-            Text("最好有人在它前面。在那台上打开下载页，下载新的 PeaceDeskHost 并打开，点「移到「应用程序」并重新打开」。会断开十几秒，然后自己接回来。").fixedSize(horizontal: false, vertical: true)
+            Text("最好有人在它前面。在那台上打开下载页，下载并打开新的 PeaceDeskHost，双击窗口里的图标，点「移到「应用程序」并重新打开」。会断开十几秒，然后自己接回来。").fixedSize(horizontal: false, vertical: true)
             Text("人在外面的话，先确认它的「屏幕共享」连得进去：授权万一没保住，要靠它。").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         } buttons: {
             Button(isCopied ? "已拷贝" : "拷贝下载页网址") {

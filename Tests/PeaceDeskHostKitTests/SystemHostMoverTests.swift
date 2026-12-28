@@ -1,6 +1,7 @@
 import Darwin
 import Synchronization
 import XCTest
+@testable import PeaceDeskCore
 @testable import PeaceDeskHostKit
 
 /// 把自己移到「应用程序」：任何一步没成，那里都得和原来一样，旧的还照常开着。
@@ -31,8 +32,8 @@ final class SystemHostMoverTests: SystemTestCase {
 
         func version(at url: URL) -> String? { try? String(contentsOf: url.appending(path: "Contents/MacOS/PeaceDeskHost"), encoding: .utf8) }
 
-        func mover(isIntact: Bool = true, canTrash: Bool = true, stop: @escaping @Sendable () throws -> Void = {}, open: @escaping @Sendable (_ version: String?) throws -> Void = { _ in }) -> HostMover {
-            HostMover(source: source, destination: installed,
+        func mover(isIntact: Bool = true, canTrash: Bool = true, stop: @escaping @Sendable () throws -> Void = {}, open: @escaping @Sendable (_ version: String?) throws -> Void = { _ in }) -> AppMover {
+            AppMover(source: source, destination: installed,
                       makeStagingFolder: { [self] in
                           try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
                           return staging
@@ -64,7 +65,7 @@ final class SystemHostMoverTests: SystemTestCase {
         return mac
     }
 
-    private func failure(_ mover: HostMover, line: UInt = #line) async -> String {
+    private func failure(_ mover: AppMover, line: UInt = #line) async -> String {
         do {
             try await mover.move()
             XCTFail("应该移不成", line: line)
@@ -106,16 +107,30 @@ final class SystemHostMoverTests: SystemTestCase {
 
     /// 从网上下载的应用带着隔离标记，系统会从一个临时位置运行它，授权也就记错了地方。
     func testQuarantineIsLiftedOnlyFromTheNewCopy() async throws {
-        let mac = try makeMac(), name = "com.apple.quarantine", inside = "Contents/MacOS/PeaceDeskHost"
+        let mac = try makeMac(), inside = "Contents/MacOS/PeaceDeskHost"
         try FileManager.default.createSymbolicLink(atPath: mac.source.appending(path: "Contents/link").path, withDestinationPath: "/nonexistent")
         for file in [mac.source, mac.source.appending(path: inside)] {
-            XCTAssertEqual(setxattr(file.path, name, "0081;0;Safari;", 14, 0, XATTR_NOFOLLOW), 0)
+            XCTAssertEqual(setxattr(file.path, "com.apple.quarantine", "0081;0;Safari;", 14, 0, XATTR_NOFOLLOW), 0)
         }
         try await mac.mover().move()
-        func isQuarantined(_ url: URL) -> Bool { getxattr(url.path, name, nil, 0, 0, XATTR_NOFOLLOW) >= 0 }
         for file in [mac.installed, mac.installed.appending(path: inside)] { XCTAssertFalse(isQuarantined(file), file.path) }
         for file in [mac.source, mac.source.appending(path: inside)] { XCTAssertTrue(isQuarantined(file), "别的东西上的标记不归它管") }
     }
+
+    /// 人先把图标拖进「应用程序」，又顺手双击了磁盘映像里的那一个：系统只放行了这一份，装好的那一份还带着标记，打开又要拦一次。
+    func testTheSameCopyIsNotStoppedTwice() async throws {
+        for (text, mark, isLifted) in [("原样", "0081", true), ("别的版本", "0081", false), ("原样", "01c1", false)] {
+            let mac = try makeMac()
+            try await sign(mac.source, text: "原样")
+            try await sign(mac.installed, text: text)
+            XCTAssertEqual(setxattr(mac.installed.path, "com.apple.quarantine", "\(mark);0;Safari;", 14, 0, XATTR_NOFOLLOW), 0)
+            try await mac.mover().openInstalled()
+            XCTAssertEqual(isQuarantined(mac.installed), !isLifted, "不是一模一样的还归系统管，放行过的不用再动它")
+            XCTAssertEqual(mac.calls.count, 1, "只打开，不停也不换")
+        }
+    }
+
+    private func isQuarantined(_ url: URL) -> Bool { getxattr(url.path, "com.apple.quarantine", nil, 0, 0, XATTR_NOFOLLOW) >= 0 }
 
     // MARK: 没移成
 
@@ -179,7 +194,7 @@ final class SystemHostMoverTests: SystemTestCase {
     }
 
     func testRefusalsFromTheSystemAreExplained() async throws {
-        for (code, words) in [(POSIXErrorCode.EPERM, "App 管理"), (.EACCES, "登录的账号"), (.ENOSPC, "硬盘满了")] {
+        for (code, words) in [(POSIXErrorCode.EPERM, "系统不让 PeaceDeskHost 换掉「应用程序」里的旧版。到「系统设置 → 隐私与安全性 → App 管理」"), (.EACCES, "登录的账号"), (.ENOSPC, "硬盘满了")] {
             var mover = try makeMac(old: "1.1").mover()
             for error in [POSIXError(code), CocoaError(.fileWriteUnknown, userInfo: [NSUnderlyingErrorKey: POSIXError(code)])] as [any Error] {
                 mover.makeStagingFolder = { throw error }
@@ -200,17 +215,22 @@ final class SystemHostMoverTests: SystemTestCase {
     /// 签名只认内容有没有变，不要求是谁签的：这个应用是自己签的，没有苹果发的证书。
     func testADamagedCopyIsNoticed() async throws {
         let mac = try makeMac(), mover = HostMover.live(folder: temporaryDirectory())
-        try FileManager.default.removeItem(at: mac.source.appending(path: "Contents/MacOS/PeaceDeskHost"))
-        try FileManager.default.copyItem(at: URL(filePath: "/usr/bin/true"), to: mac.source.appending(path: "Contents/MacOS/PeaceDeskHost"))
-        try (["CFBundleExecutable": "PeaceDeskHost", "CFBundleIdentifier": "io.peacedesk.test", "CFBundlePackageType": "APPL"] as NSDictionary).write(to: mac.source.appending(path: "Contents/Info.plist"))
-        try FileManager.default.createDirectory(at: mac.source.appending(path: "Contents/Resources"), withIntermediateDirectories: true)
-        let resource = mac.source.appending(path: "Contents/Resources/text.txt")
-        try Data("原样".utf8).write(to: resource)
         XCTAssertFalse(mover.isIntact(mac.source), "没有签过名")
-        let signing = await SystemCommand.run("/usr/bin/codesign", ["--force", "--sign", "-", mac.source.path])
-        XCTAssertEqual(signing.exitCode, 0, signing.output)
+        try await sign(mac.source, text: "原样")
         XCTAssertTrue(mover.isIntact(mac.source))
-        try Data("改过".utf8).write(to: resource)
+        try Data("改过".utf8).write(to: mac.source.appending(path: "Contents/Resources/text.txt"))
         XCTAssertFalse(mover.isIntact(mac.source))
+    }
+
+    /// 换成一份真的能签名的应用，签上。
+    private func sign(_ app: URL, text: String) async throws {
+        let contents = app.appending(path: "Contents"), program = contents.appending(path: "MacOS/PeaceDeskHost")
+        for folder in ["MacOS", "Resources"] { try FileManager.default.createDirectory(at: contents.appending(path: folder), withIntermediateDirectories: true) }
+        try? FileManager.default.removeItem(at: program)
+        try FileManager.default.copyItem(at: URL(filePath: "/usr/bin/true"), to: program)
+        try (["CFBundleExecutable": "PeaceDeskHost", "CFBundleIdentifier": "io.peacedesk.test", "CFBundlePackageType": "APPL"] as NSDictionary).write(to: contents.appending(path: "Info.plist"))
+        try Data(text.utf8).write(to: contents.appending(path: "Resources/text.txt"))
+        let signing = await SystemCommand.run("/usr/bin/codesign", ["--force", "--sign", "-", app.path])
+        XCTAssertEqual(signing.exitCode, 0, signing.output)
     }
 }

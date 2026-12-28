@@ -102,7 +102,7 @@ import Foundation
         window.show(.home)
     }
 
-    private func moveToApplications(with mover: HostMover, _ model: HostModel) {
+    private func moveToApplications(with mover: AppMover, _ model: HostModel) {
         guard !isMoving else { return }
         isMoving = true
         model.move.progress = .moving

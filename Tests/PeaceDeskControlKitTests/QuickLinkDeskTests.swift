@@ -192,6 +192,15 @@ import XCTest
         XCTAssertEqual(did.take(), [.connect(study.id)])
     }
 
+    /// 打开的是磁盘映像里的那一份，它让装好的那一份接着跑。网址要跟着过去，不能丢。
+    func testLinksThatArriveEarlyCanBeHandedToAnotherCopy() {
+        open("connect/\(study.id)", "看不懂")
+        XCTAssertEqual(desk.takeWaiting().map(\.absoluteString), ["\(QuickLink.scheme)://connect/\(study.id)", "\(QuickLink.scheme)://看不懂"].map { URL(string: $0)!.absoluteString })
+        XCTAssertEqual(desk.takeWaiting(), [], "只交一次")
+        XCTAssertFalse(desk.start(model))
+        XCTAssertEqual(asked, [])
+    }
+
     /// 平常打开应用会直接连上唯一的那台。点网址打开的不行：可能只要开终端，可能是网页发来的、人会取消，也可能根本看不懂。
     func testALinkThatOpenedTheAppDecidesWhatToOpen() {
         XCTAssertFalse(desk.start(model), "平常打开的，照旧")

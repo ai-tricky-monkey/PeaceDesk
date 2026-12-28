@@ -34,6 +34,12 @@ import PeaceDeskLink
         return !early.isEmpty
     }
 
+    /// 这一份不往下跑了，等着的都交出去。
+    func takeWaiting() -> [URL] {
+        defer { waiting = [] }
+        return waiting
+    }
+
     func open(_ links: [URL]) {
         guard let model else { return waiting += links }
         for link in links { open(link, in: model) }

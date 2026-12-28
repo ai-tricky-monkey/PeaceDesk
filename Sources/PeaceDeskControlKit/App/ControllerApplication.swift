@@ -30,6 +30,20 @@ import Foundation
     }
 
     public func applicationDidFinishLaunching(_ notification: Notification) {
+        // 是怎么打开的，只有现在问得到。
+        let event = NSAppleEventManager.shared().currentAppleEvent, isOpenedAtLogin = event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
+        let isOpenedFromNotification = Self.isOpenedFromNotification(notification), offer = InstallOffer.live()
+        guard offer.plan != .start else { return start(isOpenedAtLogin: isOpenedAtLogin, isOpenedFromNotification: isOpenedFromNotification) }
+        Task {
+            guard await !offer.startsThisCopy() else { return start(isOpenedAtLogin: isOpenedAtLogin, isOpenedFromNotification: isOpenedFromNotification) }
+            // 点网址打开的，让「应用程序」里的那一份接着办。
+            let early = links.takeWaiting()
+            if !early.isEmpty { _ = try? await NSWorkspace.shared.open(early, withApplicationAt: offer.mover.destination, configuration: NSWorkspace.OpenConfiguration()) }
+            MainRunLoop.perform { NSApp.terminate(nil) }
+        }
+    }
+
+    private func start(isOpenedAtLogin: Bool, isOpenedFromNotification: Bool) {
         do {
             var system = ControllerRuntime.System.live(folder: Self.folder) { [weak self] in self?.showDevices() }
             system.notifications = .live
@@ -42,7 +56,7 @@ import Foundation
             ControllerMenu.install(menu)
             runtime.startBrowsing()
             ClipboardFolder.inCaches(for: .general).removeLeftoversAtLaunch()
-            openAtLaunch(runtime.model, isOpenedFromNotification: Self.isOpenedFromNotification(notification))
+            openAtLaunch(runtime.model, isOpenedAtLogin: isOpenedAtLogin, isOpenedFromNotification: isOpenedFromNotification)
         } catch {
             startFailed(error)
         }
@@ -59,9 +73,8 @@ import Foundation
     /// 人点了一条以前的通知，系统才把应用打开的。他只是想看看，没说要连。
     static func isOpenedFromNotification(_ launch: Notification) -> Bool { launch.userInfo?[NSApplication.launchUserNotificationUserInfoKey] != nil }
 
-    private func openAtLaunch(_ model: ControllerModel, isOpenedFromNotification: Bool) {
+    private func openAtLaunch(_ model: ControllerModel, isOpenedAtLogin: Bool, isOpenedFromNotification: Bool) {
         guard !links.start(model) else { return }
-        let event = NSAppleEventManager.shared().currentAppleEvent, isOpenedAtLogin = event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
         if !isOpenedFromNotification, let id = Self.hostToConnectAtLaunch(model.hosts, connectsOnLaunch: model.connectsOnLaunch, isOptionHeld: NSEvent.modifierFlags.contains(.option), isOpenedAtLogin: isOpenedAtLogin) {
             model.perform(.connect(id))
         }

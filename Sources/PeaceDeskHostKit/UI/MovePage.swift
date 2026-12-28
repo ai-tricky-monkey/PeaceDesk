@@ -36,9 +36,7 @@ struct MovePage: View {
 
     private var explanation: String {
         guard let old = model.move.installedVersion else { return String(localized: "放好以后，它才能在登录时自动打开。") }
-        let versions = old == model.version ? String(localized: "「应用程序」里已经有一份 \(old) 版。旧的放进废纸篓。")
-            : model.version.map { String(localized: "「应用程序」里现在是 \(old) 版，会换成 \($0) 版。旧的放进废纸篓。") } ?? String(localized: "「应用程序」里现在是 \(old) 版。旧的放进废纸篓。")
-        return versions + (model.move.interruptsControl ? String(localized: "\n会断开十几秒，然后自己连回来。") : "")
+        return AppMover.replacement(of: old, with: model.version) + (model.move.interruptsControl ? String(localized: "\n会断开十几秒，然后自己连回来。") : "")
     }
 
     private func move(_ title: String) -> some View {

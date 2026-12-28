@@ -73,6 +73,19 @@
 "下次要从头再来。" = "You’ll have to start over next time.";
 "复制粘贴的、拖到访达的，还有从别的应用拖来的图片和附件，下次要从头再来，其余的会接着传。" = "Files you copied and pasted or dragged to the Finder, and images and attachments you dragged from other apps, start over next time. The rest pick up where they left off.";
 
+/* Sources/PeaceDeskControlKit/App/InstallOffer.swift */
+"「应用程序」里的 PeaceDesk 还开着。先退出它，再打开新的这一份。" = "PeaceDesk is still open from Applications. Quit it, then open the new copy again.";
+"把 PeaceDesk 放进「应用程序」吗？" = "Move PeaceDesk to Applications?";
+"换成新的 PeaceDesk 吗？" = "Switch to the new PeaceDesk?";
+"放好以后，用聚焦搜索就能找到它。现在打开的是下载来的那一份，还没有装。" = "Then you can find it with Spotlight. This is the copy you downloaded, and it isn’t installed yet.";
+"移到「应用程序」并重新打开" = "Move to Applications and Reopen";
+"先不移" = "Not Now";
+"先不换" = "Not Now";
+"\n也可以自己动手：退出 PeaceDesk，把它拖进「应用程序」，再从那里打开。" = "\nOr do it yourself: quit PeaceDesk, drag it into Applications, then open it from there.";
+"没能把 PeaceDesk 放进「应用程序」" = "Couldn’t move PeaceDesk to Applications";
+"好" = "OK";
+"放好了，但是打不开它。" = "The new copy was put in place but couldn’t be opened.";
+
 /* Sources/PeaceDeskControlKit/App/LiveControllerSystem.swift */
 "PeaceDesk 有件事没做成" = "PeaceDesk ran into a problem";
 
@@ -430,11 +443,10 @@
 "以后要重新配对才能连。那台 Mac 上也记着这次配对，不再用的话，在它那边也取消。" = "You’ll have to pair again to connect. The other Mac remembers this pairing too, so if you’re done with it, unpair there as well.";
 "删除" = "Remove";
 "更新那台 Mac 上的 PeaceDeskHost" = "Update PeaceDeskHost on the Other Mac";
-"最好有人在它前面。在那台上打开下载页，下载新的 PeaceDeskHost 并打开，点「移到「应用程序」并重新打开」。会断开十几秒，然后自己接回来。" = "It’s best to have someone at that Mac. On it, open the download page, download the new PeaceDeskHost and open it, then click Move to Applications and Reopen. The connection drops for 10 to 20 seconds, then reconnects automatically.";
+"最好有人在它前面。在那台上打开下载页，下载并打开新的 PeaceDeskHost，双击窗口里的图标，点「移到「应用程序」并重新打开」。会断开十几秒，然后自己接回来。" = "It’s best to have someone at that Mac. On it, open the download page, download the new PeaceDeskHost and open the file. In the window that appears, double-click the icon, then click Move to Applications and Reopen. The connection drops for 10 to 20 seconds, then reconnects automatically.";
 "人在外面的话，先确认它的「屏幕共享」连得进去：授权万一没保住，要靠它。" = "If you’re away, first make sure you can get in with Screen Sharing. You’ll need it if the permissions don’t survive the update.";
 "已拷贝" = "Copied";
 "拷贝下载页网址" = "Copy Download Page Link";
-"好" = "OK";
 "第 %lld 行不是地址：%@" = "Line %lld isn’t an address: %@";
 "「%@」的地址" = "Addresses for “%@”";
 "连上一次以后，它会把私有网络里的地址告诉这里，一般不用填。" = "After you connect once, the other Mac shares its private network addresses, so you usually don’t need to enter any.";
@@ -860,6 +872,15 @@
 /* Sources/PeaceDeskCore/AddressForOtherMac.swift */
 "隔空投送…" = "AirDrop…";
 
+/* Sources/PeaceDeskCore/AppMover.swift */
+"复制出来的这一份不完整。重新下载一次再试。" = "The copy is incomplete. Download a new one and try again.";
+"系统不让 %@ 换掉「应用程序」里的旧版。到「系统设置 → 隐私与安全性 → App 管理」里允许它，再试一次。" = "macOS didn’t let %@ replace the old version in Applications. Allow it in System Settings → Privacy & Security → App Management, then try again.";
+"现在登录的账号不能往「应用程序」里放东西。" = "The account you’re logged in to can’t add items to the Applications folder.";
+"硬盘满了。" = "The disk is full.";
+"「应用程序」里已经有一份 %@ 版。旧的放进废纸篓。" = "Version %@ is already in Applications. The old copy goes to the Trash.";
+"「应用程序」里现在是 %@ 版，会换成 %@ 版。旧的放进废纸篓。" = "Version %@ in Applications will be replaced with version %@. The old copy goes to the Trash.";
+"「应用程序」里现在是 %@ 版。旧的放进废纸篓。" = "Version %@ is in Applications now. The old copy goes to the Trash.";
+
 /* Sources/PeaceDeskCore/InterfaceLanguage.swift */
 "（一句接一句）" = "%@ %@";
 "（一个名字接一个名字）" = "%@, %@";
@@ -1085,12 +1106,7 @@
 "登录后自动运行没有设置成功。到「系统设置 → 通用 → 登录项与扩展」看看 PeaceDeskHost 有没有被关掉" = "PeaceDeskHost couldn’t be set to open at login. In System Settings → General → Login Items & Extensions, check whether it’s turned off.";
 
 /* Sources/PeaceDeskHostKit/System/HostMover.swift */
-"复制出来的这一份不完整。重新下载一次再试。" = "The copy is incomplete. Download a new one and try again.";
-"系统不让 PeaceDeskHost 换掉「应用程序」里的旧版。到「系统设置 → 隐私与安全性 → App 管理」里允许它，再试一次。" = "macOS didn’t let PeaceDeskHost replace the old version in Applications. Allow it in System Settings → Privacy & Security → App Management, then try again.";
-"现在登录的账号不能往「应用程序」里放东西。" = "The account you’re logged in to can’t add items to the Applications folder.";
-"硬盘满了。" = "The disk is full.";
 "正在运行的那一份停不下来。" = "The copy that’s running couldn’t be stopped.";
-"放好了，但是打不开它。" = "The new copy was put in place but couldn’t be opened.";
 
 /* Sources/PeaceDeskHostKit/System/HostSelfCheck.swift */
 "系统的锁屏功能可用。" = "Available in this version of macOS.";
@@ -1339,7 +1355,6 @@
 /* Sources/PeaceDeskHostKit/UI/MovePage.swift */
 "先把 PeaceDeskHost 放进「应用程序」" = "First, move PeaceDeskHost to Applications";
 "换成新的 PeaceDeskHost" = "Switch to the new PeaceDeskHost";
-"移到「应用程序」并重新打开" = "Move to Applications and Reopen";
 "正在移过去…" = "Moving to Applications…";
 "好了会自己重新打开。" = "PeaceDeskHost reopens automatically when it’s done.";
 "没有移成" = "Couldn’t move PeaceDeskHost";
@@ -1350,9 +1365,6 @@
 "把 PeaceDeskHost 拖进去。问要不要替换，就点「替换」。" = "Drag PeaceDeskHost into it. If you’re asked whether to replace the old one, click Replace.";
 "从「应用程序」里打开它。" = "Open it from Applications.";
 "放好以后，它才能在登录时自动打开。" = "It has to be there to open automatically at login.";
-"「应用程序」里已经有一份 %@ 版。旧的放进废纸篓。" = "Version %@ is already in Applications. The old copy goes to the Trash.";
-"「应用程序」里现在是 %@ 版，会换成 %@ 版。旧的放进废纸篓。" = "Version %@ in Applications will be replaced with version %@. The old copy goes to the Trash.";
-"「应用程序」里现在是 %@ 版。旧的放进废纸篓。" = "Version %@ is in Applications now. The old copy goes to the Trash.";
 "\n会断开十几秒，然后自己连回来。" = "\nThe connection drops for 10 to 20 seconds, then reconnects automatically.";
 
 /* Sources/PeaceDeskHostKit/UI/PairingPage.swift */
