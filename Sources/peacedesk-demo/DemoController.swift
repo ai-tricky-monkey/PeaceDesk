@@ -21,7 +21,7 @@ import Synchronization
     private var watching: Task<Void, Never>?
     private var stopping: (any DispatchSourceSignal)?
     /// 自检多半在人离开以后跑，那时系统会把等待拉长好几倍。
-    private let activity = DemoCheck.isWanted ? LowLatencyActivity(reason: "自检") : nil
+    private let activity = DemoCheck.isWanted ? LowLatencyActivity(reason: String(localized: "自检")) : nil
     private let quit = OrderlyQuit()
 
     static func run() -> Never {
@@ -51,7 +51,7 @@ import Synchronization
 
     private func start() async throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        let identity = try DeviceIdentity.temporary(), name = "这台 Mac"
+        let identity = try DeviceIdentity.temporary(), name = String(localized: "这台 Mac")
         let host = try DemoHostProcess(folder: folder)
         self.host = host
         host.onFront = { [weak self] in self?.front.picture.show($0) }
@@ -72,8 +72,8 @@ import Synchronization
         // 自己输密码解锁满三次才会问要不要记住，这里头一次就问。
         try system.passwords?.save(.init(unlocksByHand: 2), of: introduction.peer.id)
         var pieces = RemoteDesktop.Devices()
-        pieces.downloads = folder.appending(path: "下载")
-        pieces.clipboardFiles = ClipboardFolder(root: folder.appending(path: "剪贴板"), pasteboard: .general)
+        pieces.downloads = folder.appending(path: String(localized: "下载"))
+        pieces.clipboardFiles = ClipboardFolder(root: folder.appending(path: String(localized: "剪贴板")), pasteboard: .general)
         try FileManager.default.createDirectory(at: pieces.downloads, withIntermediateDirectories: true)
         // 停住的进程，系统照样替它接电话。
         let isAway = host.isAway
@@ -91,7 +91,8 @@ import Synchronization
         if ProcessInfo.processInfo.environment["PEACEDESK_DEMO_LOG"] != nil { writeLog(of: introduction.peer.id) }
         if DemoCheck.isWanted, let session = runtime.model.sessions[introduction.peer.id] {
             let begun = ContinuousClock.now, failures = await DemoCheck(runtime: runtime, session: session, host: host, front: front, folder: folder).run()
-            print((failures == 0 ? "都对" : "\(failures) 样不对") + "，用了 \((ContinuousClock.now - begun).components.seconds) 秒")
+            let seconds = (ContinuousClock.now - begun).components.seconds
+            print(failures == 0 ? String(localized: "都对，用了 \(String(describing: seconds)) 秒") : String(localized: "\(failures) 样不对，用了 \(String(describing: seconds)) 秒"))
             MainRunLoop.perform { NSApp.terminate(nil) }
         }
     }
@@ -118,22 +119,22 @@ import Synchronization
     // MARK: 「演示」菜单
 
     private func demoMenu() -> NSMenuItem {
-        let menu = NSMenu(title: "演示"), item = NSMenuItem()
+        let menu = NSMenu(title: String(localized: "演示")), item = NSMenuItem()
         menu.items = [
-            choice("看看那台 Mac 的屏幕") { $0.front.showWindow(nil) }, .separator(),
-            choice("断网 10 秒") { $0.host?.goAway(for: .seconds(10)) }, choice("断网 1 分钟") { $0.host?.goAway(for: .seconds(60)) }, .separator(),
-            choice("那台 Mac 锁了屏") { $0.host?.send(.lockScreen) }, choice("那台 Mac 熄了屏") { $0.host?.send(.sleepDisplay) },
-            choice("有人在那边点了「停止共享」") { $0.host?.send(.stopSharing) },
-            choice("那台 Mac 没给录屏授权", isOn: { $0.isRecordingDenied }) {
+            choice(String(localized: "看看那台 Mac 的屏幕")) { $0.front.showWindow(nil) }, .separator(),
+            choice(String(localized: "断网 10 秒")) { $0.host?.goAway(for: .seconds(10)) }, choice(String(localized: "断网 1 分钟")) { $0.host?.goAway(for: .seconds(60)) }, .separator(),
+            choice(String(localized: "那台 Mac 锁了屏")) { $0.host?.send(.lockScreen) }, choice(String(localized: "那台 Mac 熄了屏")) { $0.host?.send(.sleepDisplay) },
+            choice(String(localized: "有人在那边点了「停止共享」")) { $0.host?.send(.stopSharing) },
+            choice(String(localized: "那台 Mac 没给录屏授权（菜单）", defaultValue: "那台 Mac 没给录屏授权"), isOn: { $0.isRecordingDenied }) {
                 $0.isRecordingDenied.toggle()
                 $0.host?.send($0.isRecordingDenied ? .denyRecording : .allowRecording)
             },
-            choice("那台 Mac 接着第二块屏", isOn: { $0.isDisplayPlugged }) {
+            choice(String(localized: "那台 Mac 接着第二块屏"), isOn: { $0.isDisplayPlugged }) {
                 $0.isDisplayPlugged.toggle()
                 $0.host?.send($0.isDisplayPlugged ? .plugDisplay : .unplugDisplay)
             }, .separator(),
-            choice("有人在那边点了「断开」") { $0.host?.send(.disconnect) }, .separator(),
-            choice("用显卡压缩画面（更顺，会重新连一次）", isOn: { $0.usesHardwareEncoder }) { $0.switchEncoder() }
+            choice(String(localized: "有人在那边点了「断开」")) { $0.host?.send(.disconnect) }, .separator(),
+            choice(String(localized: "用显卡压缩画面（更顺，会重新连一次）"), isOn: { $0.usesHardwareEncoder }) { $0.switchEncoder() }
         ]
         item.submenu = menu
         return item
@@ -219,7 +220,7 @@ private final class DemoMenuItem: NSMenuItem, NSMenuItemValidation {
 
     init(folder: URL) throws {
         process.executableURL = Bundle.main.executableURL
-        process.arguments = ["--host", folder.path]
+        process.arguments = ["--host", folder.path, "-AppleLanguages", "(\(Bundle.main.preferredLocalizations[0]))"]
         (process.standardInput, process.standardOutput) = (input, output)
         let reading = output.fileHandleForReading
         lines = AsyncStream { continuation in

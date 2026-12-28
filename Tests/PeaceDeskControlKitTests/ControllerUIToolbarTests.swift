@@ -448,6 +448,10 @@ import XCTest
         let goBack = try XCTUnwrap(alone.item(withTitle: "画面回到原来大小"))
         XCTAssertEqual(goBack.keyEquivalent, "0")
         XCTAssertEqual(goBack.keyEquivalentModifierMask.intersection(.deviceIndependentFlagsMask), [.control, .option, .command])
+        glass.magnify(to: 1, at: .zero)
+        screen.settle()
+        alone.update()
+        XCTAssertEqual(alone.item(withTitle: "画面回到原来大小")?.keyEquivalent, "", "没放大的窗口占着它，同时开着的另一台就写不出来")
     }
 
     /// 名字、数量、编号都是那台 Mac 说的。

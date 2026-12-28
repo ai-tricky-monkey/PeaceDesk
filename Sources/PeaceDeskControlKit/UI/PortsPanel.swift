@@ -1,4 +1,5 @@
 import AppKit
+import PeaceDeskCore
 import SwiftUI
 
 /// 「端口映射」窗口，一台 Mac 一个。
@@ -23,7 +24,7 @@ import SwiftUI
         window.center()
         super.init(window: window)
         window.delegate = self
-        follower = ModelFollower { [weak window] in window?.title = "端口映射 · \(model.hostName.asLabel)" }
+        follower = ModelFollower { [weak window] in window?.title = String(localized: "端口映射 · \(model.hostName.asLabel)") }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
@@ -75,22 +76,22 @@ extension PortsModel {
     /// 一次只说一件：差哪一步，或者这条 ssh 怎么了。
     var notice: PortsNotice? {
         guard mappings.contains(where: \.isOn) else { return nil }
-        let name = "「\(hostName.asLabel)」"
+        let name = hostName.asLabel
         switch obstacle {
         case .notConnected:
-            return PortsNotice(text: "先连接一次\(name)，让它允许这台 Mac 用它的端口。", button: "连接", action: .connect)
+            return PortsNotice(text: String(localized: "先连接一次「\(name)」，让它允许这台 Mac 用它的端口。"), button: String(localized: "连接"), action: .connect)
         case .remoteLoginOff where link == nil:
-            return PortsNotice(text: "\(name)没打开「远程登录」。到它的「系统设置 → 通用 → 共享」里打开，只允许你自己的账号。")
+            return PortsNotice(text: String(localized: "「\(name)」没打开「远程登录」。到它的「系统设置 → 通用 → 共享」里打开，只允许你自己的账号。"))
         case .notAuthorized(opensTerminal: true):
-            return PortsNotice(text: "以前的授权只能开终端。再授权一次，就能用\(name)的端口。", button: "授权", action: .authorize)
+            return PortsNotice(text: String(localized: "以前的授权只能开终端。再授权一次，就能用「\(name)」的端口。"), button: String(localized: "授权"), action: .authorize)
         case .notAuthorized(opensTerminal: false):
-            return PortsNotice(text: "授权以后，才能用\(name)的端口，开它的终端也不用输密码。钥匙只在这台 Mac 上，随时能收回。", button: "授权", action: .authorize)
+            return PortsNotice(text: String(localized: "授权以后，才能用「\(name)」的端口，开它的终端也不用输密码。钥匙只在这台 Mac 上，随时能收回。"), button: String(localized: "授权"), action: .authorize)
         case .noAnswerYet, .remoteLoginOff, nil:
             break
         }
         return switch link {
-        case .waiting(let reason, let seconds): PortsNotice(text: "\(reason)。\(seconds) 秒后再试。", button: "现在就试", action: .retry)
-        case .stopped(let reason): PortsNotice(text: "\(reason)。", button: "再试", action: .retry)
+        case .waiting(let reason, let seconds): PortsNotice(text: String(localized: "\(reason)。\(seconds) 秒后再试。"), button: String(localized: "现在就试"), action: .retry)
+        case .stopped(let reason): PortsNotice(text: String(localized: "\(reason)。"), button: String(localized: "再试"), action: .retry)
         case .connecting, .connected, nil: nil
         }
     }
@@ -100,19 +101,18 @@ extension PortsModel {
         guard mapping.isOn else { return nil }
         switch link {
         case .connected: break
-        case .connecting: return PortStatus(dot: .unknown, text: "正在连")
-        case .waiting, .stopped: return PortStatus(dot: .unknown, text: "没连上")
-        case nil: return PortStatus(dot: .unknown, text: obstacle == .noAnswerYet ? "正在连" : "还没连")
+        case .connecting: return PortStatus(dot: .unknown, text: String(localized: "正在连"))
+        case .waiting, .stopped: return PortStatus(dot: .unknown, text: String(localized: "没连上"))
+        case nil: return PortStatus(dot: .unknown, text: obstacle == .noAnswerYet ? String(localized: "正在连") : String(localized: "还没连"))
         }
-        let place = mapping.address ?? "那台 Mac"
         return switch answers[mapping.id] {
-        case .listening: PortStatus(dot: .good, text: "通了")
-        case .nobodyListening: PortStatus(dot: .attention, text: "\(place) 的 \(mapping.port) 端口没有东西在听")
-        case .silent: PortStatus(dot: .attention, text: "\(place) 没有回音")
-        case .unknownAddress: PortStatus(dot: .attention, text: "那台 Mac 找不到 \(place)")
-        case .forbidden: PortStatus(dot: .attention, text: "那台 Mac 不让用这个端口")
-        case .failed: PortStatus(dot: .attention, text: "没接通")
-        case nil: PortStatus(dot: .unknown, text: "正在看通不通")
+        case .listening: PortStatus(dot: .good, text: String(localized: "通了"))
+        case .nobodyListening: PortStatus(dot: .attention, text: mapping.address.map { String(localized: "\($0) 的 \(mapping.port) 端口没有东西在听") } ?? String(localized: "那台 Mac 的 \(mapping.port) 端口没有东西在听"))
+        case .silent: PortStatus(dot: .attention, text: mapping.address.map { String(localized: "\($0) 没有回音") } ?? String(localized: "那台 Mac 没有回音"))
+        case .unknownAddress: PortStatus(dot: .attention, text: String(localized: "那台 Mac 找不到 \(mapping.address ?? String(localized: "那台 Mac"))"))
+        case .forbidden: PortStatus(dot: .attention, text: String(localized: "那台 Mac 不让用这个端口"))
+        case .failed: PortStatus(dot: .attention, text: String(localized: "没接通"))
+        case nil: PortStatus(dot: .unknown, text: String(localized: "正在看通不通"))
         }
     }
 
@@ -137,7 +137,7 @@ private struct PortRow: View {
 
     var body: some View {
         let localPort = model.localPort(of: mapping)
-        let title = (mapping.address.map { "\($0) 的 " } ?? "") + "\(mapping.port) → localhost:\(localPort)"
+        let title = mapping.address.map { String(localized: "\($0) 的 \(mapping.port) → localhost:\(localPort)") } ?? "\(mapping.port) → localhost:\(localPort)"
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: title).monospacedDigit().lineLimit(1).truncationMode(.middle).help(title)
@@ -148,7 +148,7 @@ private struct PortRow: View {
                     }
                     .font(.subheadline).foregroundStyle(.secondary)
                     if localPort != mapping.localPort {
-                        Text(verbatim: "这台 Mac 的 \(mapping.localPort) 端口有别的应用在用，换成了 \(localPort)").font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        Text(verbatim: String(localized: "这台 Mac 的 \(mapping.localPort) 端口有别的应用在用，换成了 \(localPort)")).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
@@ -191,7 +191,7 @@ private struct NoticeBar: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange).accessibilityHidden(true)
-            Text(verbatim: (hasFailed ? "没授权成。" : "") + notice.text).monospacedDigit().fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+            Text(verbatim: .paragraph(hasFailed ? String(localized: "没授权成。") : nil, notice.text)).monospacedDigit().fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
             if let button = notice.button, let action = notice.action {
                 Button(button) { tap(action) }.buttonStyle(.borderedProminent).disabled(isAsking).fixedSize()
             }

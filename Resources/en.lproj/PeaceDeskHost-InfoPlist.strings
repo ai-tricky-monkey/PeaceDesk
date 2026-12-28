@@ -1,0 +1,6 @@
+"NSDesktopFolderUsageDescription" = "Lets paired Macs get files from here. Files they send are saved in Downloads.";
+"NSDocumentsFolderUsageDescription" = "Lets paired Macs get files from here. Files they send are saved in Downloads.";
+"NSDownloadsFolderUsageDescription" = "Lets paired Macs get files from here. Files they send are saved in Downloads.";
+"NSLocalNetworkUsageDescription" = "Lets paired Macs on the same local network find and control this Mac.";
+"NSNetworkVolumesUsageDescription" = "Lets paired Macs get files from here. Files they send are saved in Downloads.";
+"NSRemovableVolumesUsageDescription" = "Lets paired Macs get files from here. Files they send are saved in Downloads.";

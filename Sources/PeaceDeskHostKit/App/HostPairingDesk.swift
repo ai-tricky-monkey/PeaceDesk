@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import PeaceDeskLink
 import PeaceDeskListener
 import Foundation
@@ -44,7 +45,7 @@ import Foundation
             giveUp(after: duration)
             return port
         } catch {
-            if round == self.round { fail("现在开始不了：\(error.localizedDescription)") }
+            if round == self.round { fail(String(localized: "现在开始不了：\(error.localizedDescription)")) }
             return nil
         }
     }
@@ -55,12 +56,12 @@ import Foundation
         if matches { state = .waitingForOther(deviceName: device) }
         let isAgreed = (try? await attempt.confirm(matches)) ?? false
         guard round == self.round else { return }
-        guard matches else { return fail("数字不一致，没有配对。两边看到的数字要是真的不同，说明中间有别人，换个网络再配对。") }
-        guard isAgreed else { return fail("那台 Mac 没有点「一致」。") }
+        guard matches else { return fail(String(localized: "数字不一致，没有配对。两边看到的数字要是真的不同，说明中间有别人，换个网络再配对。")) }
+        guard isAgreed else { return fail(String(localized: "那台 Mac 没有点「一致」。")) }
         do {
             try peers.add(attempt.peer)
             finish(.paired(deviceName: device))
-        } catch { fail("配对成功了，但没能存下来：\(error.localizedDescription)") }
+        } catch { fail(String(localized: "配对成功了，但没能存下来：\(error.localizedDescription)")) }
     }
 
     func close() { finish(.closed) }
@@ -77,7 +78,7 @@ import Foundation
             // 快等满了才连上的，也要来得及在两台上都点。窗口这时已经关了，没有多给别人机会。
             giveUp(after: duration)
         case .failure:
-            fail("有一台连了上来，但没有配完。")
+            fail(String(localized: "有一台连了上来，但没有配完。"))
         }
     }
 
@@ -91,7 +92,7 @@ import Foundation
     }
 
     private func timeOut() {
-        if case .waiting = state { finish(.nobodyCame) } else { fail("等得太久，没有确认。") }
+        if case .waiting = state { finish(.nobodyCame) } else { fail(String(localized: "等得太久，没有确认。")) }
     }
 
     private func fail(_ reason: String) { finish(.failed(reason: reason)) }

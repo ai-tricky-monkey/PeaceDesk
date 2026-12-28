@@ -15,13 +15,13 @@ import SwiftUI
     init(model: RemoteSessionModel, window: RemoteWindowState) {
         self.model = model
         super.init()
-        screens = menu("屏幕", "display.2", "换一块屏幕看", NSHostingMenu(rootView: ScreenChoices(model: model, window: window)))
-        display = menu("显示", "slider.horizontal.3", "全屏、小窗、省流量和帧率", NSHostingMenu(rootView: DisplayMenu(model: model, window: window)))
-        files = button("文件", #selector(toggleFiles))
-        terminal = button("终端", #selector(openTerminal))
-        more = menu("更多", "ellipsis", "剪贴板、声音、锁屏和电源", NSHostingMenu(rootView: MoreMenu(model: model, window: window)))
+        screens = menu(String(localized: "屏幕"), "display.2", String(localized: "换一块屏幕看"), NSHostingMenu(rootView: ScreenChoices(model: model, window: window)))
+        display = menu(String(localized: "显示"), "slider.horizontal.3", String(localized: "全屏、小窗、省流量和帧率"), NSHostingMenu(rootView: DisplayMenu(model: model, window: window)))
+        files = button(String(localized: "文件"), #selector(toggleFiles))
+        terminal = button(String(localized: "终端"), #selector(openTerminal))
+        more = menu(String(localized: "更多"), "ellipsis", String(localized: "剪贴板、声音、锁屏和电源"), NSHostingMenu(rootView: MoreMenu(model: model, window: window)))
         items = [screens, display, files, terminal, more]
-        dress(terminal, "terminal", "打开那台 Mac 的终端")
+        dress(terminal, "terminal", String(localized: "打开那台 Mac 的终端"))
         popover.behavior = .transient
         toolbar.delegate = self
         toolbar.displayMode = .iconOnly
@@ -44,9 +44,9 @@ import SwiftUI
         let hasFailed = panel.transfers.contains { if case .failed = $0.state { true } else { false } }
         if let progress = panel.progress {
             files.image = NSImage(systemSymbolName: "arrow.up.arrow.down.circle", variableValue: progress, accessibilityDescription: nil)?.withSymbolConfiguration(.init(variableValueMode: .draw))
-            files.toolTip = "正在传文件，已经传了 \(Int(progress * 100))%"
+            files.toolTip = String(localized: "正在传文件，已经传了 \(Int(progress * 100))%")
         } else {
-            dress(files, panel.isShown ? "folder.fill" : "folder", hasFailed ? "有文件没传成" : panel.isShown ? "收起文件面板" : "浏览和收发文件")
+            dress(files, panel.isShown ? "folder.fill" : "folder", hasFailed ? String(localized: "有文件没传成") : panel.isShown ? String(localized: "收起文件面板") : String(localized: "浏览和收发文件"))
         }
         if panel.progress != nil || hasFailed { files.image = files.image.map { Self.draw($0, hasOrangeDot: hasFailed) } }
     }

@@ -323,7 +323,7 @@ final class MiniCover: NSView {
         self.leave = leave
         super.init(frame: .zero)
         autoresizingMask = [.width, .height]
-        toolTip = "双击回到原来的大小"
+        toolTip = String(localized: "双击回到原来的大小")
         // 小窗多半不是最前面的窗口，也要知道鼠标到了边上。
         addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseMoved, .mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self))
     }

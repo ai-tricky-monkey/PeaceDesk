@@ -133,7 +133,7 @@ actor HostSession {
     /// 多开的屏也要照着画，见 `ScreenFeed`。
     nonisolated let drawsCursor = Atomic(false)
     /// 没有它，后台进程的定时器会被系统拉长到上百毫秒。
-    private var lowLatency: LowLatencyActivity? = LowLatencyActivity(reason: "正在被远程控制")
+    private var lowLatency: LowLatencyActivity? = LowLatencyActivity(reason: String(localized: "正在被远程控制"))
     /// 正在采集声音，按这个码率编码。
     private var soundBitRate: Int?
     private var soundRound = 0

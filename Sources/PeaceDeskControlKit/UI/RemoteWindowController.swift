@@ -386,9 +386,9 @@ import SwiftUI
 
     static func transferAlert(unfinished: UnfinishedFiles) -> NSAlert {
         let alert = NSAlert()
-        alert.messageText = "还有东西没传完"
-        alert.informativeText = "关掉窗口就停了。\(unfinished.afterStopping)"
-        for title in ["最小化，继续传", "断开", "取消"] { alert.addButton(withTitle: title) }
+        alert.messageText = String(localized: "还有东西没传完")
+        alert.informativeText = String(localized: "关掉窗口就停了。\(unfinished.afterStopping)")
+        for title in [String(localized: "最小化，继续传"), String(localized: "断开"), String(localized: "取消")] { alert.addButton(withTitle: title) }
         alert.buttons[2].keyEquivalent = "\u{1B}"
         return alert
     }
@@ -420,7 +420,7 @@ extension RemoteSessionModel {
     /// 按 ⌃⌥⌘S 开关那台的声音，返回要说的一句：不用打开菜单看有没有打勾。没连着时说不准它会不会，不动。
     func toggleSound() -> String? {
         guard phase == .connected else { return nil }
-        guard features.contains(.sound) else { return "那台 Mac 还不能传声音" }
+        guard features.contains(.sound) else { return String(localized: "那台 Mac 还不能传声音") }
         request.playsSound.toggle()
         return RemoteTips.soundSwitched(isOn: request.playsSound)
     }

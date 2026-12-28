@@ -104,14 +104,14 @@ extension RemoteWindowController: ControllingWindow {}
 
     private var subtitle: String {
         // 等人按指纹时不会自己连回来，按钮只在主窗口的卡片上。
-        if case .reconnecting = model.phase { return model.waitsForOwner ? "要再按一次指纹，按钮在主窗口里" : "正在重连" }
+        if case .reconnecting = model.phase { return model.waitsForOwner ? String(localized: "要再按一次指纹，按钮在主窗口里") : String(localized: "正在重连") }
         return switch screen.picture {
         // 在等哪块屏，正中写着。
         case .waiting: ""
-        case .stale: "正在等画面"
-        case .live where !screen.isControlling && window?.isKeyWindow == true: "点一下画面继续"
+        case .stale: String(localized: "正在等画面")
+        case .live where !screen.isControlling && window?.isKeyWindow == true: String(localized: "点一下画面继续")
         // 密码框只在那台 Mac 的主屏上，这里只剩一张壁纸，看不出是锁着。键盘在别处时不叫人输，密码会打进眼前的应用里。
-        case .live: model.screen == .locked && !model.isScreenOff && !model.problems.contains(.accessibilityDenied) ? screen.isControlling ? "已锁屏，直接输密码" : "已锁屏" : ""
+        case .live: model.screen == .locked && !model.isScreenOff && !model.problems.contains(.accessibilityDenied) ? screen.isControlling ? String(localized: "已锁屏，直接输密码") : String(localized: "已锁屏") : ""
         }
     }
 

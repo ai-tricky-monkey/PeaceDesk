@@ -1,4 +1,5 @@
 import CryptoKit
+import PeaceDeskCore
 import Foundation
 import Security
 
@@ -19,7 +20,7 @@ enum Certificate {
             + der(0xA3, der(0x30, der(0x30, oid([0x55, 0x1D, 0x13]) + der(0x01, [0xFF]) + der(0x04, constraints)))))
         let signature = try sign(Data(body))
         let encoded = der(0x30, body + ecdsaWithSHA256 + der(0x03, [0] + signature))
-        guard let certificate = SecCertificateCreateWithData(nil, Data(encoded) as CFData) else { throw LinkError.identity("证书编码无效") }
+        guard let certificate = SecCertificateCreateWithData(nil, Data(encoded) as CFData) else { throw LinkError.identity(String(localized: "证书编码无效")) }
         return certificate
     }
 

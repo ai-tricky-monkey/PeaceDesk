@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import PeaceDeskShare
 import Foundation
 
@@ -116,10 +117,10 @@ import Foundation
         sending = nil
         if done.isAwaited { show(nil) }
         if let skipped = result.skipped.first {
-            notify("有 \(result.skipped.count) 个文件没有传到那台 Mac：\(skipped.reason.localizedDescription)")
+            notify(String(localized: "有 \(result.skipped.count) 个文件没有传到那台 Mac：\(skipped.reason.localizedDescription)"))
         } else if done.isAwaited, !paste.isHeld {
             // 等的时候人又去做别的了，这时自己粘贴，会粘到不该粘的地方。
-            notify("文件传好了，再按一次 ⌘V")
+            notify(String(localized: "文件传好了，再按一次 ⌘V"))
         }
         arrived(done.change)
     }
@@ -130,7 +131,7 @@ import Foundation
         if failed.isAwaited {
             show(nil)
             paste.giveUp(nil)
-            notify("文件没有传到那台 Mac：\(error.localizedDescription)")
+            notify(String(localized: "文件没有传到那台 Mac：\(error.localizedDescription)"))
         }
         // 那边又复制了别的，那个更新，再按 ⌘V 要粘贴的是它。
         if (error as? FileProblem)?.kind == .clipboardChanged { arrived(failed.change) }

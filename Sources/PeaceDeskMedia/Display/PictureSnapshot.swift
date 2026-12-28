@@ -1,5 +1,6 @@
 import CoreGraphics
 import CoreVideo
+import PeaceDeskCore
 import Foundation
 import ImageIO
 import Metal
@@ -15,7 +16,7 @@ public enum PictureSnapshot {
         descriptor.usage = .renderTarget
         descriptor.storageMode = .shared
         // 再大系统会直接让应用崩溃，不是返回 nil。
-        guard max(width, height) <= 16_384, let target = renderer.device.makeTexture(descriptor: descriptor) else { throw VideoError(action: "拷贝画面", status: kCVReturnInvalidSize) }
+        guard max(width, height) <= 16_384, let target = renderer.device.makeTexture(descriptor: descriptor) else { throw VideoError(action: String(localized: "拷贝画面"), status: kCVReturnInvalidSize) }
         let commands = try renderer.draw(picture, into: target)
         commands.commit()
         commands.waitUntilCompleted()
@@ -33,9 +34,9 @@ public enum PictureSnapshot {
         guard let space = CGColorSpace(name: CGColorSpace.sRGB), let provider = CGDataProvider(data: pixels as CFData),
               let image = CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4, space: space, bitmapInfo: layout, provider: provider,
                                   decode: nil, shouldInterpolate: false, intent: .defaultIntent),
-              let file = CGImageDestinationCreateWithData(png, UTType.png.identifier as CFString, 1, nil) else { throw VideoError(action: "拷贝画面", status: kCVReturnError) }
+              let file = CGImageDestinationCreateWithData(png, UTType.png.identifier as CFString, 1, nil) else { throw VideoError(action: String(localized: "拷贝画面"), status: kCVReturnError) }
         CGImageDestinationAddImage(file, image, nil)
-        guard CGImageDestinationFinalize(file) else { throw VideoError(action: "拷贝画面", status: kCVReturnError) }
+        guard CGImageDestinationFinalize(file) else { throw VideoError(action: String(localized: "拷贝画面"), status: kCVReturnError) }
         return png as Data
     }
 

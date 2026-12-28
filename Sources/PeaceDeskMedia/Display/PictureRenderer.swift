@@ -1,4 +1,5 @@
 import CoreVideo
+import PeaceDeskCore
 import Foundation
 import Metal
 import simd
@@ -32,7 +33,7 @@ public final class PictureRenderer {
     public init(device: (any MTLDevice)? = MTLCreateSystemDefaultDevice()) throws {
         var cache: CVMetalTextureCache?
         guard let device, let queue = device.makeCommandQueue(), CVMetalTextureCacheCreate(nil, nil, device, nil, &cache) == kCVReturnSuccess, let cache else {
-            throw VideoError(action: "启动 Metal", status: kCVReturnUnsupported)
+            throw VideoError(action: String(localized: "启动 Metal"), status: kCVReturnUnsupported)
         }
         let library = try device.makeLibrary(source: PictureShader.source, options: nil), descriptor = MTLRenderPipelineDescriptor()
         descriptor.vertexFunction = library.makeFunction(name: "pictureVertex")
@@ -60,7 +61,7 @@ public final class PictureRenderer {
         pass.colorAttachments[0].storeAction = .store
         pass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
         guard let commands = queue.makeCommandBuffer(), let encoder = commands.makeRenderCommandEncoder(descriptor: pass) else {
-            throw VideoError(action: "显示画面", status: kCVReturnError)
+            throw VideoError(action: String(localized: "显示画面"), status: kCVReturnError)
         }
         // 放大以后会伸到目标外面，系统不收这样的范围。
         if let content, case let shown = content.area.intersection(CGRect(x: 0, y: 0, width: target.width, height: target.height)), !shown.isEmpty {
@@ -100,7 +101,7 @@ public final class PictureRenderer {
     private func prepare(_ picture: CVPixelBuffer, zoom: PictureZoom, for target: any MTLTexture) throws -> (planes: [CVMetalTexture], area: CGRect, uniforms: PictureShader.Uniforms) {
         let format = CVPixelBufferGetPixelFormatType(picture), color = PictureColor(of: picture)
         guard target.pixelFormat == color.textureFormat, let (matrix, offset) = Self.conversion(from: format) else {
-            throw VideoError(action: "显示画面", status: kCVReturnInvalidPixelFormat)
+            throw VideoError(action: String(localized: "显示画面"), status: kCVReturnInvalidPixelFormat)
         }
         // 头文件要求定期调用，让缓存回收不再用的纹理。
         CVMetalTextureCacheFlush(textures, 0)
@@ -109,7 +110,7 @@ public final class PictureRenderer {
             var plane: CVMetalTexture?
             let status = CVMetalTextureCacheCreateTextureFromImage(nil, textures, picture, nil, format, CVPixelBufferGetWidthOfPlane(picture, index),
                                                                    CVPixelBufferGetHeightOfPlane(picture, index), index, &plane)
-            guard status == kCVReturnSuccess, let plane else { throw VideoError(action: "读取画面", status: status) }
+            guard status == kCVReturnSuccess, let plane else { throw VideoError(action: String(localized: "读取画面"), status: status) }
             return plane
         }
         let visible = Self.visibleArea(of: picture), area = zoom.placement(of: visible.size, in: CGSize(width: target.width, height: target.height))

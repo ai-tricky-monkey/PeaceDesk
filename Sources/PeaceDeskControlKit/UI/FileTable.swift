@@ -1,4 +1,5 @@
 import AppKit
+import PeaceDeskCore
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -48,14 +49,14 @@ struct FileTable: NSViewRepresentable {
             table.rowHeight = 40
             table.backgroundColor = .clear
             table.allowsMultipleSelection = true
-            table.setAccessibilityLabel("文件")
+            table.setAccessibilityLabel(String(localized: "文件"))
             (table.dataSource, table.delegate, table.target) = (self, self, self)
             table.doubleAction = #selector(open)
             table.pressReturn = { [weak self] in self?.shown.open() }
             let menu = NSMenu()
             menu.delegate = self
             menu.autoenablesItems = false
-            menu.addItem(withTitle: "取回", action: #selector(fetchPointed), keyEquivalent: "").target = self
+            menu.addItem(withTitle: String(localized: "取回"), action: #selector(fetchPointed), keyEquivalent: "").target = self
             table.menu = menu
             // 只许复制。拖回自己的窗口里不收。
             table.setDraggingSourceOperationMask(.copy, forLocal: false)
@@ -162,7 +163,7 @@ private final class FileCell: NSTableCellView {
         name.stringValue = item.shownName(home: home)
         // 名字太长时看全名；换成了中文名的，看磁盘上真正叫什么。
         name.toolTip = item.name.asLabel
-        detail.stringValue = (item.isFolder ? "" : Wording.size(item.bytes) + " · ") + Wording.moment(item.modifiedAt)
+        detail.stringValue = (item.isFolder ? "" : Wording.size(item.bytes) + " · ") + Wording.moment(item.modifiedAt, standsAlone: true)
         icon.image = NSWorkspace.shared.icon(for: item.isFolder ? .folder : UTType(filenameExtension: (item.name as NSString).pathExtension) ?? .data)
     }
 }

@@ -1,4 +1,5 @@
 import AppKit
+import PeaceDeskCore
 import PeaceDeskLink
 
 /// 配对过的 Mac 开的一个终端。那边关了窗口，它还在这台 Mac 上跑着。
@@ -23,7 +24,7 @@ public struct RunningTerminal: Equatable, Sendable {
 /// 会话的名字这台 Mac 上谁都能起，所以只认主控端的起法（`RemoteShell.remoteCommand`）。人自己开的 tmux、screen 会话不列，也不碰。
 struct RunningTerminals: Sendable {
     /// 也可能是 tmux 自己卡住了，所以不说死。
-    struct Gone: LocalizedError { var errorDescription: String? { "那个终端找不到了，多半已经结束。" } }
+    struct Gone: LocalizedError { var errorDescription: String? { String(localized: "那个终端找不到了，多半已经结束。") } }
 
     var tmuxPaths = RemoteLogin.tmuxPaths
     var screenPath = RemoteLogin.screenPath

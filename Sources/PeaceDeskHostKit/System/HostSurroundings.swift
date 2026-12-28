@@ -1,4 +1,5 @@
 import AppKit
+import PeaceDeskCore
 import IOKit.ps
 import IOKit.pwr_mgt
 
@@ -28,7 +29,7 @@ extension HostSurroundings {
 
     /// 只看标识的开头：同一家的主程序和后台那一份，标识的结尾不一样。
     static func remoteApps(among identifiers: [String]) -> [String] {
-        let known = [("com.youqu.todesk", "ToDesk"), ("com.oray.sunlogin", "向日葵"), ("com.netease.uuremote", "UU 远程"), ("com.teamviewer.", "TeamViewer"),
+        let known = [("com.youqu.todesk", "ToDesk"), ("com.oray.sunlogin", String(localized: "向日葵")), ("com.netease.uuremote", String(localized: "UU 远程")), ("com.teamviewer.", "TeamViewer"),
                      ("com.philandro.anydesk", "AnyDesk"), ("com.carriez.rustdesk", "RustDesk")]
         return known.filter { known in identifiers.contains { $0.lowercased().hasPrefix(known.0) } }.map(\.1)
     }

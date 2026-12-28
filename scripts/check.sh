@@ -1,5 +1,5 @@
 #!/bin/bash
-# 交付前的检查：测试、本机画面实测、两个安装包的安全设置。任何一项不过就以 1 退出。
+# 交付前的检查：测试、翻译、本机画面实测、两个安装包的安全设置。任何一项不过就以 1 退出。
 # 用法：scripts/check.sh [--skip-bench]
 # 实测约 7 分钟，机器要比较空闲；太忙时会写「未测」，既不算过也不算不过。
 # 画面测试和实测会用硬件视频编码器。它的系统驱动崩过一次，整台 Mac 重启，所以跑之前先把手头的东西存好。
@@ -43,6 +43,14 @@ else
   grep -E 'error: ' "$WORK/build" | sort -u | head -20
 fi
 
+echo "== 翻译"
+if scripts/check-translations > "$WORK/translations" 2>&1; then
+  pass "$(tail -1 "$WORK/translations")"
+else
+  fail "翻译"
+  cat "$WORK/translations"
+fi
+
 if [ "${1:-}" != "--skip-bench" ]; then
   echo "== 本机画面实测"
   if swift build -c release --product peacedesk-bench --scratch-path "$PEACEDESK_SCRATCH" > "$WORK/build" 2>&1; then
@@ -68,6 +76,9 @@ for app in PeaceDesk PeaceDeskHost; do
   clean "$WORK/$app.app/Contents/MacOS/$app" --version > /dev/null && pass "$app 能启动" || fail "$app 启动失败"
   [ "$(strings -a - "$WORK/$app.app/Contents/MacOS/$app" | grep -cF "$HOME/")" = 0 ] && pass "$app 里没有这台电脑上的路径" || fail "$app 里带着这台电脑上的路径"
   [ -f "$WORK/$app.app/Contents/Resources/LICENSE" ] && [ -f "$WORK/$app.app/Contents/Resources/THIRD_PARTY_NOTICES.md" ] && pass "$app 带着许可证" || fail "$app 没带许可证"
+  # 少一张表，用那种语言的人就会看到别的语言。
+  missing="$(for language in en zh-Hans zh-Hant; do for table in Localizable.strings Localizable.stringsdict InfoPlist.strings; do [ -f "$WORK/$app.app/Contents/Resources/$language.lproj/$table" ] || echo "$language/$table"; done; done | tr '\n' ' ')"
+  [ -z "$missing" ] && pass "$app 带着三种语言" || fail "$app 里少了 $missing"
 done
 if [ -d "$WORK/PeaceDesk.app" ]; then
   controller="$WORK/PeaceDesk.app/Contents/MacOS/PeaceDesk"

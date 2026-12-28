@@ -224,12 +224,12 @@ import Foundation
         case .answerPairing(let matches): Task { await pairing.answer(matches: matches) }
         case .closePairing: pairing.close()
         case .disconnectController: Task { await server.disconnectController() }
-        case .stopAccepting: confirmClosingTheDoor("停止接受连接") { $0.setAccepting(false) }
+        case .stopAccepting: confirmClosingTheDoor(String(localized: "停止接受连接")) { $0.setAccepting(false) }
         case .resumeAccepting: setAccepting(true)
         case .removeDevice(let device): removeDevice(device)
         case .lookForTerminals: Task { await lookForTerminals() }
         case .continueTerminal(let terminal):
-            Task { do { try await system.continueTerminal(terminal) } catch { system.showFailure("没能接上：\(error.localizedDescription)") } }
+            Task { do { try await system.continueTerminal(terminal) } catch { system.showFailure(String(localized: "没能接上：\(error.localizedDescription)")) } }
         case .setLocksWhenDisconnected(let locks): setLocksWhenDisconnected(locks)
         case .keepLocking:
             decide { $0.keepsLockingAnyway = true }
@@ -245,11 +245,11 @@ import Foundation
         case .openWebPage(let page): system.openWebPage(page)
         case .sendAddressByAirDrop(let page): system.sendByAirDrop(page)
         case .copy(let text): system.copy(text)
-        case .lockScreen: Task { if await !services.lockScreen() { system.showFailure("屏幕没有锁上。按 ⌃⌘Q 再试一次。") } }
+        case .lockScreen: Task { if await !services.lockScreen() { system.showFailure(String(localized: "屏幕没有锁上。按 ⌃⌘Q 再试一次。")) } }
         case .refreshChecks: lookAgain()
         case .runProbe: runProbe()
         case .cancelProbe: probing?.cancel()
-        case .exportReport: system.export("PeaceDeskHost 检查结果.txt", reportText())
+        case .exportReport: system.export(String(localized: "PeaceDeskHost 检查结果.txt"), reportText())
         case .refreshConnectionHistory: Task { await refreshConnectionHistory() }
         case .clearConnectionHistory: clearConnectionHistory()
         // 常驻的这一份一定已经在「应用程序」里。
@@ -258,7 +258,7 @@ import Foundation
             system.showWindowNextTime()
             services.relaunch()
         case .uninstall: askToUninstall()
-        case .quit: confirmClosingTheDoor("退出") { $0.system.quit() }
+        case .quit: confirmClosingTheDoor(String(localized: "退出")) { $0.system.quit() }
         }
     }
 
@@ -278,7 +278,7 @@ import Foundation
     private func decide(_ change: (inout HostSettings) -> Void) {
         let before = settings
         change(&settings)
-        if settings != before, !isSaved { system.showFailure("刚才改的没能存下来，多半是硬盘满了。腾出地方以后会自动补上；在那之前重新打开 PeaceDeskHost，它会变回原来的样子。") }
+        if settings != before, !isSaved { system.showFailure(String(localized: "刚才改的没能存下来，多半是硬盘满了。腾出地方以后会自动补上；在那之前重新打开 PeaceDeskHost，它会变回原来的样子。")) }
     }
 
     private func setAccepting(_ accepts: Bool) {
@@ -332,7 +332,7 @@ import Foundation
                 try await server.removeDevice(device)
             } catch let error as HostServer.TerminalStillOpen {
                 system.showFailure(error.localizedDescription)
-            } catch { system.showFailure("没能取消配对：\(error.localizedDescription)") }
+            } catch { system.showFailure(String(localized: "没能取消配对：\(error.localizedDescription)")) }
             refreshDevices()
         }
     }
@@ -419,7 +419,7 @@ import Foundation
                 try await log.clear()
                 // 正在控制的那一次接着记，不然等它断开，就不知道是从什么时候开始的了。
                 if let controller = model.controller { log.record("开始控制", device: controller.name, address: controller.address, at: controller.since) }
-            } catch { system.showFailure("没能清空：\(error.localizedDescription)") }
+            } catch { system.showFailure(String(localized: "没能清空：\(error.localizedDescription)")) }
             await refreshConnectionHistory()
         }
     }
@@ -464,7 +464,7 @@ import Foundation
     private func reopenToReadControl() -> Bool {
         let hasJustReopened = settings.reopenedToReadControlAt.map { Date.now.timeIntervalSince($0) < 20 } ?? false
         guard !hasJustReopened else { return false }
-        if owedReopening == nil { owedReopening = LowLatencyActivity(reason: "等没人用了重新打开") }
+        if owedReopening == nil { owedReopening = LowLatencyActivity(reason: String(localized: "等没人用了重新打开")) }
         guard !isInUse, !wasInUse else { return false }
         settings.reopenedToReadControlAt = .now
         // 没存下来就不重开：刚点的「停止接受连接」会跟着丢，关上的门自己又开了。
@@ -601,20 +601,20 @@ import Foundation
     private var pictureCheck: HostCheck? {
         guard !model.problems.contains(.screenRecordingDenied) else { return nil }
         // 有人在控制时不能试，按钮点了也没有反应。
-        let isControlled = model.controller != nil, later = isControlled ? "断开以后再试。" : ""
+        let isControlled = model.controller != nil, later = isControlled ? String(localized: "断开以后再试。") : nil
         func trial(_ title: String) -> [HostButton] { isControlled ? [] : [HostButton(title, .takePicture)] }
         if isPictureMissing {
             // 一块屏都没有时本来就录不到，有人连上来会补一块，不能说连上也看不到。
             let hasDisplay = !services.displays.displays().isEmpty
-            return HostCheck(title: "授权给了，还是取不到画面", status: .needsAttention, detail: "看看系统有没有弹窗在等你点「允许」。" + later, buttons: trial("再试一次"), caveat: hasDisplay ? "看不到画面" : nil, isUrgent: true)
+            return HostCheck(title: String(localized: "授权给了，还是取不到画面"), status: .needsAttention, detail: .paragraph(String(localized: "看看系统有没有弹窗在等你点「允许」。"), later), buttons: trial(String(localized: "再试一次")), caveat: hasDisplay ? String(localized: "看不到画面") : nil, isUrgent: true)
         }
         guard let approval = recordingApproval, approval.isExpiringSoon(at: .now) else { return nil }
-        let isDue = approval.expiresAt <= .now, day = approval.expiresAt.formatted(.dateTime.month().day().locale(Locale(identifier: "zh_CN")))
-        let detail = (isDue ? "系统随时会再问一次。" : "系统大约 \(day) 会再问一次。") + "到时候没人点「允许」，从外面就看不到画面。"
+        let isDue = approval.expiresAt <= .now, day = approval.expiresAt.formatted(.dateTime.month().day().locale(.interface))
+        let detail = String.paragraph(isDue ? String(localized: "系统随时会再问一次。") : String(localized: "系统大约 \(day) 会再问一次。"), String(localized: "到时候没人点「允许」，从外面就看不到画面。"))
         let hasJustTried = renewalTriedAt.map { Date.now.timeIntervalSince($0) < 3_600 } ?? false
         return hasJustTried && !isDue
-            ? HostCheck(title: "录屏授权快到期了", status: .needsAttention, detail: "刚才试过，现在还能用。" + detail)
-            : HostCheck(title: "出门前打开一次，把录屏授权续上", status: .needsAttention, detail: detail + later, buttons: trial("现在就试"))
+            ? HostCheck(title: String(localized: "录屏授权快到期了"), status: .needsAttention, detail: .paragraph(String(localized: "刚才试过，现在还能用。"), detail))
+            : HostCheck(title: String(localized: "出门前打开一次，把录屏授权续上"), status: .needsAttention, detail: .paragraph(detail, later), buttons: trial(String(localized: "现在就试")))
     }
 
     private var blankScreenCheck: HostCheck? {
@@ -624,21 +624,21 @@ import Foundation
     private var permissionChecks: [HostCheck] {
         HostPermission.allCases.map { permission in
             let isMissing = model.problems.contains { $0.permission == permission }, isUnknown = permission == .localNetwork && model.isLocalNetworkAllowed == nil
-            let missing = permission == .accessibility && model.controlsOnlyChosenApps ? "只放行了几个 App。" : "还没给。"
-            return HostCheck(title: "「\(permission.settingName(on: model.systemVersion))」授权", status: isMissing ? .needsAttention : isUnknown ? .unknown : .good, detail: isMissing ? missing : isUnknown ? "没有查出来。" : "给了。")
+            let missing = permission == .accessibility && model.controlsOnlyChosenApps ? String(localized: "只放行了几个 App。") : String(localized: "还没给。")
+            return HostCheck(title: String(localized: "「\(permission.settingName(on: model.systemVersion))」授权"), status: isMissing ? .needsAttention : isUnknown ? .unknown : .good, detail: isMissing ? missing : isUnknown ? String(localized: "没有查出来。") : String(localized: "给了。"))
         }
     }
 
     /// 将要导出的全文。给人过目的和存下来的是同一份。
     public func reportText() -> String {
-        let picture = HostCheck(title: "上次送出画面", status: settings.lastPictureAt == nil ? .unknown : .good, detail: settings.lastPictureAt.map { $0.formatted(.iso8601) + "。" } ?? "还没有过。")
+        let picture = HostCheck(title: String(localized: "上次送出画面"), status: settings.lastPictureAt == nil ? .unknown : .good, detail: settings.lastPictureAt.map { String(localized: "\($0.formatted(.iso8601))。") } ?? String(localized: "还没有过。"))
         return HostSelfCheck(items: permissionChecks + [picture] + model.checks + model.probe.results).exportText()
     }
 
     /// 「反馈问题…」要拷的文字，会公开贴在网上。只有版本、系统、机型和三项授权：谁连过来、从哪里来，在 host.log 里和名单里都有，一样都不能带。
     public func problemReportText() -> String {
-        (["这台 Mac：" + system.thisMac.described(running: "PeaceDeskHost")] + permissionChecks.map { "\($0.title)：\($0.detail)" }
-            + ["", "连接的快慢和断开的原因不在这里，要从另一台 Mac 的 PeaceDesk 里拷：「帮助 → 反馈问题…」。"]).joined(separator: "\n") + "\n"
+        ([String(localized: "这台 Mac：\(system.thisMac.described(running: "PeaceDeskHost"))")] + permissionChecks.map { String(localized: "\($0.title)：\($0.detail)") }
+            + ["", String(localized: "连接的快慢和断开的原因不在这里，要从另一台 Mac 的 PeaceDesk 里拷：「帮助 → 反馈问题…」。")]).joined(separator: "\n") + "\n"
     }
 
     // MARK: 出门前实测
@@ -651,7 +651,7 @@ import Foundation
                 model.probe = .running(step: step.title, finished: results)
                 let startedAt = Date.now, found = await step.run()
                 guard !Task.isCancelled else {
-                    results.append(HostCheck(title: HostProbe.unfinishedTitle, status: .unknown, detail: "停在「\(step.title)」，这一步和后面的都没有结果。"))
+                    results.append(HostCheck(title: HostProbe.unfinishedTitle, status: .unknown, detail: String(localized: "停在「\(step.title)」，这一步和后面的都没有结果。")))
                     // 停在建虚拟屏那一步的话，它还在。有人连着就归会话管。
                     if model.controller == nil { services.virtualDisplays.removeSoon() }
                     break

@@ -1,4 +1,5 @@
 import AppKit
+import PeaceDeskCore
 import PeaceDeskLink
 
 /// 那台 Mac 上有了结果，人又没在看，就在这台 Mac 上叫他一声：终端响铃了、停下来了，文件传完了。
@@ -52,7 +53,7 @@ import PeaceDeskLink
         terminal.work.personKnows()
         let program = terminal.programTitle
         announce(terminal, if: \.whenTerminalRings) {
-            let words = words(), bell = program.isEmpty ? "终端响铃了" : "终端响铃了 · \(program)"
+            let words = words(), bell = program.isEmpty ? String(localized: "终端响铃了") : String(localized: "终端响铃了 · \(program)")
             return words.isEmpty ? bell : words
         }
     }
@@ -60,7 +61,7 @@ import PeaceDeskLink
     /// 忙了一阵，停下来了。可能做完了，也可能在等人回话，分不出来，所以不说做完了。
     func terminalStopped(_ terminal: TerminalWindowController) {
         let program = terminal.programTitle
-        announce(terminal, if: \.whenTerminalStops) { program.isEmpty ? "停下来了" : "停下来了 · \(program)" }
+        announce(terminal, if: \.whenTerminalStops) { program.isEmpty ? String(localized: "停下来了") : String(localized: "停下来了 · \(program)") }
     }
 
     private func announce(_ terminal: TerminalWindowController, if choice: KeyPath<NotificationChoices, Bool>, _ words: @escaping () -> String) {
@@ -96,10 +97,10 @@ import PeaceDeskLink
 
     private static func outcome(of transfer: FilePanelModel.Transfer, sent: Int) -> String {
         let missed = transfer.skipped.count
-        if missed > 0 { return sent > 0 ? "传完了 \(sent) 个文件，有 \(missed) 个没传成" : "有 \(missed) 个文件没传成" }
+        if missed > 0 { return sent > 0 ? String(localized: "传完了 \(sent) 个文件，有 \(missed) 个没传成") : String(localized: "有 \(missed) 个文件没传成") }
         // 半路停下的，说不准传成了几个。
-        if case .failed(let reason) = transfer.state { return "有文件没传成：\(reason.asLabel)" }
-        return sent > 0 ? "传完了 \(sent) 个文件" : "传完了"
+        if case .failed(let reason) = transfer.state { return String(localized: "有文件没传成：\(reason.asLabel)") }
+        return sent > 0 ? String(localized: "传完了 \(sent) 个文件") : String(localized: "传完了")
     }
 
     private func notify(_ notice: SystemNotifications.Notice) {

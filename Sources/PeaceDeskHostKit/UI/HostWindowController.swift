@@ -1,4 +1,5 @@
 import AppKit
+import PeaceDeskCore
 import SwiftUI
 
 /// 被控端的窗口。平时只有菜单栏图标，要看的时候才建。
@@ -70,11 +71,11 @@ import SwiftUI
     /// 菜单栏应用没有自己的菜单，窗口里的 ⌘C、⌘W 就没有着落。
     /// 不给 ⌘Q：想关窗口时顺手一按，整台 Mac 就再也连不上了，要退出得到菜单里点。
     static var shortcuts: NSMenu {
-        let edit = NSMenu(title: "编辑")
-        edit.addItem(withTitle: "复制", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        edit.addItem(withTitle: "全选", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
-        let window = NSMenu(title: "窗口")
-        window.addItem(withTitle: "关闭", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        let edit = NSMenu(title: String(localized: "编辑"))
+        edit.addItem(withTitle: String(localized: "复制"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: String(localized: "全选"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        let window = NSMenu(title: String(localized: "窗口"))
+        window.addItem(withTitle: String(localized: "关闭"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         let main = NSMenu()
         for menu in [edit, window] { main.addItem(withTitle: menu.title, action: nil, keyEquivalent: "").submenu = menu }
         return main

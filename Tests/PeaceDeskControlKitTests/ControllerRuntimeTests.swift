@@ -934,7 +934,7 @@ import XCTest
     func testPairingThenConnectingAsksForTheFingerprintOnce() async throws {
         let calls = SystemCalls(), host = try await LoopbackHost.start(trusting: [])
         stops.append { await host.stop() }
-        let desk = host.pairingDesk()
+        let desk = try host.pairingDesk()
         stops.append { desk.close() }
         let opened = await desk.open()
         let runtime = try start(calls, host: host, pairingPort: XCTUnwrap(opened))
@@ -955,7 +955,7 @@ import XCTest
     func testConnectingRightAfterASlowPairingNeedsNoSecondFingerprint() async throws {
         let calls = SystemCalls(), host = try await LoopbackHost.start(trusting: [])
         stops.append { await host.stop() }
-        let desk = host.pairingDesk()
+        let desk = try host.pairingDesk()
         stops.append { desk.close() }
         let opened = await desk.open()
         let runtime = try start(calls, host: host, pairingPort: XCTUnwrap(opened), identityLasts: .seconds(2))
@@ -976,7 +976,7 @@ import XCTest
     func testPairingAgainClosesTheWindowThatAskedForIt() async throws {
         let calls = SystemCalls(), host = try await LoopbackHost.start(trusting: []), id = host.peer.id
         stops.append { await host.stop() }
-        let desk = host.pairingDesk()
+        let desk = try host.pairingDesk()
         stops.append { desk.close() }
         let opened = await desk.open(), book = try HostBook(url: nil)
         try book.add(host.peer, address: "127.0.0.1")
@@ -1001,7 +1001,7 @@ import XCTest
     func testPairingFromTheNearbyListNeedsNoAddress() async throws {
         let calls = SystemCalls(), host = try await LoopbackHost.start(trusting: [])
         stops.append { await host.stop() }
-        let desk = host.pairingDesk()
+        let desk = try host.pairingDesk()
         stops.append { desk.close() }
         let opened = await desk.open()
         let runtime = try start(calls, host: host, pairingPort: XCTUnwrap(opened))

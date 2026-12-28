@@ -121,7 +121,7 @@ private final class LockedHost: Sendable {
         let identity = try DeviceIdentity.temporary(), peers = try PeerStore(url: nil)
         try peers.add(PairedPeer(id: controller.id, name: "主控", certificate: controller.certificate))
         peer = PairedPeer(id: identity.id, name: "书房的 Mac mini", certificate: identity.certificate)
-        listener = try SecureListener.session(port: 0, loopbackOnly: true, identity: identity.issueConnectionIdentity(validFor: 3_600), peers: peers)
+        listener = try SecureListener.session(port: freePort(), loopbackOnly: true, identity: identity.issueConnectionIdentity(validFor: 3_600), peers: peers)
         port = try await listener.start(onChannel: { [script] channel in _ = Task { try await Self.talk(on: channel, script) } }, onFailure: { _ in })
         ticking = DispatchSource.makeTimerSource(flags: .strict, queue: DispatchQueue(label: "peacedesk.test.locked-host"))
         ticking.schedule(deadline: .now(), repeating: .milliseconds(20), leeway: .nanoseconds(0))

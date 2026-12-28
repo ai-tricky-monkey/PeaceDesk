@@ -42,6 +42,12 @@ import XCTest
         for failure in [UnlockModel.Failure.rejected, .neverWorked, .notReady, .interrupted, .noAnswer, .unreadable] {
             save("failed-\(failure)", size: Self.smallest) { ($0.screen, $0.unlock.stage) = (.locked, .failed(failure)) }
         }
+        func lockedOutOfSight(_ model: RemoteSessionModel) { (model.screen, model.hasPicture, model.problems) = (.locked, false, [.captureFailed]) }
+        save("out-of-sight", change: lockedOutOfSight)
+        save("out-of-sight-dark", dark: true, change: lockedOutOfSight)
+        save("out-of-sight-not-covered") { lockedOutOfSight($0); $0.screenCover.failure = .takenBackRecently }
+        save("out-of-sight-unlocking") { lockedOutOfSight($0); $0.unlock.stage = .unlocking }
+        save("out-of-sight-failed", size: Self.smallest) { lockedOutOfSight($0); $0.unlock.stage = .failed(.notReady) }
         save("remember") { $0.unlock.question = .remember }
         save("remember-narrow-dark", dark: true, size: Self.smallest) { $0.unlock.question = .remember }
         save("update") { $0.unlock.question = .update }
@@ -69,7 +75,7 @@ import XCTest
 
     func testMenu() throws {
         let model = makeSession(), controller = RemoteWindowController(model: model, screenView: NSView()), window = Offscreen(try XCTUnwrap(controller.window))
-        let menu = try XCTUnwrap(window.window.toolbar?.items.first { $0.itemIdentifier.rawValue == "更多" } as? NSMenuToolbarItem).menu
+        let menu = try XCTUnwrap(window.window.toolbar?.items.first { $0.itemIdentifier.rawValue == String(localized: "更多") } as? NSMenuToolbarItem).menu
         func save(_ name: String) {
             window.settle()
             Offscreen.save(menu, opening: "不常改的", as: "unlock-menu-\(name)")
@@ -90,9 +96,9 @@ import XCTest
             let model = makeSession(host), controller = RemoteWindowController(model: model, screenView: NSView()), window = Offscreen(try XCTUnwrap(controller.window))
             var asked: RemoteQuestion?
             controller.state.ask = { asked = $0 }
-            let more = try XCTUnwrap(window.window.toolbar?.items.first { $0.itemIdentifier.rawValue == "更多" } as? NSMenuToolbarItem).menu
-            let rarely = try XCTUnwrap(more.item(withTitle: "不常改的")?.submenu)
-            rarely.performActionForItem(at: rarely.indexOfItem(withTitle: "忘掉那台 Mac 的密码…"))
+            let more = try XCTUnwrap(window.window.toolbar?.items.first { $0.itemIdentifier.rawValue == String(localized: "更多") } as? NSMenuToolbarItem).menu
+            let rarely = try XCTUnwrap(more.item(withTitle: String(localized: "不常改的"))?.submenu)
+            rarely.performActionForItem(at: rarely.indexOfItem(withTitle: String(localized: "忘掉那台 Mac 的密码…")))
             let alert = try XCTUnwrap(asked).makeAlert()
             alert.layout()
             Offscreen(alert.window, dark: dark).save("unlock-\(name)")

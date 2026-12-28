@@ -1,0 +1,6 @@
+"NSDesktopFolderUsageDescription" = "讓已配對的 Mac 取回這裡的檔案，也把發來的檔案存到「下載項目」裡。";
+"NSDocumentsFolderUsageDescription" = "讓已配對的 Mac 取回這裡的檔案，也把發來的檔案存到「下載項目」裡。";
+"NSDownloadsFolderUsageDescription" = "讓已配對的 Mac 取回這裡的檔案，也把發來的檔案存到「下載項目」裡。";
+"NSLocalNetworkUsageDescription" = "讓同一區域網路裡已配對的 Mac 能發現並控制這台 Mac。";
+"NSNetworkVolumesUsageDescription" = "讓已配對的 Mac 取回這裡的檔案，也把發來的檔案存到「下載項目」裡。";
+"NSRemovableVolumesUsageDescription" = "讓已配對的 Mac 取回這裡的檔案，也把發來的檔案存到「下載項目」裡。";

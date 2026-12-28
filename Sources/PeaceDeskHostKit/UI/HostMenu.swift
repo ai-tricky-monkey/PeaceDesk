@@ -24,17 +24,17 @@ import PeaceDeskCore
         checkForUpdates = model.updates.map { updates in MenuAction(updates.menuTitle) { updates.checkAndTell() } }
         super.init()
         header = MenuAction("") { openWindow(.home) }
-        disconnect = MenuAction("断开") { model.perform(.disconnectController) }
-        disconnect.subtitle = "想再连，要在那台 Mac 上点「连接」"
+        disconnect = MenuAction(String(localized: "断开")) { model.perform(.disconnectController) }
+        disconnect.subtitle = String(localized: "想再连，要在那台 Mac 上点「连接」")
         accepting = MenuAction("") { model.perform(model.isAccepting ? .stopAccepting : .resumeAccepting) }
-        let pairing = MenuAction("配对新的 Mac…") {
+        let pairing = MenuAction(String(localized: "配对新的 Mac…")) {
             model.startPairing()
             openWindow(.pairing)
         }
-        uninstall = MenuAction("卸载 PeaceDeskHost…") { model.perform(.uninstall) }
-        menu.items = [header, .separator(), disconnect, accepting, pairing, .separator(), MenuAction("打开 PeaceDeskHost") { openWindow(.home) }] + [checkForUpdates].compactMap(\.self)
+        uninstall = MenuAction(String(localized: "卸载 PeaceDeskHost…")) { model.perform(.uninstall) }
+        menu.items = [header, .separator(), disconnect, accepting, pairing, .separator(), MenuAction(String(localized: "打开 PeaceDeskHost")) { openWindow(.home) }] + [checkForUpdates].compactMap(\.self)
             // 和「退出」隔开：想点它时手一滑，不能点到「卸载」。
-            + [uninstall, .separator(), MenuAction("退出 PeaceDeskHost") { model.perform(.quit) }]
+            + [uninstall, .separator(), MenuAction(String(localized: "退出 PeaceDeskHost")) { model.perform(.quit) }]
         menu.autoenablesItems = false
         menu.insertItem(continueTerminal, at: menu.index(of: pairing) + 1)
         menu.delegate = self
@@ -54,8 +54,8 @@ import PeaceDeskCore
         disconnect.isEnabled = model.controller != nil
         // 正在从外面控制的人点得到这个菜单。他一卸，就再也连不回来了。
         uninstall.isEnabled = model.controller == nil
-        uninstall.toolTip = uninstall.isEnabled ? nil : "断开以后，到这台 Mac 前面再卸载"
-        accepting.title = model.isAccepting ? "停止接受连接" : "恢复接受连接"
+        uninstall.toolTip = uninstall.isEnabled ? nil : String(localized: "断开以后，到这台 Mac 前面再卸载")
+        accepting.title = model.isAccepting ? String(localized: "停止接受连接") : String(localized: "恢复接受连接")
         if let updates = model.updates, let checkForUpdates {
             (checkForUpdates.title, checkForUpdates.isEnabled) = (updates.menuTitle, updates.status != .checking)
         }

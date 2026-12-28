@@ -39,19 +39,19 @@ public final class FileClient: Sendable {
 
     private func readFolder(_ path: String?, on link: FileLink) async throws -> RemoteFolder {
         try await link.send(FileRequest.list(path: path))
-        guard case .folder(let path, let parent, let roots) = try await link.answer(within: limits.patience) else { throw LinkError.malformed("文件夹") }
+        guard case .folder(let path, let parent, let roots) = try await link.answer(within: limits.patience) else { throw LinkError.malformed(String(localized: "文件夹")) }
         var folder = RemoteFolder(path: path, parent: parent, entries: [], omitted: 0, roots: roots)
         while true {
             switch try await link.answer(within: limits.patience) {
             case .entries(let entries):
-                guard !entries.isEmpty, folder.entries.count + entries.count <= limits.listedEntries else { throw LinkError.malformed("文件夹内容") }
+                guard !entries.isEmpty, folder.entries.count + entries.count <= limits.listedEntries else { throw LinkError.malformed(String(localized: "文件夹内容")) }
                 folder.entries += entries
             case .end(let omitted):
                 folder.omitted = omitted
                 folder.entries.sort { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
                 return folder
             default:
-                throw LinkError.malformed("文件夹内容")
+                throw LinkError.malformed(String(localized: "文件夹内容"))
             }
         }
     }
@@ -62,7 +62,7 @@ public final class FileClient: Sendable {
             let link = FileLink(try await connect(), limits: limits)
             defer { link.close() }
             try await link.send(FileRequest.reveal(paths: Array(paths.prefix(FileOffer.maxCount))))
-            guard case .done = try await link.answer(within: limits.patience) else { throw LinkError.malformed("显示文件") }
+            guard case .done = try await link.answer(within: limits.patience) else { throw LinkError.malformed(String(localized: "显示文件")) }
         } catch {
             try Task.checkCancellation()
             throw error
@@ -81,7 +81,7 @@ public final class FileClient: Sendable {
             defer { link.close() }
             for await point in points {
                 try await link.send(FileRequest.folderUnderPointer(x: point.x, y: point.y))
-                guard case .dropFolder(let folder) = try await link.answer(within: limits.glance) else { throw LinkError.malformed("松手处的文件夹") }
+                guard case .dropFolder(let folder) = try await link.answer(within: limits.glance) else { throw LinkError.malformed(String(localized: "松手处的文件夹")) }
                 await found(point, folder)
             }
         } catch {
@@ -134,7 +134,7 @@ public final class FileClient: Sendable {
     }
 
     private func tell(_ request: FileRequest, on link: FileLink) async throws {
-        guard case .done = try await link.ask(request) else { throw LinkError.malformed("答复") }
+        guard case .done = try await link.ask(request) else { throw LinkError.malformed(String(localized: "答复")) }
     }
 
     /// 从被控端取回文件和文件夹。断线、取消和出错时的行为与发送相同。
@@ -190,10 +190,10 @@ public final class FileClient: Sendable {
         while true {
             switch try await link.answer(within: limits.longPatience) {
             case .surveyed(let more):
-                guard !more.isEmpty, items.count + more.count <= 2 * limits.surveyedItems else { throw LinkError.malformed("清点结果") }
+                guard !more.isEmpty, items.count + more.count <= 2 * limits.surveyedItems else { throw LinkError.malformed(String(localized: "清点结果")) }
                 items += more
             case .end: return items
-            default: throw LinkError.malformed("清点结果")
+            default: throw LinkError.malformed(String(localized: "清点结果"))
             }
         }
     }
@@ -222,7 +222,7 @@ public final class FileClient: Sendable {
 
     private func move(_ batch: Range<Int>, in group: Int, of plan: inout TransferPlan, _ steps: some TransferSteps, _ meter: ProgressMeter) async throws {
         let standings = try await steps.standings(of: plan.offers(batch, in: group), laterBytes: plan.bytes(after: batch, in: group))
-        guard standings.count == batch.count else { throw LinkError.malformed("答复的个数") }
+        guard standings.count == batch.count else { throw LinkError.malformed(String(localized: "答复的个数")) }
         let receipts = plan.receipts(for: batch, in: group)
         var moves: [TransferMove] = []
         for (offset, standing) in standings.enumerated() {
@@ -231,7 +231,7 @@ public final class FileClient: Sendable {
             case .saved(let path): receipts.put(.saved(path: path, bytes: file.version?.size ?? 0), for: offset)
             case .refused(let problem): receipts.put(.failed(problem), for: offset)
             case .have(let bytes):
-                guard let version = file.version, (0...version.size).contains(bytes) else { throw LinkError.malformed("已有的字节数") }
+                guard let version = file.version, (0...version.size).contains(bytes) else { throw LinkError.malformed(String(localized: "已有的字节数")) }
                 moves.append(TransferMove(index: offset, name: file.path.last ?? "", location: file.location, version: version, have: bytes))
             }
         }
@@ -253,7 +253,7 @@ public final class FileClient: Sendable {
     /// 断线就重连，从没完成的地方接着来；接连很多次都没有进展才放弃。
     private func stayConnected(_ meter: ProgressMeter, _ body: (FileLink) async throws -> Void) async throws {
         // 传大文件时人可能走开：不让系统中途睡眠，也不让应用在后台被降速。
-        let activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "PeaceDesk 文件传输")
+        let activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: String(localized: "PeaceDesk 文件传输"))
         let refreshing = Task { [interval = limits.progressRefresh] in
             while true {
                 try await Task.sleep(for: interval)

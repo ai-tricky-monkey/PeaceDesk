@@ -198,7 +198,7 @@ import XCTest
     func testAHostThatStopsAnsweringIsReportedSoon() async throws {
         let accepted = Mutex<[SecureChannel]>([])
         let parameters = SecureChannel.parameters(identity: try hostIdentity.issueConnectionIdentity(validFor: 600), protocolName: LinkPorts.pairingProtocol) { _ in true }
-        let listener = try SecureListener(port: 0, loopbackOnly: true, parameters: parameters, advertiser: nil)
+        let listener = try SecureListener(port: freePort(), loopbackOnly: true, parameters: parameters, advertiser: nil)
         defer { listener.stop() }
         let port = try await listener.start(onChannel: { channel in accepted.withLock { $0.append(channel) } })
         controllerDesk = ControllerPairingDesk(name: "随身的 Mac", port: port, patience: .init(betweenAttempts: .milliseconds(100)), identity: { [controllerIdentity] in controllerIdentity }, onChange: { _ in }, onPaired: { _, _ in })

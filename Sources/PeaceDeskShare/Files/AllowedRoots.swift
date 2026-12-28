@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import Foundation
 
 /// 被控端允许浏览、取回和存进去的范围。
@@ -15,7 +16,7 @@ struct AllowedRoots: Sendable {
     /// 比对之后中间某一级被换掉，打开会失败，不会读到范围之外。
     func open(_ path: String) throws -> OpenedFile {
         let real = try resolve(path)
-        return try OpenedFile("打开") { Darwin.open(real, O_RDONLY | O_NOFOLLOW_ANY | O_NONBLOCK | O_CLOEXEC) }
+        return try OpenedFile(String(localized: "打开")) { Darwin.open(real, O_RDONLY | O_NOFOLLOW_ANY | O_NONBLOCK | O_CLOEXEC) }
     }
 
     /// 打开要往里存东西的文件夹。
@@ -45,7 +46,7 @@ struct AllowedRoots: Sendable {
         guard let root = roots.first(where: { contains(real, in: [$0]) }) else { throw FileProblem(.outsideRoots) }
         let below = real.utf8.dropFirst(root.utf8.count).split(separator: UInt8(ascii: "/"))
         let isLibrary = root == roots.first && below.first.map { String(Substring($0)).lowercased() } == "library"
-        guard !isLibrary, !below.contains(where: { $0.first == UInt8(ascii: ".") }) else { throw FileProblem(.outsideRoots, "这里存的是系统和应用自己用的东西") }
+        guard !isLibrary, !below.contains(where: { $0.first == UInt8(ascii: ".") }) else { throw FileProblem(.outsideRoots, String(localized: "这里存的是系统和应用自己用的东西")) }
     }
 
     /// 范围内的几个文件现在在哪，已经不在的略过。
@@ -83,7 +84,7 @@ struct AllowedRoots: Sendable {
     }
 
     private func resolve(_ path: String) throws -> String {
-        guard path.utf8.first == UInt8(ascii: "/"), !path.utf8.contains(0) else { throw FileProblem(.illegalName, "要给出完整路径") }
+        guard path.utf8.first == UInt8(ascii: "/"), !path.utf8.contains(0) else { throw FileProblem(.illegalName, String(localized: "要给出完整路径")) }
         let real = try Self.realPath(path)
         guard Self.contains(real, in: resolved) else { throw FileProblem(.outsideRoots) }
         return real
@@ -97,7 +98,7 @@ struct AllowedRoots: Sendable {
     }
 
     static func realPath(_ path: String) throws -> String {
-        guard let real = realpath(path, nil) else { throw FileProblem(code: errno, "查找") }
+        guard let real = realpath(path, nil) else { throw FileProblem(code: errno, String(localized: "查找")) }
         defer { free(real) }
         return String(cString: real)
     }

@@ -377,6 +377,35 @@ import XCTest
         XCTAssertTrue(rig.isMainInFront && rig.desktop.screen.isControlling)
     }
 
+    /// 主窗口正等人回答时，在多开的窗口里按也绕不过去；它缩在程序坞里时变成小窗，要放出来才看得见。
+    func testShortcutsFromAnExtraWindowMindTheStateOfTheMainWindow() async throws {
+        final class BusyWindow: NSWindow {
+            var isAsking = false, isDocked = false
+            override var attachedSheet: NSWindow? { isAsking ? self : nil }
+            override var isMiniaturized: Bool { isDocked }
+        }
+        let rig = try await start(), extra = try await rig.open(2)
+        let window = BusyWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 200), styleMask: [.titled], backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        window.contentView?.addSubview(rig.desktop.screen)
+        window.windowController = rig.main
+        var asked: [PeaceDeskShortcut] = [], shown = 0
+        rig.desktop.screen.onShortcut = { asked.append($0) }
+        rig.desktop.extraScreens.show = { if $0 === rig.main { shown += 1 } }
+
+        window.isAsking = true
+        extra.perform(.toggleMini)
+        extra.perform(.hideApplication)
+        XCTAssertTrue(asked.isEmpty && shown == 2, "先看到那句问话：\(asked) \(shown)")
+
+        window.isAsking = false
+        extra.perform(.toggleMini)
+        XCTAssertTrue(asked == [.toggleMini] && shown == 2, "小窗自己浮在最上面：\(asked) \(shown)")
+        window.isDocked = true
+        extra.perform(.toggleMini)
+        XCTAssertTrue(asked == [.toggleMini, .toggleMini] && shown == 3, "缩在程序坞里，变小了也看不见：\(asked) \(shown)")
+    }
+
     // MARK: 那块屏没了，或者看不了
 
     func testUnpluggingAScreenClosesItsWindowAndSaysSo() async throws {

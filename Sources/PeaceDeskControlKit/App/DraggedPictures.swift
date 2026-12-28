@@ -1,4 +1,5 @@
 import AppKit
+import PeaceDeskCore
 import ImageIO
 import UniformTypeIdentifiers
 
@@ -19,7 +20,7 @@ import UniformTypeIdentifiers
 
     init(promises: [NSFilePromiseReceiver], images: [(type: UTType, data: Data)] = [], giver: pid_t? = nil) {
         (self.promises, self.images, self.giver) = (promises, images, giver)
-        kind = promises.allSatisfy { $0.fileTypes.contains { (UTType($0) ?? UTType(filenameExtension: $0))?.conforms(to: .image) == true } } ? "图片" : "文件"
+        kind = promises.allSatisfy { $0.fileTypes.contains { (UTType($0) ?? UTType(filenameExtension: $0))?.conforms(to: .image) == true } } ? String(localized: "图片（句子中间）", defaultValue: "图片") : String(localized: "文件（句子中间）", defaultValue: "文件")
     }
 
     /// 松手时全读出来：这次拖动一结束，剪贴板上的就没有了。
@@ -152,9 +153,9 @@ struct PictureNotDelivered: LocalizedError {
     }
 
     /// 一项都没拿到时这样说。
-    var errorDescription: String? { isDiskFull ? "这台 Mac 的磁盘空间不足" : "没能拿到\(kind)" }
+    var errorDescription: String? { isDiskFull ? String(localized: "这台 Mac 的磁盘空间不足") : String(localized: "没能拿到\(kind)") }
     /// 别的几项拿到了，只少了这一项时这样说。
-    var asSkipped: String { "\(kind)：\(isDiskFull ? "这台 Mac 的磁盘空间不足" : "原来的应用没有给出来")" }
+    var asSkipped: String { String(localized: "\(kind.capitalized)：\(isDiskFull ? String(localized: "这台 Mac 的磁盘空间不足") : String(localized: "原来的应用没有给出来"))") }
 
     /// 有的应用把真正的原因包在里面。
     private static func isDiskFull(_ problem: any Error) -> Bool {

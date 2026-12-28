@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import SwiftUI
 
 /// 出门前看一眼：值得先做的，把锁屏真的试一遍，再是应用自己查不出来的几件事。
@@ -54,7 +55,7 @@ struct DeparturePage: View {
     @ViewBuilder private var rehearsal: some View {
         switch model.probe {
         case .running(let step, _):
-            line(isStopping ? "正在停止…" : "正在试：\(step)", isStopping ? "把手上这一步收拾好就停。" : "系统弹窗来问就点「允许」，别的时候别碰键盘和鼠标。") {
+            line(isStopping ? String(localized: "正在停止…") : String(localized: "正在试：\(step)"), isStopping ? String(localized: "把手上这一步收拾好就停。") : String(localized: "系统弹窗来问就点「允许」，别的时候别碰键盘和鼠标。")) {
                 ProgressView().controlSize(.small)
                 Button("停止") {
                     isStopping = true
@@ -76,8 +77,8 @@ struct DeparturePage: View {
             }
         case .notRun, .finished:
             // 有人正在远程操作时不能开始：锁屏会让他突然失去画面，模拟的按键也会和他的混在一起。
-            let blocker = model.controller.map { "「\($0.name.asName())」正在控制这台 Mac，断开以后才能开始。" }
-            line("锁屏试一遍", blocker ?? "会锁屏约两分钟，看锁屏后还能不能控制。") {
+            let blocker = model.controller.map { String(localized: "「\($0.name.asName())」正在控制这台 Mac，断开以后才能开始。") }
+            line(String(localized: "锁屏试一遍"), blocker ?? String(localized: "会锁屏约两分钟，看锁屏后还能不能控制。")) {
                 Button("开始…") { state.rehearse(model) }.disabled(blocker != nil)
             }
         }
@@ -85,9 +86,9 @@ struct DeparturePage: View {
 
     /// 锁屏后能不能用，正是人出门前想确认的，没试出来就不能说没有问题。
     private func verdict(failed: Int, unclear: Int, _ unfinished: HostCheck?) -> String {
-        if failed > 0 { return "有 \(failed) 件事要处理" }
+        if failed > 0 { return String(localized: "有 \(failed) 件事要处理") }
         if let unfinished { return unfinished.title }
-        return unclear > 0 ? "有 \(unclear) 件没有试出来" : "测过了，没有发现问题"
+        return unclear > 0 ? String(localized: "有 \(unclear) 件没有试出来") : String(localized: "测过了，没有发现问题")
     }
 
     private func line(_ title: String, _ detail: String?, @ViewBuilder actions: () -> some View) -> some View {

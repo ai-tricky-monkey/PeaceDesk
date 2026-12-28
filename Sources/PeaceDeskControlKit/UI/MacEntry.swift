@@ -56,7 +56,7 @@ struct MacEntry<Status: View, Buttons: View>: View {
                     status.foregroundStyle(.secondary).padding(.top, 4)
                     HStack(spacing: 8) { buttons }.controlSize(.large).padding(.top, 20)
                 }
-                .padding(.horizontal, 32).frame(maxWidth: .infinity)
+                .padding(.horizontal, 20).frame(maxWidth: .infinity)
             case .row:
                 HStack(spacing: 12) {
                     MacPicture(macModel: macModel, name: name, size: 56)

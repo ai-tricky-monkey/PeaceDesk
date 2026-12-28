@@ -1,4 +1,5 @@
 import AppKit
+import PeaceDeskCore
 import PeaceDeskLink
 import SwiftUI
 
@@ -25,7 +26,7 @@ import SwiftUI
         window.setContentSize(NSSize(width: 420, height: 420))
         window.layoutIfNeeded()
         window.setContentSize(content.preferredContentSize)
-        window.title = "我的 Mac"
+        window.title = String(localized: "我的 Mac")
         window.titlebarSeparatorStyle = .none
         window.isReleasedWhenClosed = false
         window.tabbingMode = .disallowed

@@ -1,4 +1,5 @@
 import AppKit
+import PeaceDeskCore
 
 /// 每块屏上的黑窗口。进程的激活策略要是 `.accessory`，`.prohibited` 的不许有窗口。
 ///
@@ -94,7 +95,7 @@ final class ScreenCoverNote: NSView {
         let paragraph = NSMutableParagraphStyle()
         paragraph.alignment = .center
         paragraph.lineSpacing = 6
-        return NSAttributedString(string: "这台 Mac 正在被远程使用。\n连按 3 次 Esc，或快速点 3 下鼠标，可以收回；收回后会锁屏。", attributes: [
+        return NSAttributedString(string: String(localized: "这台 Mac 正在被远程使用。\n连按 3 次 Esc，或快速点 3 下鼠标，可以收回；收回后会锁屏。"), attributes: [
             .font: NSFont.systemFont(ofSize: 15), .foregroundColor: NSColor(white: 0.4, alpha: 1), .paragraphStyle: paragraph
         ])
     }()

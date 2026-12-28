@@ -644,7 +644,7 @@ extension XCTestCase {
         for folder in [drop, mine, outside] { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
         let revealed = FileTestReveals(), server = FileServer(roots: [home], dropFolder: drop, folderUnderPointer: folderUnderPointer, reveal: { revealed.add($0) }, limits: limits), peers = try PeerStore(url: nil), controller = FileTestHost.controller
         try peers.add(PairedPeer(id: controller.id, name: "controller", certificate: controller.certificate))
-        let listener = try SecureListener.session(port: 0, loopbackOnly: true, identity: FileTestHost.identity.issueConnectionIdentity(validFor: 3_600), peers: peers), channels = FileTestChannels()
+        let listener = try SecureListener.session(port: freePort(), loopbackOnly: true, identity: FileTestHost.identity.issueConnectionIdentity(validFor: 3_600), peers: peers), channels = FileTestChannels()
         let port = try await listener.start(onChannel: { channel in
             channels.add(channel)
             Task {
@@ -691,6 +691,16 @@ extension XCTestCase {
     }
 }
 
+/// 监听不让系统挑端口：它挑的那一段（49152 起）隔一阵就有十几秒，新开的监听谁都连不上，一律报 EADDRINUSE（2026-12-27 用不带本应用代码的小程序实测）。
+func freePort() throws -> UInt16 {
+    for _ in 0..<50 {
+        let descriptor = socket(AF_INET, SOCK_STREAM, 0), port = UInt16.random(in: 20_000..<45_000)
+        defer { close(descriptor) }
+        if SocketAddress(host: "127.0.0.1", port: port)!.withSockaddr({ Darwin.bind(descriptor, $0, $1) }) == 0 { return port }
+    }
+    throw LinkError.socket("找空闲端口", EADDRINUSE)
+}
+
 /// 夹在中间转发的一段网络：记下每条连接各传了多少，还能让它中途出故障。
 final class FileTestRelay: Sendable {
     struct Fault: Sendable {
@@ -729,7 +739,7 @@ final class FileTestRelay: Sendable {
     init(to host: FileTestHost, faults: [Fault]) throws {
         (self.host, self.faults) = (host, faults)
         let parameters = Self.parameters
-        parameters.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)
+        parameters.requiredLocalEndpoint = try .hostPort(host: "127.0.0.1", port: NWEndpoint.Port(rawValue: freePort())!)
         listener = try NWListener(using: parameters)
     }
 

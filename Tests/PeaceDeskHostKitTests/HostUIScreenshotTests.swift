@@ -197,7 +197,9 @@ import XCTest
     }
 
     private func find(_ button: String) throws -> NSObject {
-        guard let element = elements.first(where: { $0.isPressable && $0.read("accessibilityLabel") as? String == button }) else {
+        // 画英文界面时，按钮上写的是译文。平时没有译文，查到的还是原来的名字。
+        let name = Bundle.main.localizedString(forKey: button, value: nil, table: nil)
+        guard let element = elements.first(where: { $0.isPressable && $0.read("accessibilityLabel") as? String == name }) else {
             throw Missing(description: "没有「\(button)」按钮，只有：\(buttons.joined(separator: "、"))")
         }
         return element
@@ -214,7 +216,9 @@ private extension NSObject {
 /// 脱敏的假数据。检查结果由真的代码写出来，截图里不会有应用不会说的话。
 @MainActor enum Sample {
     static let now = Date(timeIntervalSince1970: 1_798_266_000)
-    static let laptop = PairedDevice(id: id(1), name: "随身的 MacBook Pro", pairedAt: now.addingTimeInterval(-6 * 86_400), lastConnectedAt: now.addingTimeInterval(-720), hasTerminalKey: true)
+    /// 界面是英文时，图里用得到的名字也用英文的。平时的 xctest 旁边没有译文，用的还是原来的。
+    static let isEnglish = Bundle.main.path(forResource: "en", ofType: "lproj") != nil
+    static let laptop = PairedDevice(id: id(1), name: isEnglish ? "Travel MacBook Pro" : "随身的 MacBook Pro", pairedAt: now.addingTimeInterval(-6 * 86_400), lastConnectedAt: now.addingTimeInterval(-720), hasTerminalKey: true)
     static let air = PairedDevice(id: id(2), name: "客厅的 MacBook Air", pairedAt: now.addingTimeInterval(-40 * 86_400))
     static let long = PairedDevice(id: id(3), name: "会议室里那台名字特别特别长、怎么也显示不完的 MacBook Air 13 英寸", pairedAt: now.addingTimeInterval(-400 * 86_400),
                                    lastConnectedAt: now.addingTimeInterval(-90 * 86_400))
@@ -267,9 +271,9 @@ private extension NSObject {
 
     /// 一台装好、配对过、什么问题都没有的 Mac。
     func model(_ change: (HostModel) -> Void = { _ in }) -> HostModel {
-        let model = HostModel(hostName: "书房的 Mac mini") { [unowned self] in actions.append($0) }
+        let model = HostModel(hostName: Sample.isEnglish ? "Study Mac mini" : "书房的 Mac mini") { [unowned self] in actions.append($0) }
         model.macModel = "Mac16,10"
-        model.version = "0.9.0"
+        model.version = "0.9.1"
         model.addresses = ["192.0.2.10", "100.64.0.10"]
         model.devices = [Sample.laptop]
         model.isBlankWhenLocked = false
@@ -441,7 +445,11 @@ private extension NSObject {
         try shoot("departure", .departure)
         try shoot("departure-laptop", .departure) { $0.checks = Sample.checks(Sample.openLaptop) { $0.publicIPv6 = ["2001:db8::10"] } }
         try shoot("departure-no-private-network", .departure) { $0.checks = Sample.checks(privateNetworkAddresses: []) }
-        try shoot("departure-worth-doing", .departure) { $0.checks = Self.freshMac }
+        // README 用这张，第三段也要看得到头一条。英文的句子长，长出多少，窗口就放高多少。
+        try shoot("departure-worth-doing", .departure) { $0.checks = Self.freshMac } then: { _, page in
+            let bottom = try page.frame(of: Bundle.main.localizedString(forKey: "登录之前连不进来。", value: nil, table: nil)).minY, size = HostWindowView.initialSize
+            page.window.setContentSize(CGSize(width: size.width, height: size.height + max(0, 16 - bottom).rounded(.up)))
+        }
         try shoot("departure-worth-doing-whole", .departure, size: CGSize(width: HostWindowView.initialSize.width, height: 1_300)) {
             $0.checks = [HostCheck(title: "出门前打开一次，把录屏授权续上", status: .needsAttention, detail: "系统大约 12月30日 会再问一次。到时候没人点「允许」，从外面就看不到画面。", buttons: [HostButton("现在就试", .takePicture)])]
                 + Sample.checks { ($0.isScreenSharingListening, $0.idleSleepMinutesOnAC, $0.remoteLogin, $0.isAutoLoginOn, $0.isFileVaultOn, $0.freeDiskBytes) = (false, 10, .acceptsPassword, true, false, 3_000_000_000) }
@@ -491,7 +499,7 @@ private extension NSObject {
     }
 
     func testAlerts() throws {
-        for (name, question) in [("remove", Confirmation.removing(Sample.laptop)), ("stop", .closingTheDoor(action: "停止接受连接")), ("quit", .closingTheDoor(action: "退出")), ("clear-history", .clearingConnectionHistory), ("rehearse", .rehearsing)] {
+        for (name, question) in [("remove", Confirmation.removing(Sample.laptop)), ("stop", .closingTheDoor(action: String(localized: "停止接受连接"))), ("quit", .closingTheDoor(action: String(localized: "退出"))), ("clear-history", .clearingConnectionHistory), ("rehearse", .rehearsing)] {
             for isDark in [false, true] {
                 let alert = question.alert
                 alert.window.appearance = NSAppearance(named: isDark ? .darkAqua : .aqua)

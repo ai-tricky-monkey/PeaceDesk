@@ -11,25 +11,25 @@ struct QuickLinkQuestion: Equatable {
     var canBeTrusted: Bool
 
     @MainActor func makeAlert() -> NSAlert {
-        let alert = NSAlert(), host = "「\(hostName.asLabel)」"
+        let alert = NSAlert(), host = String(localized: "「\(hostName.asLabel)」")
         switch action {
         case .connect:
-            alert.messageText = "连上\(host)？"
-            alert.informativeText = "不是你点的，就取消。\n连上以后，别的 Mac 会和它断开。"
-            alert.addButton(withTitle: "连接")
+            alert.messageText = String(localized: "连上\(host)？")
+            alert.informativeText = String(localized: "不是你点的，就取消。\n连上以后，别的 Mac 会和它断开。")
+            alert.addButton(withTitle: String(localized: "连接"))
         case .terminal:
-            alert.messageText = "打开\(host)的终端？"
-            alert.informativeText = "不是你点的，就取消。"
-            alert.addButton(withTitle: "打开")
+            alert.messageText = String(localized: "打开\(host)的终端？")
+            alert.informativeText = String(localized: "不是你点的，就取消。")
+            alert.addButton(withTitle: String(localized: "打开"))
         }
         // 人可能正在打字，那一下回车不能算作答应。过一会儿才认，见 `ask`。
         alert.buttons[0].keyEquivalent = ""
-        alert.addButton(withTitle: "取消").keyEquivalent = "\u{1B}"
+        alert.addButton(withTitle: String(localized: "取消")).keyEquivalent = "\u{1B}"
         if canBeTrusted {
             alert.showsSuppressionButton = true
-            alert.suppressionButton?.title = "以后打开这个快捷网址时不再问"
+            alert.suppressionButton?.title = String(localized: "以后打开这个快捷网址时不再问")
         } else {
-            alert.informativeText += "\n想以后不再问，就从它的「⋯」里拷一个快捷网址来用。"
+            alert.informativeText += String(localized: "\n想以后不再问，就从它的「⋯」里拷一个快捷网址来用。")
         }
         // 带复选框的框默认不许应用退出：没有人答的话，这台 Mac 就注销、重启不了。
         alert.window.preventsApplicationTerminationWhenModal = false

@@ -39,8 +39,8 @@ struct RemoteTip: Identifiable {
 @MainActor @Observable final class RemoteTips {
     /// 说话的规矩。测试时整个换掉：等得短一些，也不往这台 Mac 上写东西。
     struct Rules {
-        /// 不用人动手的留多久。长的按一秒读 7 个字算。
-        var reading: (String) -> Duration = { .seconds(max(6, $0.count / 7)) }
+        /// 不用人动手的留多久。长的按一秒读 7 个字算，英文是 15 个字母。
+        var reading: (String) -> Duration = { .seconds(max(6, $0.count / (Locale.interface.language.languageCode == .chinese ? 7 : 15))) }
         /// 问题消失这么久才算解决了。刚重新连上时，那台 Mac 要过一会儿才把它再报一遍。
         var untilSolved = Duration.seconds(3)
         var untilNetworkChanged = Duration.seconds(3)
@@ -200,7 +200,7 @@ struct RemoteTip: Identifiable {
     // MARK: 一闪而过的通知
 
     /// 按 ⌃⌥⌘S 之后说的。这个设置会存下来，下次连上还是关着，所以要说怎么开回来。
-    static func soundSwitched(isOn: Bool) -> String { isOn ? "那台 Mac 的声音开了" : "那台 Mac 的声音关了，再按 ⌃⌥⌘S 打开" }
+    static func soundSwitched(isOn: Bool) -> String { isOn ? String(localized: "那台 Mac 的声音开了") : String(localized: "那台 Mac 的声音关了，再按 ⌃⌥⌘S 打开") }
 
     private func queueNotice(of model: RemoteSessionModel) {
         if model.phase != .connected { notices = [] }
@@ -294,81 +294,81 @@ struct RemoteTip: Identifiable {
         }
         let notices = notices.map { RemoteTip(id: .notice($0), symbol: "info.circle", title: $0.asLabel, stay: .whileReading) }
         let recovering = isRecoverySlow
-            ? [RemoteTip(id: .pictureRecovering, symbol: "clock.arrow.circlepath", title: "画面正在恢复，现在看到的不是最新的", stay: .untilSolved, buttons: model.isMini ? [] : [button("刷新画面", .rebuildPicture)])] : []
+            ? [RemoteTip(id: .pictureRecovering, symbol: "clock.arrow.circlepath", title: String(localized: "画面正在恢复，现在看到的不是最新的"), stay: .untilSolved, buttons: model.isMini ? [] : [button(String(localized: "刷新画面"), .rebuildPicture)])] : []
         // 画面停在关之前，晃鼠标也没反应。不说的话，人会以为没关成，点一下试试，又把它点亮了。
-        let screenOff = model.isScreenOff ? [RemoteTip(id: .screenOff, symbol: "display", title: model.isMini ? "那台 Mac 的屏幕关了" : "屏幕关了，点一下或按任意键点亮", stay: .untilSolved)] : []
+        let screenOff = model.isScreenOff ? [RemoteTip(id: .screenOff, symbol: "display", title: model.isMini ? String(localized: "那台 Mac 的屏幕关了") : String(localized: "屏幕关了，点一下或按任意键点亮"), stay: .untilSolved)] : []
         // 小窗只看不动，不用操作的才说。
         if model.isMini { return screenOff + recovering + notices }
 
         var tips = screenOff
         if model.screen == .loginWindow {
-            tips.append(RemoteTip(id: .loginWindow, symbol: "person.crop.circle", title: "停在登录窗口，这里输不进密码", detail: "用系统的「屏幕共享」登录，登录后这里会自己接回来。", buttons: [button("打开屏幕共享", .openScreenSharing)]))
+            tips.append(RemoteTip(id: .loginWindow, symbol: "person.crop.circle", title: String(localized: "停在登录窗口，这里输不进密码"), detail: String(localized: "用系统的「屏幕共享」登录，登录后这里会自己接回来。"), buttons: [button(String(localized: "打开屏幕共享"), .openScreenSharing)]))
         }
         if has(.accessibilityDenied) {
             let isLimited = model.controlsOnlyChosenApps
-            tips.append(RemoteTip(id: .cannotControl, symbol: "hand.raised", title: isLimited ? "只能控制那台 Mac 上的几个 App" : "看得到，但控制不了",
-                                  detail: Wording.howToAllowControl(onHost: model.hostSystem, controlsOnlyChosenApps: isLimited) + "。", buttons: [button("打开屏幕共享", .openScreenSharing)]))
+            tips.append(RemoteTip(id: .cannotControl, symbol: "hand.raised", title: isLimited ? String(localized: "只能控制那台 Mac 上的几个 App") : String(localized: "看得到，但控制不了"),
+                                  detail: String(localized: "\(Wording.howToAllowControl(onHost: model.hostSystem, controlsOnlyChosenApps: isLimited))。"), buttons: [button(String(localized: "打开屏幕共享"), .openScreenSharing)]))
         }
         tips += recovering
         // 人刚按了 ⌘V，或者刚切回这台 Mac 要粘贴，正等着。
         if let files = model.copiedFiles { tips.append(Self.tip(about: files) { model.perform(.fetchCopiedFiles) }) }
         if has(.lockFailed), model.screen == .unlocked {
-            tips.append(RemoteTip(id: .lockFailed, symbol: "lock.open", title: "那台 Mac 没锁上屏", buttons: [button("现在锁屏", .lockScreen)]))
+            tips.append(RemoteTip(id: .lockFailed, symbol: "lock.open", title: String(localized: "那台 Mac 没锁上屏"), buttons: [button(String(localized: "现在锁屏"), .lockScreen)]))
         }
         switch model.powerProgress {
-        case .waitingForApps: tips.append(RemoteTip(id: .power(.waitingForApps), symbol: "power", title: "有应用在问要不要保存，去画面里处理"))
-        case .cancelled: tips.append(RemoteTip(id: .power(.cancelled), symbol: "power", title: "取消了，那台 Mac 照常开着", stay: .whileReading))
-        case .failed: tips.append(RemoteTip(id: .power(.failed), symbol: "power", title: "那台 Mac 没能照做，可以再试一次", stay: .whileReading))
+        case .waitingForApps: tips.append(RemoteTip(id: .power(.waitingForApps), symbol: "power", title: String(localized: "有应用在问要不要保存，去画面里处理")))
+        case .cancelled: tips.append(RemoteTip(id: .power(.cancelled), symbol: "power", title: String(localized: "取消了，那台 Mac 照常开着"), stay: .whileReading))
+        case .failed: tips.append(RemoteTip(id: .power(.failed), symbol: "power", title: String(localized: "那台 Mac 没能照做，可以再试一次"), stay: .whileReading))
         // 画面里看得到应用一个个退出，断开以后有卡片。
         case .started, .committed, nil: break
         }
         if let hint = allowingShortcuts {
-            tips.append(RemoteTip(id: .shortcutSteps, symbol: "keyboard", title: "⌘Tab 这类按键会留在这台 Mac 上",
+            tips.append(RemoteTip(id: .shortcutSteps, symbol: "keyboard", title: String(localized: "⌘Tab 这类按键会留在这台 Mac 上"),
                                   detail: Wording.howToAllowShortcuts(on: Self.rules.systemVersion, onlyChosenAppsAllowed: hint == .onlyChosenAppsAllowed),
-                                  buttons: [button("去打开", .openAccessibilitySettings)]))
+                                  buttons: [button(String(localized: "去打开"), .openAccessibilitySettings)]))
         }
         // 锁着的话先说怎么进去，那一条里也提了没遮住。
         let notCovered = RemoteTip(aboutCoverOf: model)
         if model.screen != .locked, let notCovered { tips.append(notCovered) }
         // 画面还在传，换设置也还行。同步剪贴板、传文件要另开连接，得按过指纹才开得了。
         if model.waitsForOwner {
-            tips.append(RemoteTip(id: .ownerNeeded, symbol: "touchid", title: "要再按一次指纹，才能接着同步剪贴板、传文件", buttons: [button("现在就按", .reconnect)]))
+            tips.append(RemoteTip(id: .ownerNeeded, symbol: "touchid", title: String(localized: "要再按一次指纹，才能接着同步剪贴板、传文件"), buttons: [button(String(localized: "现在就按"), .reconnect)]))
         }
         // 人自己改回去了，就不用等那边来撤掉这一条。
         if has(.virtualDisplayFailed), model.request.virtualDisplay != nil {
-            tips.append(RemoteTip(id: .displayNotBuilt, symbol: "display.trianglebadge.exclamationmark", title: model.request.followsWindow ? "没能换成和窗口一样大" : "没能换成和这块屏幕一样大", buttons: [RemoteStatus.Button(title: "看原来的") { model.request.virtualDisplay = nil }]))
+            tips.append(RemoteTip(id: .displayNotBuilt, symbol: "display.trianglebadge.exclamationmark", title: model.request.followsWindow ? String(localized: "没能换成和窗口一样大") : String(localized: "没能换成和这块屏幕一样大"), buttons: [RemoteStatus.Button(title: String(localized: "看原来的")) { model.request.virtualDisplay = nil }]))
         }
         let unlock = UnlockTip(about: model)
         if let unlock { tips.append(RemoteTip(unlock)) }
         if model.screen == .locked, let notCovered { tips.append(notCovered) }
         if unlock == nil, model.screen == .locked, !model.isScreenOff, !has(.accessibilityDenied) {
             // 屏幕关着时，第一个键只用来点亮，所以不说这一句。
-            var tip = RemoteTip(id: .locked, symbol: "lock", title: "已锁屏，直接输密码", stay: .whileReading)
+            var tip = RemoteTip(id: .locked, symbol: "lock", title: String(localized: "已锁屏，直接输密码"), stay: .whileReading)
             // 有得点就留着：读完就换成别的一句的话，他正要点，会点到别的按钮上。
             if model.hostCanTypePassword, model.unlock.userName != nil, !model.unlock.hasPassword {
-                (tip.stay, tip.buttons) = (.untilClosed, [RemoteStatus.Button(title: "记住密码…") { model.unlock.perform(.startRemembering) }])
+                (tip.stay, tip.buttons) = (.untilClosed, [RemoteStatus.Button(title: String(localized: "记住密码…")) { model.unlock.perform(.startRemembering) }])
             }
             tips.append(tip)
         }
         if isSoundBroken {
-            tips.append(RemoteTip(id: .soundFailed, symbol: "speaker.slash", title: "声音出错了，现在听不到", buttons: [RemoteStatus.Button(title: "再试一次") { [weak self] in self?.restartSound() }]))
+            tips.append(RemoteTip(id: .soundFailed, symbol: "speaker.slash", title: String(localized: "声音出错了，现在听不到"), buttons: [RemoteStatus.Button(title: String(localized: "再试一次")) { [weak self] in self?.restartSound() }]))
         }
         if model.inputHint == .secureInputActive {
-            tips.append(RemoteTip(id: .secureInput, symbol: "keyboard", title: "这台 Mac 上有应用在保护键盘输入，⌘Tab 这类按键暂时送不过去", stay: .whileReading))
+            tips.append(RemoteTip(id: .secureInput, symbol: "keyboard", title: String(localized: "这台 Mac 上有应用在保护键盘输入，⌘Tab 这类按键暂时送不过去"), stay: .whileReading))
         }
         // 系统快捷键留在这边的话，按 ⌘Tab 就出来了，用不着学。
         if model.isControlling, model.inputHint == nil, Self.rules.times(Self.keyboardKey) < 3 {
-            tips.append(RemoteTip(id: .howToTakeKeyboardBack, symbol: "keyboard", title: "按 ⌃⌥⌘⎋ 把键盘收回来", stay: .whileReading))
+            tips.append(RemoteTip(id: .howToTakeKeyboardBack, symbol: "keyboard", title: String(localized: "按 ⌃⌥⌘⎋ 把键盘收回来"), stay: .whileReading))
         }
         if model.asksAboutClipboard, Self.rules.times(Self.clipboardKey(model.id)) < 3 {
-            tips.append(RemoteTip(id: .clipboardQuestion, symbol: "doc.on.clipboard", title: "两台 Mac 共用剪贴板吗？",
-                                  detail: "在一台上复制文字、图片\(model.abilities.contains(.copiesFiles) ? "或文件" : "")，就能在另一台粘贴。",
-                                  buttons: [RemoteStatus.Button(title: "不用") { model.answerClipboardQuestion(shares: false) }, RemoteStatus.Button(title: "共用") { model.answerClipboardQuestion(shares: true) }]))
+            tips.append(RemoteTip(id: .clipboardQuestion, symbol: "doc.on.clipboard", title: String(localized: "两台 Mac 共用剪贴板吗？"),
+                                  detail: model.abilities.contains(.copiesFiles) ? String(localized: "在一台上复制文字、图片或文件，就能在另一台粘贴。") : String(localized: "在一台上复制文字、图片，就能在另一台粘贴。"),
+                                  buttons: [RemoteStatus.Button(title: String(localized: "不用")) { model.answerClipboardQuestion(shares: false) }, RemoteStatus.Button(title: String(localized: "共用")) { model.answerClipboardQuestion(shares: true) }]))
         }
         // 不一连上就劝：不给授权也能用。等他碰上了、切回来，才知道在说什么。
         if model.isControlling, model.leftHoldingCommand, lacksCapture(model) {
-            tips.append(RemoteTip(id: .shortcutsStayLocal, symbol: "keyboard", title: "⌘Tab 这类按键留在了这台 Mac 上", stay: .whileReading,
-                                  buttons: [RemoteStatus.Button(title: "让它发到那边…") { [weak self] in self?.startAllowingShortcuts(for: model) }]))
+            tips.append(RemoteTip(id: .shortcutsStayLocal, symbol: "keyboard", title: String(localized: "⌘Tab 这类按键留在了这台 Mac 上"), stay: .whileReading,
+                                  buttons: [RemoteStatus.Button(title: String(localized: "让它发到那边…")) { [weak self] in self?.startAllowingShortcuts(for: model) }]))
         }
         return tips + notices
     }
@@ -378,14 +378,15 @@ struct RemoteTip: Identifiable {
         func percent(_ progress: Double) -> String { progress.formatted(.percent.precision(.fractionLength(0))) }
         return switch files {
         case .sending(let count, let progress, pastes: true):
-            RemoteTip(id: .sendingFiles, symbol: "doc.on.clipboard", title: "正在传 \(count) 个文件，好了自动粘贴", detail: "\(percent(progress)) · 按 Esc 取消")
+            RemoteTip(id: .sendingFiles, symbol: "doc.on.clipboard", title: String(localized: "正在传 \(count) 个文件，好了自动粘贴"), detail: String(localized: "\(percent(progress)) · 按 Esc 取消"))
         case .sending(let count, let progress, pastes: false):
-            RemoteTip(id: .sendingFiles, symbol: "doc.on.clipboard", title: "正在把 \(count) 个文件传到那台 Mac", detail: percent(progress))
+            RemoteTip(id: .sendingFiles, symbol: "doc.on.clipboard", title: String(localized: "正在把 \(count) 个文件传到那台 Mac"), detail: percent(progress))
         case .fetching(let count, let progress):
-            RemoteTip(id: .fetchingFiles, symbol: "doc.on.clipboard", title: "正在取那台 Mac 上复制的 \(count) 个文件，好了就能粘贴", detail: percent(progress))
+            RemoteTip(id: .fetchingFiles, symbol: "doc.on.clipboard", title: String(localized: "正在取那台 Mac 上复制的 \(count) 个文件，好了就能粘贴"), detail: percent(progress))
         case .notFetched(let copy):
-            RemoteTip(id: .filesNotFetched(copy.id), symbol: "doc.on.clipboard", title: "那台 Mac 上复制了 \(copy.count) 个文件\(copy.bytes.map { "（\(Wording.size($0))）" } ?? "")，没有自动取",
-                      buttons: [RemoteStatus.Button(title: "取到这台 Mac", press: fetch)])
+            RemoteTip(id: .filesNotFetched(copy.id), symbol: "doc.on.clipboard",
+                      title: copy.bytes.map { String(localized: "那台 Mac 上复制了 \(copy.count) 个文件（\(Wording.size($0))），没有自动取") } ?? String(localized: "那台 Mac 上复制了 \(copy.count) 个文件，没有自动取"),
+                      buttons: [RemoteStatus.Button(title: String(localized: "取到这台 Mac"), press: fetch)])
         }
     }
 }

@@ -1,4 +1,5 @@
 import CoreGraphics
+import PeaceDeskCore
 import Foundation
 
 /// 私有类 `CGVirtualDisplay` 的入口。
@@ -37,8 +38,8 @@ struct VirtualDisplayAPI {
     func create(_ spec: VirtualDisplaySpec, onTerminated: @escaping () -> Void) throws -> (display: AnyObject, id: CGDirectDisplayID)? {
         guard dynamicRanges.contains(spec.dynamicRange) else { throw VirtualDisplayError.unsupported }
         guard let display = makeDisplay(describe(spec, onTerminated: onTerminated)) else { return nil }
-        guard let mode = makeMode(spec), apply([mode], of: spec, to: display) else { throw VirtualDisplayError.helperFailed("系统拒绝了这个模式") }
-        guard let id = display.value(forKey: "displayID") as? CGDirectDisplayID, id != kCGNullDirectDisplay else { throw VirtualDisplayError.helperFailed("系统没有给出屏幕编号") }
+        guard let mode = makeMode(spec), apply([mode], of: spec, to: display) else { throw VirtualDisplayError.helperFailed(String(localized: "系统拒绝了这个模式")) }
+        guard let id = display.value(forKey: "displayID") as? CGDirectDisplayID, id != kCGNullDirectDisplay else { throw VirtualDisplayError.helperFailed(String(localized: "系统没有给出屏幕编号")) }
         return (display, id)
     }
 

@@ -11,7 +11,7 @@ enum DemoPictures {
     @MainActor static func write(to folder: URL) -> Never {
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            let home = folder.appending(path: "home"), files = try DemoFiles.make(in: home), received = home.appending(path: "下载/PeaceDesk")
+            let home = folder.appending(path: "home"), files = try DemoFiles.make(in: home), received = home.appending(path: String(localized: "下载/PeaceDesk"))
             try FileManager.default.createDirectory(at: received, withIntermediateDirectories: true)
             let machine = FakeHostMachine(width: 64, height: 64)
             machine.setDisplays([DemoHost.builtIn, DemoHost.external])
@@ -64,7 +64,7 @@ enum DemoPictures {
             machine.setDisplays([DemoHost.builtIn, DemoHost.external, added])
             try save("added", added.id)
             // 主控端要一块和自己一样大的屏，桌面就挪到那一块上。
-            machine.setDisplays([DemoHost.builtIn, FakeHostMachine.display(FakeHostMachine.virtualDisplayID, name: "虚拟屏", width: 3_456, height: 2_158, isVirtual: true)])
+            machine.setDisplays([DemoHost.builtIn, FakeHostMachine.display(FakeHostMachine.virtualDisplayID, name: String(localized: "虚拟屏"), width: 3_456, height: 2_158, isVirtual: true)])
             try save("wide", FakeHostMachine.virtualDisplayID, scale: 0.5)
 
             // 站在它前面看到的：平时、遮着、熄着。
@@ -82,7 +82,7 @@ enum DemoPictures {
             }
             exit(EXIT_SUCCESS)
         } catch {
-            print("没画成：\(error)")
+            print(String(localized: "没画成：\(String(describing: error))"))
             exit(EXIT_FAILURE)
         }
     }

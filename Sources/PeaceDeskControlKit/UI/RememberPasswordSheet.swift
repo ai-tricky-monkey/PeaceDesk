@@ -14,11 +14,11 @@ struct RememberPasswordSheet: View {
     private var canSave: Bool { isConnected && !isChecking && !password.isEmpty }
 
     var body: some View {
-        SheetLayout(title: "记住「\(session.hostName.asLabel)」的密码") {
+        SheetLayout(title: String(localized: "记住「\(session.hostName.asLabel)」的密码")) {
             if case .stopped(let reason) = model.entry {
                 Text(verbatim: reason).fixedSize(horizontal: false, vertical: true)
             } else {
-                PasswordField(entry: password, prompt: "\(model.userName ?? "") 的登录密码", isEnabled: !isChecking, submit: save)
+                PasswordField(entry: password, prompt: String(localized: "\(model.userName ?? "") 的登录密码"), isEnabled: !isChecking, submit: save)
                 Text(verbatim: state).fixedSize(horizontal: false, vertical: true)
                 Text("只存在这台 Mac 里，每次用都要按指纹。这台不是你自己的 Mac 的话，想好再存。").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
@@ -36,15 +36,15 @@ struct RememberPasswordSheet: View {
 
     /// 按下去会发生什么，或者刚才为什么没成。
     private var state: String {
-        guard isConnected else { return "连接断了，等它接上再点「记住」。" }
+        guard isConnected else { return String(localized: "连接断了，等它接上再点「记住」。") }
         if case .typing(let problem?) = model.entry { return problem }
-        guard session.screen == .locked else { return "那台 Mac 现在没锁着，先存下来，下次解锁成功才算数。" }
-        return isChecking ? "正在用它解锁…" : "点「记住」会先用它解锁一次，对了才存。"
+        guard session.screen == .locked else { return String(localized: "那台 Mac 现在没锁着，先存下来，下次解锁成功才算数。") }
+        return isChecking ? String(localized: "正在用它解锁…") : String(localized: "点「记住」会先用它解锁一次，对了才存。")
     }
 
     private func save() {
         guard canSave else { return }
-        guard let password = password.take() else { return model.entry = .typing(problem: "锁屏界面输不了这个密码，再看看有没有多打了什么。") }
+        guard let password = password.take() else { return model.entry = .typing(problem: String(localized: "锁屏界面输不了这个密码，再看看有没有多打了什么。")) }
         model.perform(.remember(password))
     }
 }

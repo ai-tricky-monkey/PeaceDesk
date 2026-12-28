@@ -18,14 +18,14 @@ struct TerminalPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if model.terminal == nil {
-                say("还没连上过那台 Mac", "连上一次，以后不连着也能开它的终端。")
+                say(String(localized: "还没连上过那台 Mac"), String(localized: "连上一次，以后不连着也能开它的终端。"))
             } else if model.terminal?.isRemoteLoginOn != true {
-                say("那台 Mac 没打开「远程登录」", "到它的「系统设置 → 通用 → 共享」里打开，只允许你自己的账号。")
+                say(String(localized: "那台 Mac 没打开「远程登录」"), String(localized: "到它的「系统设置 → 通用 → 共享」里打开，只允许你自己的账号。"))
             } else if model.terminal?.isKeyAuthorized == true, !isAuthorizing {
-                say("可以开终端了", "不用输密码。")
+                say(String(localized: "可以开终端了"), String(localized: "不用输密码。"))
                 buttons { Button("打开终端", action: open).keyboardShortcut(.defaultAction) }
             } else {
-                say("以后开终端不用输密码？", "钥匙只在这台 Mac 上，随时能收回。")
+                say(String(localized: "以后开终端不用输密码？"), String(localized: "钥匙只在这台 Mac 上，随时能收回。"))
                 buttons {
                     Button("这次输密码", action: open)
                     Button("不用输密码", action: authorizeThenOpen).keyboardShortcut(.defaultAction)
@@ -57,7 +57,7 @@ struct TerminalPanel: View {
             while model.terminal?.isKeyAuthorized != true, ContinuousClock.now < end { try? await Task.sleep(for: .milliseconds(50)) }
             // 等的时候人把窗口关了，就是不要了。
             guard model.phase != .ended(.disconnected) else { return }
-            if model.terminal?.isKeyAuthorized != true { model.notice = "没授权成，这次先输密码" }
+            if model.terminal?.isKeyAuthorized != true { model.notice = String(localized: "没授权成，这次先输密码") }
             close()
             model.perform(.openTerminal)
         }

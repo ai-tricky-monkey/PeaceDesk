@@ -44,7 +44,7 @@ struct DemoState: Codable, Equatable {
 
 /// 演示 Mac 那一头：真的被控端服务，配上假的屏幕、键鼠和电源。单独一个进程，断网、睡着就让它停住。
 final class DemoHost: Sendable {
-    static let name = "演示 Mac"
+    static let name = String(localized: "演示 Mac")
     /// 重启、关机以后过多久再开。
     private static let bootTime = [PowerCommand.restart: Duration.seconds(15), .shutDown: .seconds(30)]
 
@@ -58,7 +58,7 @@ final class DemoHost: Sendable {
     /// 平时用软件编码，不碰系统的编码器驱动；人自己要流畅的才换。
     private let usesHardwareEncoder = Mutex(false)
     private static let saying = Mutex(())
-    private let activity = DemoCheck.isWanted ? LowLatencyActivity(reason: "自检") : nil
+    private let activity = DemoCheck.isWanted ? LowLatencyActivity(reason: String(localized: "自检")) : nil
 
     /// 不返回。
     @MainActor static func run(folder: URL) -> Never {
@@ -67,7 +67,7 @@ final class DemoHost: Sendable {
                 let host = try DemoHost(folder: folder)
                 try await host.serve()
             } catch {
-                FileHandle.standardError.write(Data("演示 Mac 没能开始：\(error)\n".utf8))
+                FileHandle.standardError.write(Data(String(localized: "演示 Mac 没能开始：\(String(describing: error))\n").utf8))
                 exit(EXIT_FAILURE)
             }
         }
@@ -77,14 +77,14 @@ final class DemoHost: Sendable {
     @MainActor private init(folder: URL) throws {
         self.folder = folder
         (identity, peers) = (try DeviceIdentity.temporary(), try PeerStore(url: nil))
-        let home = folder.appending(path: "演示 Mac"), received = home.appending(path: "下载/PeaceDesk")
+        let home = folder.appending(path: String(localized: "演示 Mac")), received = home.appending(path: String(localized: "下载/PeaceDesk"))
         let files = try DemoFiles.make(in: home)
         try FileManager.default.createDirectory(at: received, withIntermediateDirectories: true)
         machine = FakeHostMachine(width: 64, height: 64)
         let clipboard = NSPasteboard.Name("io.peacedesk.demo.clipboard.\(getpid())"), drag = NSPasteboard.Name("io.peacedesk.demo.drag.\(getpid())")
         desktop = DemoDesktop(machine: machine, clipboard: clipboard, drag: drag, files: files, received: received, keyboard: DemoDesktop.readKeyboard())
         monitor = DemoMonitor(desktop: desktop) { Self.say(DemoReport.front($0)) }
-        let picked = PickedFiles(), clipboardFiles = ClipboardFolder(root: folder.appending(path: "演示 Mac 的剪贴板"), pasteboard: clipboard)
+        let picked = PickedFiles(), clipboardFiles = ClipboardFolder(root: folder.appending(path: String(localized: "演示 Mac 的剪贴板")), pasteboard: clipboard)
         let fileServer = FileServer(roots: [home], dropFolder: received, picked: picked, clipboard: clipboardFiles, folderUnderPointer: { [desktop] in await desktop.folder(under: $0) }, reveal: { _ in })
         machine.arrange { [cover = monitor.makeCoverKeeper()] in
             $0.displays = [Self.builtIn]
@@ -99,8 +99,8 @@ final class DemoHost: Sendable {
         }
     }
 
-    static let builtIn = FakeHostMachine.display(1, name: "内建显示器", width: 2_560, height: 1_600, isMain: true)
-    static let external = FakeHostMachine.display(DemoDesktop.externalDisplay, name: "外接显示器", width: 1_920, height: 1_080)
+    static let builtIn = FakeHostMachine.display(1, name: String(localized: "内建显示器"), width: 2_560, height: 1_600, isMain: true)
+    static let external = FakeHostMachine.display(DemoDesktop.externalDisplay, name: String(localized: "外接显示器"), width: 1_920, height: 1_080)
 
     private func serve() async throws {
         // 第一行是主控端是谁，之后每行一个命令。它退出了，这边也退出。
@@ -185,7 +185,7 @@ final class DemoHost: Sendable {
             }
         }
         let server = HostServer(identity: identity, peers: peers, services: services, marker: SessionMarker(url: folder.appending(path: "session-marker")),
-                                log: HostLog(url: folder.appending(path: "演示 Mac.log")), options: options, onStatus: { _ in })
+                                log: HostLog(url: folder.appending(path: String(localized: "演示 Mac.log"))), options: options, onStatus: { _ in })
         self.server.withLock { $0 = server }
         await server.recoverFromUnfinishedSession()
         guard let used = await server.startAccepting() else { return nil }
@@ -241,16 +241,16 @@ final class DemoHost: Sendable {
 enum DemoFiles {
     /// 返回摆在桌面上的那几个。
     static func make(in home: URL) throws -> [URL] {
-        let desk = home.appending(path: "桌面"), papers = home.appending(path: "文稿"), trip = desk.appending(path: "旅行", directoryHint: .isDirectory)
+        let desk = home.appending(path: String(localized: "桌面")), papers = home.appending(path: String(localized: "文稿")), trip = desk.appending(path: String(localized: "旅行"), directoryHint: .isDirectory)
         for folder in [desk, papers, trip] { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
-        let photo = desk.appending(path: "晚霞.png")
+        let photo = desk.appending(path: String(localized: "晚霞.png"))
         try picture(1_600, 1_000, [0.05, 0.62, 0.95]).write(to: photo)
-        try picture(1_200, 800, [0.55, 0.45, 0.2]).write(to: trip.appending(path: "海边.png"))
-        try picture(1_200, 800, [0.3, 0.42, 0.6]).write(to: trip.appending(path: "山路.png"))
-        try Data("这是演示 Mac 上的一份文稿，随便取回来看。\n".utf8).write(to: papers.appending(path: "说明.txt"))
-        try Data("# 会议记录\n\n- 演示用的，内容是编的。\n".utf8).write(to: papers.appending(path: "会议记录.md"))
+        try picture(1_200, 800, [0.55, 0.45, 0.2]).write(to: trip.appending(path: String(localized: "海边.png")))
+        try picture(1_200, 800, [0.3, 0.42, 0.6]).write(to: trip.appending(path: String(localized: "山路.png")))
+        try Data(String(localized: "这是演示 Mac 上的一份文稿，随便取回来看。\n").utf8).write(to: papers.appending(path: String(localized: "说明.txt")))
+        try Data(String(localized: "# 会议记录\n\n- 演示用的，内容是编的。\n").utf8).write(to: papers.appending(path: String(localized: "会议记录.md")))
         // 大一点，看得到进度。
-        try Data(count: 60_000_000).write(to: papers.appending(path: "大文件（60 MB）.bin"))
+        try Data(count: 60_000_000).write(to: papers.appending(path: String(localized: "大文件（60 MB）.bin")))
         return [photo, trip]
     }
 

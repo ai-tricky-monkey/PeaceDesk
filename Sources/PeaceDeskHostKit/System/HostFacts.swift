@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import Foundation
 
 /// 检查要用到的事实。只读，不会弹窗。查不出来的是 nil，不猜。
@@ -105,14 +106,14 @@ extension HostFacts {
     private static func describeSystem() -> String {
         let version = ProcessInfo.processInfo.operatingSystemVersion
         let number = "\(version.majorVersion).\(version.minorVersion)" + (version.patchVersion > 0 ? ".\(version.patchVersion)" : "")
-        return "macOS \(number)（\(sysctl("kern.osversion"))），\(sysctl("hw.model"))，\(sysctl("machdep.cpu.brand_string"))"
+        return String(localized: "macOS \(number)（\(sysctl("kern.osversion"))），\(sysctl("hw.model"))，\(sysctl("machdep.cpu.brand_string"))")
     }
 
     private static func sysctl(_ name: String) -> String {
         var size = 0
-        guard sysctlbyname(name, nil, &size, nil, 0) == 0 else { return "未知" }
+        guard sysctlbyname(name, nil, &size, nil, 0) == 0 else { return String(localized: "未知") }
         var value = [UInt8](repeating: 0, count: size)
-        guard sysctlbyname(name, &value, &size, nil, 0) == 0 else { return "未知" }
+        guard sysctlbyname(name, &value, &size, nil, 0) == 0 else { return String(localized: "未知") }
         return String(decoding: value.prefix { $0 != 0 }, as: UTF8.self)
     }
 

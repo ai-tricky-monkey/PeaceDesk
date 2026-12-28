@@ -29,12 +29,12 @@ public struct RemoteShell: Sendable {
     public init(host: DeviceID, addresses: [String], port: UInt16 = 22, userName: String, hostPublicKeys: [String],
                 controller: DeviceID, session: String, isKeyAuthorized: Bool) throws {
         guard !addresses.isEmpty, port > 0, addresses.allSatisfy({ Self.matches($0, "[A-Za-z0-9:][A-Za-z0-9._:%-]{0,254}") }) else {
-            throw LinkError.malformed("终端的地址「\(addresses.joined(separator: "、").prefix(80))」")
+            throw LinkError.malformed(String(localized: "终端的地址「\(String(addresses.joined(separator: String(localized: "、")).prefix(80)))」"))
         }
-        guard Self.usableUserName(userName) != nil else { throw LinkError.malformed("终端的用户名「\(userName.prefix(80))」") }
-        guard Self.matches(session, "[A-Za-z0-9_][A-Za-z0-9_-]{0,31}") else { throw LinkError.malformed("终端的会话名「\(session.prefix(80))」") }
+        guard Self.usableUserName(userName) != nil else { throw LinkError.malformed(String(localized: "终端的用户名「\(String(userName.prefix(80)))」")) }
+        guard Self.matches(session, "[A-Za-z0-9_][A-Za-z0-9_-]{0,31}") else { throw LinkError.malformed(String(localized: "终端的会话名「\(String(session.prefix(80)))」")) }
         let hostAlias = "peacedesk-\(host)", hostKeys = hostPublicKeys.count <= 16 ? hostPublicKeys.compactMap(Self.hostKey) : []
-        guard !hostKeys.isEmpty else { throw LinkError.malformed("没有可用的 SSH 主机公钥") }
+        guard !hostKeys.isEmpty else { throw LinkError.malformed(String(localized: "没有可用的 SSH 主机公钥")) }
         self.hostAlias = hostAlias
         self.addresses = addresses
         self.port = port

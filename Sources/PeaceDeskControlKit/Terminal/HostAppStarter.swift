@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import PeaceDeskLink
 import Foundation
 
@@ -8,7 +9,7 @@ enum HostAppStarter {
 
     struct Failure: LocalizedError, Equatable {
         var reason: String
-        var errorDescription: String? { "没能把 PeaceDeskHost 叫起来：\(reason)" }
+        var errorDescription: String? { String(localized: "没能把 PeaceDeskHost 叫起来：\(reason)") }
     }
 
     /// 依次试每个地址，在那台 Mac 上运行成了才返回。登录要用钥匙，可能会弹指纹框。
@@ -25,15 +26,15 @@ enum HostAppStarter {
             try Task.checkCancellation()
             switch exitCode {
             case 0: return
-            case _ where wasWaitingForUser: throw Failure(reason: "没有等到你确认身份")
+            case _ where wasWaitingForUser: throw Failure(reason: String(localized: "没有等到你确认身份"))
             // 连不上的 ssh 自己会报错。等到时限还没结束，是连上了却没做完，换个地址也一样。
-            case nil: throw Failure(reason: "那台 Mac 没有回音")
+            case nil: throw Failure(reason: String(localized: "那台 Mac 没有回音"))
             // 别的退出码来自那边的 launchctl。
-            case let code? where code != 255: throw Failure(reason: "那台 Mac 可能停在登录窗口，或者没有让它登录后自动运行")
+            case let code? where code != 255: throw Failure(reason: String(localized: "那台 Mac 可能停在登录窗口，或者没有让它登录后自动运行"))
             default:
                 let log = files.readLog(), outcome = TerminalConnection.outcome(exitCode: exitCode, log: log)
                 // 指纹框点了取消，ssh 只会说登录被拒绝。
-                last = Failure(reason: log.contains("signing failed") ? "没有确认是你本人" : outcome.reason)
+                last = Failure(reason: log.contains("signing failed") ? String(localized: "没有确认是你本人") : outcome.reason)
                 guard outcome.retries || outcome.isAnotherMachine else { throw last }
             }
         }

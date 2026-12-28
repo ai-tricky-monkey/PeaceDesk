@@ -395,7 +395,7 @@ import XCTest
         window.window.setContentSize(NSSize(width: 1_000, height: 624))
         func save(_ name: String, in item: String = "屏幕") throws {
             window.settle()
-            Offscreen.save(try XCTUnwrap(window.window.toolbar?.items.first { $0.itemIdentifier.rawValue == item } as? NSMenuToolbarItem).menu, as: "desktop-size-menu-\(name)")
+            Offscreen.save(try XCTUnwrap(window.window.toolbar?.items.first { $0.itemIdentifier.rawValue == Bundle.main.localizedString(forKey: item, value: nil, table: nil) } as? NSMenuToolbarItem).menu, as: "desktop-size-menu-\(name)")
         }
         try save("off")
         model.request.virtualDisplay = .window(1_000, 624)

@@ -165,7 +165,7 @@ import SystemConfiguration
         case .removeHost(let id):
             close(id)
             save { try book.remove(id) }
-            do { try system.passwords?.forget(id) } catch { system.showFailure("没能删掉存着的密码：\(error.localizedDescription)") }
+            do { try system.passwords?.forget(id) } catch { system.showFailure(String(localized: "没能删掉存着的密码：\(error.localizedDescription)")) }
         case .setCapturesSystemShortcuts(let captures):
             model.capturesSystemShortcuts = captures
             system.saveCapturesSystemShortcuts(captures)
@@ -239,7 +239,7 @@ import SystemConfiguration
     private func change(_ id: DeviceID, _ body: (inout SavedHost) -> Void) { save { try book.update(id, body) } }
 
     private func save(_ body: () throws -> Void) {
-        do { try body() } catch { system.showFailure("没能保存：\(error.localizedDescription)") }
+        do { try body() } catch { system.showFailure(String(localized: "没能保存：\(error.localizedDescription)")) }
         model.hosts = book.hosts
     }
 
@@ -279,7 +279,7 @@ import SystemConfiguration
             system.show(window)
             desktop.session.start()
         } catch {
-            system.showFailure("这台 Mac 显示不了远程画面：\(error.localizedDescription)")
+            system.showFailure(String(localized: "这台 Mac 显示不了远程画面：\(error.localizedDescription)"))
         }
     }
 
@@ -445,8 +445,8 @@ import SystemConfiguration
     private func openTerminal(_ id: DeviceID) {
         if let window = TerminalWindowController.openWindow(to: id) { return system.show(window) }
         let access = access(to: id)
-        // 按完指纹再说登录不了就晚了，窗口还会一遍遍地重连。
-        guard access?.hostKeys.isEmpty != true else { return system.showFailure("\(Self.noRemoteLogin)。到它的「系统设置 → 通用 → 共享」里打开，再连一次画面，就能开终端了") }
+        // 从没打开过「远程登录」的 Mac 还没有 SSH 的公钥。按完指纹再说登录不了就晚了，窗口还会一遍遍地重连。
+        guard access?.hostKeys.isEmpty != true else { return system.showFailure(String(localized: "那台 Mac 没打开「远程登录」。到它的「系统设置 → 通用 → 共享」里打开，再连一次画面，就能开终端了")) }
         guard ownID == nil, access != nil else { return openNewTerminal(id) }
         // 会话名里有这台 Mac 自己的编号，还不知道就要先确认一次本人。
         Task {
@@ -456,7 +456,7 @@ import SystemConfiguration
                 openTerminal(id)
             } catch let error as LinkError where error == .ownerDeclined {
             } catch {
-                system.showFailure("打不开终端：\(error.localizedDescription)")
+                system.showFailure(String(localized: "打不开终端：\(error.localizedDescription)"))
             }
         }
     }
@@ -472,7 +472,7 @@ import SystemConfiguration
             window.onStop = { [notifications] in notifications.terminalStopped($0) }
             system.show(window)
         } catch {
-            system.showFailure("打不开终端：\(error.localizedDescription)")
+            system.showFailure(String(localized: "打不开终端：\(error.localizedDescription)"))
         }
     }
 
@@ -484,17 +484,14 @@ import SystemConfiguration
     }
 
     private func shell(for id: DeviceID, session: String) throws -> RemoteShell {
-        guard let host = book[id], let access = access(to: id) else { throw TerminalUnavailable(reason: "先连上那台 Mac 的画面，再开终端") }
-        guard let ownID else { throw TerminalUnavailable(reason: "先连一次那台 Mac，确认是你本人，再开终端") }
+        guard let host = book[id], let access = access(to: id) else { throw TerminalUnavailable(reason: String(localized: "先连上那台 Mac 的画面，再开终端")) }
+        guard let ownID else { throw TerminalUnavailable(reason: String(localized: "先连一次那台 Mac，确认是你本人，再开终端")) }
         var addresses = host.systemAddresses(isAtHome: false)
         if let working = desktops[id]?.model.route?.address { addresses = [working] + addresses.filter { $0 != working } }
         guard !addresses.isEmpty else { throw TerminalUnavailable(reason: Self.noAddress) }
         return try RemoteShell(host: id, addresses: addresses, port: access.port, userName: access.userName, hostPublicKeys: access.hostKeys, controller: ownID, session: session,
                                isKeyAuthorized: access.isKeyAuthorized)
     }
-
-    /// 从没打开过「远程登录」的 Mac 还没有 SSH 的公钥。
-    private static let noRemoteLogin = "那台 Mac 没打开「远程登录」"
 
     private func access(to id: DeviceID) -> TerminalAccess? { desktops[id]?.model.terminal ?? book[id]?.terminal }
 
@@ -505,7 +502,7 @@ import SystemConfiguration
 
     private func authorizeTerminal(_ id: DeviceID) {
         do { desktops[id]?.session.send(.authorizeTerminal(publicKey: try terminals.publicKeyLine())) } catch {
-            system.showFailure("没能准备终端的钥匙：\(error.localizedDescription)")
+            system.showFailure(String(localized: "没能准备终端的钥匙：\(error.localizedDescription)"))
         }
     }
 
@@ -513,11 +510,11 @@ import SystemConfiguration
     private func startHostApp(_ id: DeviceID) {
         guard let desktop = desktops[id], starting[id] == nil else { return }
         let model = desktop.model
-        guard let access = access(to: id) else { return model.hostCall = .failed("还没连上过那台 Mac，没法从这里把它叫起来。到它跟前打开 PeaceDeskHost。") }
-        guard !access.hostKeys.isEmpty else { return model.hostCall = .failed("\(Self.noRemoteLogin)，没法从这里把它叫起来。到它跟前打开 PeaceDeskHost。") }
+        guard let access = access(to: id) else { return model.hostCall = .failed(String(localized: "还没连上过那台 Mac，没法从这里把它叫起来。到它跟前打开 PeaceDeskHost。")) }
+        guard !access.hostKeys.isEmpty else { return model.hostCall = .failed(String(localized: "那台 Mac 没打开「远程登录」，没法从这里把它叫起来。到它跟前打开 PeaceDeskHost。")) }
         guard access.isKeyAuthorized else {
             system.copy(HostAppStarter.command)
-            model.hostCall = .failed("在终端里登录那台 Mac，粘贴已经拷好的命令，再按回车。")
+            model.hostCall = .failed(String(localized: "在终端里登录那台 Mac，粘贴已经拷好的命令，再按回车。"))
             return openTerminal(id)
         }
         model.hostCall = .calling
@@ -609,8 +606,8 @@ import SystemConfiguration
         return true
     }
 
-    private static let noAddress = "还不知道那台 Mac 的地址。先连上一次，或者在「我的 Mac」的「⋯ → 地址…」里填一个"
-    static let screenSharingIsOff = "那台 Mac 的「屏幕共享」没开，从这里进不去。要到它前面，在「系统设置 → 通用 → 共享」里打开，只允许你自己的账号。"
+    private static let noAddress = String(localized: "还不知道那台 Mac 的地址。先连上一次，或者在「我的 Mac」的「⋯ → 地址…」里填一个")
+    static let screenSharingIsOff = String(localized: "那台 Mac 的「屏幕共享」没开，从这里进不去。要到它前面，在「系统设置 → 通用 → 共享」里打开，只允许你自己的账号。")
 
     // MARK: 配对
 

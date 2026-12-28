@@ -1,4 +1,5 @@
 import AppKit
+import PeaceDeskCore
 import Observation
 
 /// 菜单栏上的图标和它的菜单。
@@ -29,7 +30,7 @@ import Observation
         let standing = HostStanding(model)
         button.image = image(for: standing, needsAttention: model.needsAttention)
         button.imagePosition = .imageOnly
-        button.toolTip = "PeaceDeskHost：" + [standing.title, model.issuesNotice].compactMap(\.self).joined(separator: " · ")
+        button.toolTip = String(localized: "PeaceDeskHost：\([standing.title, model.issuesNotice].compactMap(\.self).joined(separator: " · "))")
         button.setAccessibilityLabel(button.toolTip)
     }
 

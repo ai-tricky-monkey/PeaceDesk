@@ -55,7 +55,18 @@ else
   cp "Resources/$PRODUCT.icns" "$APP/Contents/Resources/"
   cp "Resources/$PRODUCT-Info.plist" "$APP/Contents/Info.plist"
 fi
-cp LICENSE THIRD_PARTY_NOTICES.md Resources/Credits.html "$APP/Contents/Resources/"
+cp LICENSE THIRD_PARTY_NOTICES.md "$APP/Contents/Resources/"
+# 每种语言一个文件夹。两个应用要的授权不一样，InfoPlist.strings 各拿各的；演示和 Info.plist 一样照 PeaceDesk 的来，也不带「本地网络」那一句。
+for language in Resources/*.lproj; do
+  folder="$APP/Contents/Resources/$(basename "$language")"
+  mkdir "$folder"
+  cp "$language/Localizable.strings" "$language/Localizable.stringsdict" "$language/Credits.html" "$folder/"
+  if [ "$ROLE" = demo ]; then
+    sed '/^"NSLocalNetworkUsageDescription"/d' "$language/PeaceDesk-InfoPlist.strings" > "$folder/InfoPlist.strings"
+  else
+    cp "$language/$PRODUCT-InfoPlist.strings" "$folder/InfoPlist.strings"
+  fi
+done
 for bundle in "$BIN"/*.bundle; do
   [ -e "$bundle" ] && cp -R "$bundle" "$APP/Contents/Resources/"
 done

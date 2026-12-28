@@ -1,4 +1,5 @@
 import CoreGraphics
+import PeaceDeskCore
 import Foundation
 import Synchronization
 
@@ -62,7 +63,7 @@ public final class VirtualDisplayKeeper: Sendable {
         self.init(
             dynamicRanges: VirtualDisplayAPI()?.dynamicRanges, desktop: .live, timing: Timing(),
             launch: { onEvent in
-                guard let executable = Bundle.main.executableURL else { throw VirtualDisplayError.helperFailed("找不到自己的可执行文件") }
+                guard let executable = Bundle.main.executableURL else { throw VirtualDisplayError.helperFailed(String(localized: "找不到自己的可执行文件")) }
                 return try VirtualDisplayProcess.launch(executable: executable, arguments: [VirtualDisplayHelper.argument], onEvent: onEvent)
             },
             wake: wake, onLost: onLost)
@@ -440,7 +441,7 @@ final class Helper: Sendable {
             case .reply(.created(let id)): state.displayID = id
             case .reply(.arranged): state.isArranging = false
             case .reply(.failed(let reason)): state.failure = reason
-            case .exited: state.failure = state.failure ?? "小进程意外退出"
+            case .exited: state.failure = state.failure ?? String(localized: "小进程意外退出")
             }
         }
     }

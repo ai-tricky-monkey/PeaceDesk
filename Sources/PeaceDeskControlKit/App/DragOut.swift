@@ -91,7 +91,7 @@ import PeaceDeskShare
         forget()
         // 拖到了外面，还没接过来就松了手。照送的话，那边会放在画面边上，访达可能就把文件移走了。换成全部抬起，那边会先取消。
         guard case .button(_, isDown: false, _, _, _) = event, let offer, offer.taking != nil else { return event }
-        if !offer.isRefused { notify("松手太快，文件没拖出来。拖到窗口外面停一下再放") }
+        if !offer.isRefused { notify(String(localized: "松手太快，文件没拖出来。拖到窗口外面停一下再放")) }
         return .releaseAll
     }
 
@@ -155,8 +155,8 @@ import PeaceDeskShare
     private func take() async {
         guard let offer else { return }
         let files: RemoteFolder
-        do { files = try await offer.files.value } catch { return refuse(offer, "没能把文件拖出来：\(error.localizedDescription)") }
-        guard files.entries.count <= Self.most else { return refuse(offer, "一次最多拖出来 \(Self.most) 个文件，再多请用文件面板") }
+        do { files = try await offer.files.value } catch { return refuse(offer, String(localized: "没能把文件拖出来：\(error.localizedDescription)")) }
+        guard files.entries.count <= Self.most else { return refuse(offer, String(localized: "一次最多拖出来 \(Self.most) 个文件，再多请用文件面板")) }
         let local = await localFiles(of: offer)
         // 等的时候又回到了画面里，或者松了手。
         guard !Task.isCancelled, self.offer?.copy == offer.copy, let latest, system.isLeftButtonDown() else { return }
@@ -169,9 +169,9 @@ import PeaceDeskShare
             let promises = files.entries.compactMap { file in
                 promise(file, at: files.path(of: file)).map { ($0, NSWorkspace.shared.icon(for: RemoteFilePromise.type(of: file.name, isFolder: file.isFolder))) }
             }
-            guard promises.count == files.entries.count else { return notify("有的文件名在这台 Mac 上不能用，没能拖出来") }
+            guard promises.count == files.entries.count else { return notify(String(localized: "有的文件名在这台 Mac 上不能用，没能拖出来")) }
             begin(promises, latest)
-            notify("请放到访达或桌面上，别的应用可能收不到")
+            notify(String(localized: "请放到访达或桌面上，别的应用可能收不到"))
         }
         taken(offer.copy.id)
     }
@@ -247,9 +247,9 @@ import PeaceDeskShare
         }
         do {
             let result = try await delivery.value
-            if let skipped = result.skipped.first { notify("有 \(result.skipped.count) 个文件没取过来：\(skipped.reason.localizedDescription)") }
+            if let skipped = result.skipped.first { notify(String(localized: "有 \(result.skipped.count) 个文件没取过来：\(skipped.reason.localizedDescription)")) }
         } catch {
-            notify("文件没取过来：\(error.localizedDescription)")
+            notify(String(localized: "文件没取过来：\(error.localizedDescription)"))
             throw error
         }
     }

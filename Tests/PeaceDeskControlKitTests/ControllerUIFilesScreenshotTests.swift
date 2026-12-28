@@ -113,11 +113,11 @@ import XCTest
         panel("failed", height: 640) { $0.files.transfers = [self.failed, self.gone, self.cancelled] }
         panel("pictures", height: 640) { $0.files.transfers = [self.arriving, self.neverCame, self.someCame] }
         panel("pictures-narrowest", width: 280, height: 640, change: { $0.files.transfers = [self.noRoom, self.mostCame] }) { screen in
-            screen.press("跳过了 2 项")
+            screen.press(String(localized: "跳过了 \(2) 项"))
             screen.wait(upTo: 0.6)
         }
         panel("skipped", width: 280, height: 640, change: { $0.files.transfers = [self.partly] }) { screen in
-            screen.press("跳过了 2 项")
+            screen.press(String(localized: "跳过了 \(2) 项"))
             screen.wait(upTo: 0.6)
         }
     }

@@ -70,11 +70,11 @@ import XCTest
             model.files.isShown = true
             (model.files.roots, model.files.path, model.files.parent) = (["/Users/demo", "/Volumes"], "/Users/demo/Documents", "/Users/demo")
             model.files.items = [("旅行照片", 0), ("合同", 0), ("季度报告.pdf", 4_812_000), ("录屏.mov", 1_284_000_000), ("会议纪要.docx", 88_000), ("设计稿.sketch", 64_300_000), ("清单.txt", 900)].enumerated().map { index, item in
-                FilePanelModel.Item(id: "/Users/demo/Documents/" + item.0, name: item.0, isFolder: item.1 == 0, bytes: item.1, modifiedAt: Self.day(2 + index * 9, at: 9 + index, 24))
+                FilePanelModel.Item(id: "/Users/demo/Documents/" + item.0, name: Self.localized(item.0), isFolder: item.1 == 0, bytes: item.1, modifiedAt: Self.day(2 + index * 9, at: 9 + index, 24))
             }
             model.files.transfers = [
-                .init(name: "录屏.mov", direction: .fromHost, doneBytes: 812_000_000, totalBytes: 1_284_000_000, state: .running(bytesPerSecond: 86_200_000), secondsLeft: 6),
-                .init(name: "报价单.xlsx", direction: .toHost, doneBytes: 88_000, totalBytes: 88_000, state: .finished, savedIn: "/Users/demo/Downloads/PeaceDesk"),
+                .init(name: Self.localized("录屏.mov"), direction: .fromHost, doneBytes: 812_000_000, totalBytes: 1_284_000_000, state: .running(bytesPerSecond: 86_200_000), secondsLeft: 6),
+                .init(name: Self.localized("报价单.xlsx"), direction: .toHost, doneBytes: 88_000, totalBytes: 88_000, state: .finished, savedIn: "/Users/demo/Downloads/PeaceDesk"),
             ]
         }
         try save(name, [Piece(image: window, x: 0, y: 0, width: 1241, hasShadow: false)])
@@ -95,8 +95,11 @@ import XCTest
 
     /// 本机开着别的东西，小窗浮在右下角。
     func testMiniWindow() throws {
-        let model = makeSession(), controller = RemoteWindowController(model: model, screenView: Scene(try scene("main-dark")))
-        model.displays = [DisplayInfo(id: 1, name: "内建显示器", width: 2560, height: 1600, refreshRate: 60, scale: 2, isMain: true, isVirtual: false, supportsHDR: false)]
+        // 小窗照头一次用时的大小画。别的测试会留下一个大小，用了它，画出来就一次一个样。
+        var layout = RemoteWindowLayout.System()
+        layout.miniPlace = { _ in nil }
+        let model = makeSession(), controller = RemoteWindowController(model: model, screenView: Scene(try scene("main-dark")), noticeLifetime: { _ in .seconds(60) }, system: .init(layout: layout))
+        model.displays = [DisplayInfo(id: 1, name: Self.localized("内建显示器"), width: 2560, height: 1600, refreshRate: 60, scale: 2, isMain: true, isVirtual: false, supportsHDR: false)]
         let screen = Offscreen(controller.window!)
         controller.perform(.toggleMini)
         screen.wait(upTo: 0.3)
@@ -135,7 +138,9 @@ import XCTest
         let holder = NSWindow(contentRect: black.frame, styleMask: .borderless, backing: .buffered, defer: true)
         holder.isReleasedWhenClosed = false
         holder.contentView = black
-        try save("cover", size: NSSize(width: 1400, height: 840), [Piece(image: try image(of: Offscreen(holder)), x: 40, y: 40, width: 800, radius: 10, isDisplay: true), Piece(image: window, x: 660, y: 236, width: 710)])
+        // 黑屏上那句话有多长，窗口就让开多少：英文的比中文长。
+        let x = max(660, (60 + note.frame.maxX * 800 / 860).rounded())
+        try save("cover", size: NSSize(width: 1400, height: 840), [Piece(image: try image(of: Offscreen(holder)), x: 40, y: 40, width: 800, radius: 10, isDisplay: true), Piece(image: window, x: x, y: 236, width: 1370 - x)])
     }
 
     /// 连不上的时候说得出为什么。
@@ -172,7 +177,7 @@ import XCTest
         controller.connection.onStatus(.connected)
         controller.screen.feed(text: [
             "demo@mini \(blue)~/Projects/garden\(plain) % git pull", "Already up to date.", "demo@mini \(blue)~/Projects/garden\(plain) % ./render.sh --4k", "",
-            "\(green)✓\(plain) Load footage       128 files", "\(green)✓\(plain) Grade colours      42 s", "\(green)✓\(plain) Render previews    1 m 08 s", "\(blue)●\(plain) Export in 4K",
+            "\(green)✓\(plain) Load footage       128 files", "\(green)✓\(plain) \(Self.localized("Grade colours"))      42 s", "\(green)✓\(plain) Render previews    1 m 08 s", "\(blue)●\(plain) Export in 4K",
             "", "  ████████████████████████░░░░░░░░░░░░░░░░  61%   \(dim)14 min left\(plain)", "",
         ].joined(separator: "\r\n"))
         let picture = try image(of: Offscreen(window, dark: true))
@@ -181,7 +186,7 @@ import XCTest
 
     func testMyMacs() throws {
         func host(_ seed: UInt8, _ name: String, _ macModel: String, lastConnectedAt date: Date) -> SavedHost {
-            var host = SavedHost.sample(seed, name, addresses: ["100.64.0.\(10 + seed)"], lastAddress: "192.0.2.10", minutesAgo: Date.now.timeIntervalSince(date) / 60)
+            var host = SavedHost.sample(seed, Self.localized(name), addresses: ["100.64.0.\(10 + seed)"], lastAddress: "192.0.2.10", minutesAgo: Date.now.timeIntervalSince(date) / 60)
             host.macModel = macModel
             return host
         }
@@ -199,7 +204,17 @@ import XCTest
 
     // MARK: 画
 
-    private static let name = "书房的 Mac mini"
+    private static let name = localized("书房的 Mac mini")
+
+    /// 界面是英文时，编的名字也用英文的。平时的 xctest 旁边没有译文，用的还是原来的。
+    private static func localized(_ name: String) -> String { Bundle.main.path(forResource: "en", ofType: "lproj") == nil ? name : english[name] ?? name }
+    private static let english = [
+        "书房的 Mac mini": "Study Mac mini", "工作室的 Mac Studio": "Workshop Mac Studio", "客厅的 MacBook Air": "Living Room MacBook Air",
+        "内建显示器": "Built-in Display", "外接显示器": "External Display", "代码编辑器": "Code Editor",
+        "旅行照片": "Travel Photos", "合同": "Contracts", "季度报告.pdf": "Quarterly Report.pdf", "录屏.mov": "Screen Recording.mov", "设计稿.sketch": "Design.sketch", "清单.txt": "Checklist.txt", "报价单.xlsx": "Quote.xlsx",
+        "会议纪要.docx": "Meeting Notes.pages", // 系统是中文时，docx 的图标上写着「字」
+        "Grade colours": "Grade colors ", // 少一个字母，补一个空格，后面那列才对得齐
+    ]
 
     /// 同一个窗口，浅色存成 `name`，深色存成 `name-dark`。
     private func saveBothLooks(_ name: String, after seconds: TimeInterval = 0, _ open: () -> NSWindowController) throws {
@@ -232,7 +247,7 @@ import XCTest
         model.route = ConnectionRoute(kind: .localNetwork, address: "192.0.2.10")
         model.features = [.sound, .clipboard, .files, .virtualDisplay]
         model.abilities = [.lockDelay, .power, .unlock, .coversScreen, .revealsFiles, .storesIntoChosenFolder, .findsFolderUnderPointer, .copiesFiles, .dragsFiles, .forwardsPorts, .extraScreens, .addsScreens]
-        model.displays = [.sample(1, "内建显示器", isMain: true), .sample(2, "外接显示器")]
+        model.displays = [.sample(1, Self.localized("内建显示器"), isMain: true), .sample(2, Self.localized("外接显示器"))]
         model.terminal = TerminalAccess(userName: "demo", hostKeys: [], isRemoteLoginOn: true, isKeyAuthorized: true)
         return model
     }
@@ -248,7 +263,7 @@ import XCTest
     }
 
     private func extraWindow(_ model: RemoteSessionModel, named name: String = "外接显示器") throws -> ExtraWindowController {
-        let screen = ExtraScreen(display: 2, name: name, request: model.request, view: try PictureView(), system: .standIn, patience: .init(), dial: { _ in throw LinkError.closed },
+        let screen = ExtraScreen(display: 2, name: Self.localized(name), request: model.request, view: try PictureView(), system: .standIn, patience: .init(), dial: { _ in throw LinkError.closed },
                                  realtime: { $0 }, onFailure: { _, _ in })
         screen.picture = .live
         return ExtraWindowController(screen: screen, model: model)

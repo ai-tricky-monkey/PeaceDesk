@@ -29,7 +29,7 @@ final class LoopbackHost: Sendable {
         for (index, controller) in controllers.enumerated() { try peers.add(PairedPeer(id: controller.id, name: "主控 \(index + 1)", certificate: controller.certificate)) }
         var patience = impatient(machine)
         if keepsKeysHeld { patience.untilKeysReleased = .max }
-        return try await LoopbackHost(identity: .temporary(), peers: peers, machine: machine, port: 0, patience: patience, unfinished: unfinished)
+        return try await LoopbackHost(identity: .temporary(), peers: peers, machine: machine, port: freePort(), patience: patience, unfinished: unfinished)
     }
 
     private init(identity: DeviceIdentity, peers: PeerStore, machine: FakeHostMachine, port wanted: UInt16, patience: HostSession.Patience? = nil,
@@ -53,7 +53,7 @@ final class LoopbackHost: Sendable {
     func restarted() async throws -> LoopbackHost { try await LoopbackHost(identity: identity, peers: peers, machine: machine, port: port, unfinished: false) }
 
     /// 和它共用身份和名单的配对窗口。
-    @MainActor func pairingDesk() -> HostPairingDesk { HostPairingDesk(identity: identity, peers: peers, name: "书房的 Mac", port: 0, isLoopbackOnly: true, onChange: { _ in }) }
+    @MainActor func pairingDesk() throws -> HostPairingDesk { try HostPairingDesk(identity: identity, peers: peers, name: "书房的 Mac", port: freePort(), isLoopbackOnly: true, onChange: { _ in }) }
 
     var status: HostServer.Status { statuses.latest.withLock { $0 } }
     var log: String { (try? String(contentsOf: folder.appending(path: "log"), encoding: .utf8)) ?? "" }
@@ -172,8 +172,13 @@ final class TestNetwork: Sendable {
 
     func blockRealtime() { state.withLock { $0.blocksRealtime = true } }
 
+    /// 现在这些实时通道往后都慢这么多，新开的不受影响。
+    func slowRealtime(roundTrip milliseconds: Double) { for network in state.withLock({ $0.realtime }) { network.conditions.roundTrip = milliseconds } }
+
     /// 实时通道先恢复，控制通道还拨不通。
-    func restoreRealtime() { for network in state.withLock({ $0.realtime }) { network.conditions.isDown = false } }
+    func restoreRealtime() {
+        for network in state.withLock({ $0.blocksRealtime = false; return $0.realtime }) { network.conditions.isDown = false }
+    }
 
     /// 只断控制通道，像 NAT 忘了这条 TCP 连接。
     func cutControlChannels() { for channel in state.withLock({ $0.channels }) { channel.close() } }
@@ -199,6 +204,7 @@ func expect(_ what: String, within seconds: Double = 20, isolation: isolated (an
 func pause(_ milliseconds: Int) async { try? await Task.sleep(for: .milliseconds(milliseconds)) }
 
 /// 避开系统随手分配的那一段（49152 起）：测试中途会放开端口再占回来，不能被同时在跑的别的测试拿走。
+/// 那一段隔一阵还有十几秒，新开的监听谁都连不上，一律报 EADDRINUSE。
 func freePort() throws -> UInt16 {
     for _ in 0..<50 {
         let descriptor = socket(AF_INET, SOCK_STREAM, 0), port = UInt16.random(in: 20_000..<45_000)

@@ -19,7 +19,7 @@ import Foundation
     /// `main` 里只有这一句，不返回。
     public static func run(arguments: [String] = CommandLine.arguments) -> Never {
         if arguments.dropFirst().first == "--version" {
-            print("PeaceDesk \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "开发版")")
+            print("PeaceDesk \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? String(localized: "开发版"))")
             exit(EXIT_SUCCESS)
         }
         let application = NSApplication.shared, delegate = ControllerApplication()
@@ -73,7 +73,7 @@ import Foundation
     private func startFailed(_ error: any Error) {
         let reason = error.localizedDescription
         MainRunLoop.perform {
-            let answer = NSAlert.show("PeaceDesk 读不出记着的 Mac", "名单文件可能坏了。把它移走再打开 PeaceDesk，就能重新配对。原因：\(reason)", buttons: ["在访达里显示", "退出"])
+            let answer = NSAlert.show(String(localized: "PeaceDesk 读不出记着的 Mac"), String(localized: "名单文件可能坏了。把它移走再打开 PeaceDesk，就能重新配对。原因：\(reason)"), buttons: [String(localized: "在访达里显示"), String(localized: "退出")])
             if answer == 0 { NSWorkspace.shared.activateFileViewerSelecting([HostBook.file(in: Self.folder)]) }
             exit(EXIT_FAILURE)
         }
@@ -117,6 +117,6 @@ import Foundation
     /// - Parameter ask: 标题、说明、按钮，返回点了第几个。
     static func agreesToQuit(_ sessions: [RemoteSessionModel], ask: (_ title: String, _ detail: String, _ buttons: [String]) -> Int) -> Bool {
         let unfinished = sessions.reduce(UnfinishedFiles()) { $0.union($1.unfinishedFiles) }
-        return unfinished.isEmpty || ask("还有东西没传完", "退出就停了。\(unfinished.afterStopping)", ["继续传", "退出"]) == 1
+        return unfinished.isEmpty || ask(String(localized: "还有东西没传完"), String(localized: "退出就停了。\(unfinished.afterStopping)"), [String(localized: "继续传"), String(localized: "退出")]) == 1
     }
 }

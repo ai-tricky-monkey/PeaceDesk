@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import PeaceDeskLink
 import Foundation
 import Synchronization
@@ -41,7 +42,7 @@ struct FileDelivery: Sendable {
             case .pace(let rate):
                 if followsPace { throttle.bytesPerSecond = rate }
             case .receipt(let index, let receipt):
-                guard expected.remove(index) != nil else { throw LinkError.malformed("回执编号") }
+                guard expected.remove(index) != nil else { throw LinkError.malformed(String(localized: "回执编号")) }
                 receipts.put(receipt, for: index)
             }
         }

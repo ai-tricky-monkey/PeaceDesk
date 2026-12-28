@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest"><img src="https://img.shields.io/badge/version-0.9.0%20preview-E57A54?style=flat-square" alt="Version 0.9.0 preview" /></a>
+  <a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest"><img src="https://img.shields.io/badge/version-0.9.1%20preview-E57A54?style=flat-square" alt="Version 0.9.1 preview" /></a>
   <a href="#can-i-use-it"><img src="https://img.shields.io/badge/platform-macOS%2026%2B%20%7C%20Apple%20silicon-18181B?style=flat-square" alt="macOS 26 or later, Apple silicon" /></a>
   <a href="#build-from-source"><img src="https://img.shields.io/badge/Swift-6-F05138?style=flat-square&logo=swift&logoColor=white" alt="Written in Swift 6" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--only-2563EB?style=flat-square" alt="License AGPL-3.0-only" /></a>
@@ -13,7 +13,7 @@
   <sub><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://ai-tricky-monkey.github.io/PeaceDesk/">Website</a> · <a href="#install">Install</a> · <a href="#using-it">Using it</a> · <a href="#when-it-wont-connect">When it won't connect</a> · <a href="#security">Security</a> · <a href="CHANGELOG.md">Changelog</a></sub>
 </p>
 
-<h2 align="center">Control one Mac from another.<br />Open it, and you're at the other Mac's desktop.</h2>
+<h2 align="center">Control one Mac from another.<br />Open the app, and you're at the other Mac's desktop.</h2>
 
 <p align="center">
   Type as soon as the picture appears, shortcuts like <code>⌘Tab</code> included. Close the window to disconnect.<br />
@@ -22,7 +22,7 @@
   Free and open source. No paid tiers, no account, and no server of ours.
 </p>
 
-<p align="center"><strong>This is a preview. It hasn't been run end to end between two real Macs yet.<br />The interface is only in Chinese for now.</strong></p>
+<p align="center"><strong>This is a preview. It hasn't been run end to end between two real Macs yet.</strong></p>
 
 <h3 align="center">
   <a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDesk.zip"><ins>Download PeaceDesk</ins></a> &nbsp;·&nbsp; <a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskHost.zip"><ins>Download PeaceDeskHost</ins></a> &nbsp;·&nbsp; <a href="https://ai-tricky-monkey.github.io/PeaceDesk/"><ins>Visit the website →</ins></a>
@@ -41,8 +41,8 @@
 
 ## Where it stands
 
-- **0.9 is a preview, for people who want to help test it.** If you work remotely every day, keep what you have for now.
-- **It hasn't been run end to end between two real Macs yet.** All testing was on one Mac, with synthetic video and a simulated network. Screen recording, keyboard and mouse control, locking and virtual displays still need real hardware.
+- **0.9 is a preview, for people who want to help test it.** If you work remotely every day, keep using what you have now.
+- **It hasn't been run end to end between two real Macs yet.** All testing was on one Mac, with synthetic video and a simulated network. Screen recording, keyboard and mouse control, locking and virtual displays still need testing on real Macs.
 - For your first try, have both Macs within reach and save your work. Apple's video encoder crashed once during testing and restarted the Mac. The cause is still unknown.
 
 <details>
@@ -53,9 +53,9 @@
 | Comparing numbers when pairing, and refusing Macs that aren't paired | Installing, granting permissions, pairing |
 | Compressing, sending and decoding the picture, and making up for lost packets | Connecting on the same network, and over a private network |
 | Reconnecting after the connection drops | Recovering by itself after a minute without a network |
-| Each step of locking after you disconnect and unlocking with Touch ID, with a stand-in lock screen | Unlocking it once it's locked |
+| Each step of locking after you disconnect and unlocking with Touch ID, with a stand-in lock screen | Unlocking the other Mac once it's locked |
 | Sending files and resuming them, sharing the clipboard | Sending a 1 GB file |
-| Which shortcuts stay here and which go across | No monitor attached, two hours of continuous use |
+| Which shortcuts stay on your Mac and which go to the other one | No monitor attached, two hours of continuous use |
 
 There are more than 2,000 automated tests. They all run on one Mac, with a program standing in for the other. When the encoder crashed, several test processes were using it at once.
 
@@ -67,7 +67,7 @@ There are more than 2,000 automated tests. They all run on one Mac, with a progr
 - They have to be on **the same local network**, or the same private network, such as Tailscale. PeaceDesk has no relay server.
 - After the other Mac restarts, someone has to log in before you can connect, so don't restart it while you're away. [Get ready before you leave](#away-from-home).
 - **It isn't notarized by Apple**, so you have to [allow it yourself](#first-launch). A company-managed Mac may not let you.
-- The interface is only in Chinese. This page adds the English to each label.
+- The interface is in English, or in Chinese (Simplified or Traditional) if that's your Mac's language. To change it for one app, add that app under **Applications** in **System Settings → General → Language & Region**.
 
 ## Features
 
@@ -75,7 +75,7 @@ There are more than 2,000 automated tests. They all run on one Mac, with a progr
 <tr>
 <td width="46%" valign="middle">
 
-### Open it, and you're there
+### Open the app, and you're there
 
 With one Mac paired, open PeaceDesk, use Touch ID, and you're connected. You can type as soon as the picture appears. `⌘Tab`, `⌘Space` and `⌃` with the arrow keys go through too, once you grant one permission.
 
@@ -83,7 +83,7 @@ With one Mac paired, open PeaceDesk, use Touch ID, and you're connected. You can
 
 </td>
 <td width="54%">
-  <img src="docs/assets/home.webp" alt="The My Macs window listing three Macs, two ready to connect and one out of reach" width="100%" />
+  <img src="docs/assets/en/home.webp" alt="The My Macs window listing three Macs, two ready to connect and one out of reach" width="100%" />
 </td>
 </tr>
 <tr>
@@ -95,19 +95,19 @@ Leave the other Mac's terminal open and do something else. When work in it runs 
 
 </td>
 <td width="54%">
-  <img src="docs/assets/terminal.webp" alt="A terminal window on the other Mac, with a program 61% done" width="100%" />
+  <img src="docs/assets/en/terminal.webp" alt="A terminal window on the other Mac, with a program 61% done" width="100%" />
 </td>
 </tr>
 <tr>
 <td width="46%" valign="middle">
 
-### Locks when you leave, can go black
+### It locks when you leave, and can go black
 
-The other Mac locks when you disconnect, and once you save its password, Touch ID unlocks it. You can also black out its screen while you work, except for the pointer and macOS password prompts. Anyone sitting at it can take it back by pressing `Esc` three times.
+The other Mac locks when you disconnect, and once you save its password, Touch ID unlocks it. You can also black out its screen while you work, except for the pointer and macOS password prompts. Anyone sitting at that Mac can take the screen back by pressing `Esc` three times.
 
 </td>
 <td width="54%">
-  <img src="docs/assets/cover.webp" alt="On the left, the other Mac's screen, black except for two lines of gray text on how to take it back. On the right, the PeaceDesk window on your Mac, still usable" width="100%" />
+  <img src="docs/assets/en/cover.webp" alt="On the left, the other Mac's screen, black except for two lines of gray text on how to take it back. On the right, the PeaceDesk window on your Mac, still usable" width="100%" />
 </td>
 </tr>
 <tr>
@@ -115,11 +115,11 @@ The other Mac locks when you disconnect, and once you save its password, Touch I
 
 ### A window per display, or just one app
 
-Each display on the other Mac can have its own window, and with no monitor attached, it adds a virtual one. You can also bring over a single app (**experimental**, not yet tried on two real Macs) to use next to your own. Close its window, and the app goes back where it was.
+Each display on the other Mac can have its own window. If no monitor is attached, PeaceDesk adds a virtual display. You can also bring over a single app (**experimental**, not yet tried on two real Macs) to use next to your own. Close its window, and the app goes back where it was.
 
 </td>
 <td width="54%">
-  <img src="docs/assets/app.webp" alt="Your desktop, with one window that holds only the other Mac's code editor, in front of a layout app of your own" width="100%" />
+  <img src="docs/assets/en/app.webp" alt="Your desktop, with one window that holds only the other Mac's code editor, in front of a layout app of your own" width="100%" />
 </td>
 </tr>
 <tr>
@@ -131,7 +131,7 @@ Drop files on a Finder folder in the picture and they land there, or drag files 
 
 </td>
 <td width="54%">
-  <img src="docs/assets/files.webp" alt="The file panel on the right of the window, listing the other Mac's Documents folder, with transfers in progress below" width="100%" />
+  <img src="docs/assets/en/files.webp" alt="The file panel on the right of the window, listing the other Mac's Documents folder, with transfers in progress below" width="100%" />
 </td>
 </tr>
 <tr>
@@ -143,60 +143,60 @@ Waiting for a build or a download? Press `⌃⌥⌘M`, and the window shrinks, s
 
 </td>
 <td width="54%">
-  <img src="docs/assets/mini.webp" alt="Your desktop, with the shrunken PeaceDesk window at the bottom right, on top of another window" width="100%" />
+  <img src="docs/assets/en/mini.webp" alt="Your desktop, with the shrunken PeaceDesk window at the bottom right, on top of another window" width="100%" />
 </td>
 </tr>
 </table>
 
 Also:
 
-- Enter a port, and web pages served by the other Mac open on yours at `http://localhost:port`.
-- `⌃⌥⌘C` copies its picture, `⌃⌥⌘S` turns its sound on or off, `` ⌃⌥⌘` `` goes to the next Mac.
-- Hold the Dock icon to pick a Mac, or put a quick link in your bookmarks or Shortcuts.
+- Port forwarding: enter a port, and a web page running on the other Mac opens on yours at `http://localhost:port`.
+- `⌃⌥⌘C` copies a picture of the other Mac's screen, `⌃⌥⌘S` turns its sound on or off, and `` ⌃⌥⌘` `` goes to the next Mac.
+- Press and hold the Dock icon to pick a Mac, or put a quick link in your bookmarks or Shortcuts.
 - Programs keep running when you close the terminal window. Back at that Mac, carry on in the same terminal.
-- Typing in Chinese uses the other Mac's input method, and you can switch it from yours. Sound plays only on your Mac by default.
+- Input methods, such as Chinese and Japanese, run on the other Mac, and you can switch them from yours. Sound plays only on your Mac by default.
 - Lock the other Mac, turn off its display, or have it sleep, restart or shut down.
-- Its **连接记录…** (Connection History) shows who connected, when and for how long, and who was turned away.
-- Up to 120 frames per second. If both displays support HDR, you can turn it on under **显示** (Display) in the toolbar. Neither is confirmed on real hardware.
+- In PeaceDeskHost, **Connection History…** shows who connected, when and for how long, and who was turned away.
+- Up to 120 frames per second. If both displays support HDR, you can turn it on under **View Options** in the toolbar. Neither is confirmed on real hardware.
 - **Experimental**, not tried on two real Macs either: magnifying the picture, a desktop that follows your window's size, pinch and rotate gestures.
 
 <details>
 <summary><strong>Details: frame rate, delay, windows, screen cover, saved passwords</strong></summary>
 
 - **Frame rate** follows whichever display refreshes more slowly. With several windows open, the front one gets up to 60 frames per second and the others 30.
-- **Delay**: compressing, sending and decoding one frame takes 12.1 ms at the median, and 95% finish within 16.2 ms. That was measured on one Mac with synthetic video (3456 × 2234, sharp quality, 60 fps, M4 Max, December 26, 2026). It leaves out screen capture, display and real network time. The video code has changed since then, and this hasn't been measured again.
+- **Delay**: compressing, sending and decoding one frame takes 14 to 18 ms at the median, and 95% finish within 27 ms. That was measured twice on one Mac with synthetic video (3456 × 2234, sharp quality, 60 fps, M4 Max, version 0.9.0, December 27, 2026), while it was also compiling other software. It leaves out screen capture, display and real network time.
 - **Picture quality** is automatic. When a lot changes at once, the picture goes soft, then sharpens soon after it settles.
-- **On a slow network**, the title bar says **网络有点慢** (Network Is a Bit Slow) and which route you're on. If you're at home and it says **私有网络** (Private Network), check that both Macs are on the same Wi-Fi.
+- **On a slow network**, the title bar says **Network is a bit slow** and which route you're on. If you're at home and it says **Private Network**, check that both Macs are on the same Wi-Fi.
 - **Windows**: up to 3 besides the main one. Up to 2 of those can be virtual displays you add, which go away when you close their windows. A single app uses one of those 2. Apps in full screen can't be brought over, and nothing is listed while the other Mac is locked.
 - **A desktop that follows your window's size** (experimental): resize the window and let go, and the other Mac lays out its menus, icons and text again. There are no black bars, and text isn't scaled. Each change takes a second or two, and it all goes back a minute after you disconnect.
 - **Magnifying the picture** (experimental): hold `⌃⌥⌘` and scroll to read small text. Move the pointer toward an edge to see more. `⌃⌥⌘0` goes back to the original size. In the mini window, you can pinch instead.
-- **Mouse**: put the pointer over the picture and scroll, without clicking first. Between windows of the same Mac, the first click already counts.
-- **Trackpad**: two-finger scrolling, pinching, rotating and a double-tap with two fingers go to the other Mac. The last three are experimental. Swipes with three or four fingers stay on your own Mac. To switch spaces on the other one, press `⌃←` or `⌃→`, and to see all its windows, press `⌃↑`. That takes the permission for system shortcuts.
-- **Covering the screen**: the pointer still moves, macOS password prompts appear on top, and a display that was just plugged in may show for about half a second. Anyone sitting at the other Mac can take it back by pressing `Esc` three times or clicking three times quickly. It locks when they do, and you can't cover it again for 10 minutes.
-- **Unlocking with Touch ID**: no password is saved unless you ask. A saved one is encrypted with a key in the Secure Enclave and stays on your Mac. Using it takes Touch ID or your Mac's login password. To remove it, choose **更多 → 不常改的 → 忘掉那台 Mac 的密码…** (More → Less Common → Forget the Other Mac's Password).
+- **Mouse**: put the pointer over the picture and scroll, without clicking first. When you switch between windows of the same Mac, the first click goes through.
+- **Trackpad**: two-finger scrolling, pinching, rotating and a double-tap with two fingers go to the other Mac. The last three are experimental. Swipes with three or four fingers stay on your own Mac. To switch spaces on the other one, press `⌃←` or `⌃→`, and to see all its windows, press `⌃↑`. These need the permission for system shortcuts.
+- **Covering the screen**: the pointer still moves, macOS password prompts appear on top, and a display that was just plugged in may show for about half a second. Anyone sitting at the other Mac can take the screen back by pressing `Esc` three times or clicking three times quickly. It locks when they do, and you can't cover it again for 10 minutes.
+- **Unlocking with Touch ID**: no password is saved unless you ask. A saved one is encrypted with a key in the Secure Enclave and stays on your Mac. Using it takes Touch ID or your Mac's login password. To remove it, choose **More → Less Common → Forget the Other Mac’s Password…**.
 - **Sleep**: while PeaceDeskHost is accepting connections, the other Mac won't go to sleep by itself, though its display still turns off when nobody is connected. It can't stop the Mac from sleeping when the lid closes with no external display, when the battery runs out, or when someone chooses Sleep.
 
 </details>
 
 ## How it compares
 
-What it lacks: the top four rows below, plus recording, annotation, game controllers, microphone input and 4:4:4 color.
+What PeaceDesk lacks: the top four rows below, plus recording, annotation, game controllers, microphone input and 4:4:4 color.
 
-| | PeaceDesk<br /><sub>from its source code, not yet confirmed on two real Macs</sub> | UU Remote (UU 远程), by NetEase<br /><sub>from its [public documentation](https://uuyc.163.com/docs/llms-full.txt) of December 27, 2026, not tested</sub> |
+| | PeaceDesk<br /><sub>from its source code, not yet confirmed on two real Macs</sub> | UU Remote (UU 远程), by NetEase<br /><sub>from its [public documentation](https://uuyc.163.com/docs/llms-full.txt) (in Chinese) of December 27, 2026, not tested</sub> |
 |---|---|---|
 | Connecting across networks | No, you set up a private network yourself | Yes, once both sign in to the same account |
 | Phone and Windows apps, remote help for others | No | Yes |
 | Logging in after a restart | No, use macOS Screen Sharing | Yes |
-| Connecting with the lid closed | Only with a monitor and power connected | Yes, after turning on 保持唤醒 (Keep Awake) |
+| Connecting with the lid closed | Only with a monitor and power connected | Yes, after turning on "Keep awake" in its settings |
 | Opening just one app | Yes, experimental | Not mentioned in the docs |
 | A notification when work in the terminal stops | Yes | Not mentioned in the docs |
-| Dragging a file out of the picture | Straight onto your Mac | Onto a floating ball, then click Send |
+| Dragging a file out of the picture | Straight onto your Mac | Onto a floating button, then click Send |
 | Frame rate | Up to 120 | Up to 144, or 60 on a Mac's virtual displays |
 | HDR | Can be turned on if both displays support it | Only between Windows PCs |
 | Unlocking with a saved password | Yes | Yes, but the docs don't say if that includes Macs |
 | Window per display, mini window, terminal, port forwarding, screen cover | Yes | Yes |
 
-macOS Screen Sharing is already on your Mac and is enough for an occasional look. PeaceDesk adds a mini window, a terminal, port forwarding and Touch ID unlocking, which we didn't find in Apple's user guide. To connect from a phone, or without a private network, pick an app that uses an account.
+macOS Screen Sharing is already on your Mac and is enough for an occasional look. PeaceDesk adds a mini window, a terminal, port forwarding and Touch ID unlocking, which we didn't find in Apple's user guide. To connect from a phone, or without a private network, pick an app that connects through an account.
 
 ## Install
 
@@ -230,7 +230,7 @@ curl -fsSL https://raw.githubusercontent.com/ai-tricky-monkey/PeaceDesk/main/ins
 
 The script downloads the app, checks the checksum and the signature, puts it in Applications and opens it. It doesn't ask for an administrator password, change system settings or leave anything running in the background. If you'd rather check first, [read the script](https://github.com/ai-tricky-monkey/PeaceDesk/blob/main/install.sh).
 
-If you rarely use Terminal, macOS may stop a command copied from a web page and say [**Possible malware, Paste blocked**](https://support.apple.com/en-us/127377). Check that it's the line above, then click **Paste Anyway**.
+If you rarely use Terminal, macOS may stop a command copied from a web page and say [**Possible malware, Paste blocked**](https://support.apple.com/en-us/127377). Check that it's one of the commands above, then click **Paste Anyway**.
 
 macOS doesn't put the quarantine mark on files downloaded with `curl`, so nothing is blocked the first time, and you can skip the three steps under First launch.
 
@@ -239,7 +239,7 @@ macOS doesn't put the quarantine mark on files downloaded with `curl`, so nothin
 <details>
 <summary><strong>Only have one Mac? Try the demo</strong></summary>
 
-Download [PeaceDeskDemo](https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskDemo.zip), unzip it and double-click it. It opens the real PeaceDesk window, connected to a pretend Mac with synthetic video. When that Mac is locked, its password is 1234. The **演示** (Demo) menu in the menu bar can cut the network, lock the screen or plug in a second display, so you can see what the window says.
+Download [PeaceDeskDemo](https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskDemo.zip), unzip it and double-click it. It opens the real PeaceDesk window, connected to a pretend Mac with synthetic video. When that Mac is locked, its password is 1234. The **Demo** menu in the menu bar can cut the network, lock the screen or plug in a second display, so you can see what the window says.
 
 It runs only on your own Mac and doesn't connect to any other. You have to allow it once too, as described below.
 
@@ -249,7 +249,7 @@ It runs only on your own Mac and doesn't connect to any other. You have to allow
 
 The apps aren't notarized by Apple, so macOS blocks them the first time. Allow each one once, and maybe again after an update:
 
-1. Unzip, drag the app into Applications, and double-click it. macOS says **Not Opened**. Click **Done**, not **Move to Trash**. Every app without notarization gets this. It isn't a sign of malware.
+1. Unzip, drag the app into Applications, and double-click it. macOS says **Not Opened**. Click **Done**, not **Move to Trash**. Every app that isn't notarized gets this message. It isn't a sign of malware.
 2. Go to **System Settings → Privacy & Security**, scroll down to **Security**, and click **Open Anyway**. The button stays for about an hour. If it's gone, double-click again.
 3. macOS asks once more. Confirm, then use Touch ID or type your login password.
 
@@ -265,26 +265,26 @@ The apps aren't notarized by Apple, so macOS blocks them the first time. Allow e
 ### On the Mac to be controlled: PeaceDeskHost
 
 1. Open it and follow the window item by item. When macOS or the firewall asks, click **Allow**.
-2. From macOS 27.3 on, the keyboard and mouse item takes a few more steps, explained below. Or choose **先不开，只看画面** (Not Now, View Only).
-3. Pairing comes last. Do steps 1 and 2 on the Mac you control from, then come back and click **那边打开了，开始配对** (It's Open, Start Pairing). If both show the same 6-digit number, click **一致** (They Match) on each.
-4. When the window says **可以连接** (Ready), you can close it. A laptop may say **现在能连，但合上盖子就断** (Ready, but Only While the Lid Is Open) instead. PeaceDeskHost keeps running in the menu bar.
+2. From macOS 27.3 on, the keyboard and mouse item takes a few more steps, explained in the Permissions section below. Or choose **Not Now, View Only**.
+3. Pairing comes last. First do steps 1 and 2 of the next list on the Mac you control from, then come back and click **It’s Open, Start Pairing**. If both Macs show the same 6-digit number, click **They Match** on each.
+4. When the window says **Ready for connections**, you can close it. A laptop may say **Ready for connections, but only while the lid is open** instead. PeaceDeskHost keeps running in the menu bar.
 
 ### On the Mac you control from: PeaceDesk
 
 1. Open it and click **Allow** when macOS asks about the local network. Otherwise it can't find the other Mac.
-2. The other Mac shows up by itself. Click **配对** (Pair) next to it, then use Touch ID or your password. It waits up to 10 minutes, so either Mac can go first.
-3. Once you've clicked **一致** on both, it connects right away. The first time, it asks whether to share the clipboard.
-4. To send shortcuts like `⌘Tab` too, click **去打开** (Open Settings) in **设置…** (Settings) and grant the keyboard and mouse permission. This is optional. The first time one doesn't get through, PeaceDesk will tell you.
+2. The other Mac shows up by itself. Click **Pair** next to it, then use Touch ID or your password. PeaceDesk waits up to 10 minutes, so you can start on either Mac.
+3. Once you've clicked **They Match** on both, it connects right away. The first time, it asks whether to share the clipboard.
+4. To send shortcuts like `⌘Tab` too, choose **PeaceDesk → Settings…** in the menu bar, click **Open System Settings** and grant the keyboard and mouse permission. This is optional. The first time one doesn't get through, PeaceDesk will tell you.
 
 <p align="center">
-  <img src="docs/assets/host.webp" alt="The PeaceDeskHost window, saying it is ready for connections, with the Macs that can connect listed below" width="40%" />
+  <img src="docs/assets/en/host.webp" alt="The PeaceDeskHost window, saying it is ready for connections, with the Macs that can connect listed below" width="40%" />
   &nbsp;
-  <img src="docs/assets/pairing.webp" alt="The pairing window: a 6-digit number, and the question whether both Macs show the same one" width="40%" />
+  <img src="docs/assets/en/pairing.webp" alt="The pairing window: a 6-digit number, and the question whether both Macs show the same one" width="40%" />
 </p>
 
-If the other Mac doesn't show up, start pairing on it and click **列表里没有？** (Not in the List?) to see its address. Then click **用地址配对…** (Pair by Address) on yours and type it in.
+If the other Mac doesn't show up, start pairing on it and click **Not in the List?** to see its address. Then click **Pair by Address…** on yours and type it in.
 
-Once that works, disconnect. At the other Mac, test whether it can still be controlled while locked: save your work, click **出门前看一眼…** (Before You Leave) at the bottom left of the PeaceDeskHost window, and run **出门前实测** (Pre-Trip Test). Don't touch it for about two minutes, then type the password to unlock it.
+Once that works, disconnect and check that the other Mac can still be controlled while it's locked. At that Mac, save your work, click **Before You Leave…** at the bottom left of the PeaceDeskHost window, then **Start…** under **Pre-Trip Test**. Don't touch it for about two minutes, then type the password to unlock it.
 
 <details>
 <summary><strong>Permissions: what they're called, how to grant them</strong></summary>
@@ -303,22 +303,22 @@ The keyboard and mouse one has a different name depending on the macOS version:
 
 Apple's support page calls the button at the bottom left **Bypass System Protections**. Other developers have seen **Override System Protections**. We haven't checked it on 27.3 ourselves, so it may be either one. Go by its position: bottom left.
 
-If you clicked the wrong one, the window says **现在只能控制你选的那几个 App** (It Can Only Control the Apps You Chose). Select the app in the list, click **−** to remove it, and add it again.
+If you clicked the wrong one, the window says **You can control only the apps you chose**. Select the app in the list, click **−** to remove it, and add it again.
 
-PeaceDeskHost uses this permission to move the pointer and type on the other Mac. Without it you can still see the picture, but the other Mac locks when you disconnect, and then you can't unlock it from outside. To grant it later, click **去打开** (Open Settings) in the PeaceDeskHost window. PeaceDesk uses this permission only to send system shortcuts like `⌘Tab`.
+PeaceDeskHost uses this permission to move the pointer and type on the other Mac. Without it you can still see the picture, but the other Mac locks when you disconnect, and then you can't unlock it from outside. To grant it later, click **Open System Settings** in the PeaceDeskHost window. PeaceDesk uses this permission only to send system shortcuts like `⌘Tab`.
 
 The others are simpler:
 
 - **Screen recording**: turn on the switch. If macOS says the app has to quit first, click **Quit & Reopen**. If it asks again, click **Allow**.
-- **Local network**: click **现在就试** (Try It Now). **Folders**: click **一次问完** (Ask All at Once), or skip them if you don't need them. Click **Allow** on every prompt.
-- **Open at login**: click **打开** (Turn On). Without it, you can't connect after the other Mac restarts.
+- **Local network**: click **Try Now**. **Folders**: click **Continue**, or skip them if you don't need them. Click **Allow** on every prompt.
+- **Open at login**: click **Turn On**. Without it, you can't connect after the other Mac restarts.
 
 </details>
 
 <details>
 <summary><strong>Pairing from a distance</strong></summary>
 
-You need someone at the other Mac to help. Put both Macs on the same private network first. Your helper reads you the address, and you click **用地址配对…** (Pair by Address) on yours and type it in. If your list already shows another Mac, click **+** at the top right instead. When the numbers appear, compare them over the phone, and click **一致** only if they match.
+You need someone at the other Mac to help. Put both Macs on the same private network first. Your helper reads you the address, and you click **Pair by Address…** on yours and type it in. If your list already shows another Mac, click **+** at the top right instead. When the numbers appear, compare them over the phone, and click **They Match** only if they do.
 
 Send these steps to the person at the other Mac:
 
@@ -326,14 +326,14 @@ Send these steps to the person at the other Mac:
 2. Open the Downloads folder, drag PeaceDeskHost into Applications, and double-click it there. If you still see a zip, double-click it first to unzip it.
 3. A "Not Opened" message is normal. Click Done. Go to System Settings → Privacy & Security, scroll down to Security, click Open Anyway, and enter this Mac's login password.
 4. The window goes through a few items one by one. When it sends you to System Settings, turn on the switch for PeaceDeskHost. When a prompt asks for permission, click Allow.
-5. If the window mentions 系统与 App 保护覆盖 (System & App Protection Override), follow the three steps it lists: click + and pick PeaceDeskHost; click Override System Protections at the bottom left (it may say Bypass System Protections), not Choose Apps; click OK for each item, then Allow System & App Protection Override; enter the password and click Modify Settings.
-6. When you get to 到另一台 Mac 上打开 PeaceDesk (Open PeaceDesk on the Other Mac), click 那边打开了，开始配对 (It's Open, Start Pairing), then 列表里没有？ (Not in the List?), and read me the address marked 私有网络 (Private Network). If both Macs show the same number, click 一致 (They Match). If two minutes have passed, click 再等两分钟 (Wait Two More Minutes).
+5. If the window mentions System & App Protection Override, follow the three steps it lists: click + and pick PeaceDeskHost; click Override System Protections at the bottom left (it may say Bypass System Protections), not Choose Apps; click OK for each item, then Allow System & App Protection Override; enter the password and click Modify Settings.
+6. When you get to "Open PeaceDesk on the other Mac", click "It’s Open, Start Pairing", then "Not in the List?", and read me the address marked "Private Network". If both Macs show the same number, click "They Match". If two minutes have passed, click "Wait Two More Minutes".
 
 </details>
 
 ## Using it
 
-Open it to connect, and close the window to disconnect. Hold `⌥` while opening it to see the list first. It asks for Touch ID or your password the first time you connect after opening it, and again after 12 hours.
+Open PeaceDesk to connect, and close the window to disconnect. With several Macs paired, you pick one from the list. With only one, hold `⌥` while opening PeaceDesk to see the list first. It asks for Touch ID or your password the first time you connect after opening it, and again after 12 hours.
 
 ### Keyboard shortcuts
 
@@ -346,7 +346,7 @@ These belong to PeaceDesk. Everything else goes to the other Mac, including thes
 | `⌃⌥⌘ Return` | Enter or leave full screen. Push the pointer to the top center for the toolbar |
 | `⌃⌥⌘ M` | Enter or leave the mini window |
 | `⌃⌥⌘ F`, `⌃⌥⌘ T` | Files, terminal |
-| `⌃⌥⌘ C` | Copy the other Mac's picture |
+| `⌃⌥⌘ C` | Copy a picture of the other Mac's screen |
 | `⌃⌥⌘ S` | Turn the other Mac's sound on or off |
 | `` ⌃⌥⌘ ` `` | Go to the next Mac's window. It's the key above `Tab` |
 | `⌃⌥⌘` and scroll, `⌃⌥⌘ 0` | Magnify, back to original size (experimental) |
@@ -354,29 +354,29 @@ These belong to PeaceDesk. Everything else goes to the other Mac, including thes
 
 ### Common tasks
 
-The toolbar has icons only. Hover for their names: **显示** (Display, sliders), **文件** (Files, folder), **终端** (Terminal), **更多** (More, three dots).
+The toolbar icons are, from left to right, **View Options** (sliders), **Files** (folder), **Terminal** and **More** (three dots). Hover over one to see what it does.
 
 | To do this | How |
 |---|---|
-| Send or get files | Drag them in or out. If no folder is recognized, they go to its Downloads → PeaceDesk |
-| Open a terminal | **终端** in the toolbar, or **⋯ → 打开终端** (Open Terminal) in the list. Turn on Remote Login on the other Mac first |
-| Get notified when work stops | Leave the terminal window open. Notifications can be turned off in **设置…** (Settings) |
-| See a web page it serves | **更多 → 端口映射…** (Port Forwarding). This needs Remote Login too |
-| Open more windows, or just one app | **显示 → 在新窗口打开** (Open in New Window) |
-| Match its desktop to your window (experimental) | Under **显示**, choose **另建一块，大小跟着窗口变** (New Display, Sized to the Window) |
-| Unlock with Touch ID | While it's locked, click **记住密码…** (Remember Password) at the top of the picture |
-| Cover its screen | **更多 → 遮住那台 Mac 的屏幕** (Cover That Mac's Screen). It stays on for later connections |
-| Fix a broken picture | **更多 → 不常改的 → 刷新画面** (Less Common → Refresh Picture) |
+| Send or get files | Drag them into the picture, or out of it. If it isn't clear which folder you dropped them on, they go to Downloads → PeaceDesk on the other Mac |
+| Open a terminal | **Terminal** in the toolbar, or **⋯ → Open Terminal** in the list. Turn on Remote Login on the other Mac first |
+| Get notified when work stops | Leave the terminal window open. Notifications can be turned off in **Settings…** |
+| Open a web page running on the other Mac | **More → Port Forwarding…**, which needs Remote Login too |
+| Open more windows, or just one app | **View Options → Open in New Window** |
+| Match its desktop to your window (experimental) | Under **View Options**, choose **Add a Display, Sized to the Window** |
+| Unlock with Touch ID | While it's locked, click **Remember Password…** at the top of the picture |
+| Cover its screen | **More → Cover the Other Mac’s Screen**. It stays on for later connections |
+| Fix a broken picture | **More → Less Common → Refresh Picture** |
 
 <details>
 <summary><strong>Connect from the Dock, a quick link or Shortcuts</strong></summary>
 
-- **Dock**: hold the PeaceDesk icon and pick a Mac. If the app is still open with no windows, click the icon to see the list.
-- **Quick link**: in the list, choose **⋯ → 拷贝快捷网址** (Copy Quick Link) for that Mac. You get a line like `peacedesk://connect/3fa9c1d2`. Put it in your bookmarks or in Raycast, and one click connects.
+- **Dock**: press and hold the PeaceDesk icon, and pick a Mac. If the app is still open with no windows, click the icon to see the list.
+- **Quick link**: in the list, choose **⋯ → Copy Quick Link** for that Mac. You get a line like `peacedesk://connect/3fa9c1d2`. Put it in your bookmarks or in Raycast, and one click connects.
 - **Shortcuts**: create a shortcut, add the **Open URLs** action, and paste the link into it.
 - **Terminal**: `open peacedesk://connect/3fa9c1d2`. Change `connect` to `terminal` to open that Mac's terminal instead.
 
-It asks before connecting, because web pages can open links like this too. To stop it from asking, use the link you copy from **⋯**, which has a code in it. A link written with the Mac's name asks every time. After installing a new version, open the app once so that macOS recognizes these links.
+It asks before connecting, because web pages can open links like this too. To stop it from asking, use the link you copy from **⋯**, which has a code in it, and select **Don’t ask again for this quick link** when it asks. A link written with the Mac's name asks every time. After installing a new version, open the app once so that macOS recognizes these links.
 
 </details>
 
@@ -385,37 +385,37 @@ It asks before connecting, because web pages can open links like this too. To st
 
 **Toolbar**
 
-- If the other Mac has two or more displays, **屏幕** (Displays) comes first, on the left. Pick the one to see there, or create a new one. With one display, it's all under **显示**.
-- **显示** also has full screen, the mini window, magnifying, data saver, HDR and frame rate. **更多** also has locking, switching the input method, and power.
-- To choose how soon the other Mac locks after you disconnect, go to **更多 → 不常改的 → 断开后** (After Disconnecting): right away, after 1 minute or after 5.
-- To hear the sound on the other Mac as well, turn on **更多 → 不常改的 → 那台 Mac 也出声** (Play Sound on the Other Mac Too).
+- If the other Mac has two or more displays, **Displays** comes first, on the left. Pick the one to see there, or add one. With one display, it's all under **View Options**.
+- **View Options** also has full screen, the mini window, magnifying, data saver, HDR and frame rate. **More** also has locking, switching the other Mac's input source, and power.
+- To choose how soon the other Mac locks after you disconnect, go to **More → Less Common → After Disconnecting**: right away, after 1 minute or after 5.
+- To hear the sound on the other Mac as well, turn on **More → Less Common → Play Sound on the Other Mac Too**.
 
 **Terminal**
 
 - On the other Mac, turn on Remote Login in **System Settings → General → Sharing**, for your own account only. The terminal uses the ssh that comes with macOS.
-- The first time, it asks whether to skip the password from then on. The key is in your Mac's Secure Enclave, and you can revoke it at any time with **更多 → 不常改的 → 收回终端授权…** (Revoke Terminal Access).
+- The first time, it asks whether to skip the password from then on. The key is in your Mac's Secure Enclave, and **More → Less Common → Revoke Terminal Access…** revokes it at any time.
 - It uses `tmux` if the other Mac has it, and the `screen` command that comes with macOS if not. Programs keep running when you close the window or lose the connection, and next time you're back in the same session. Type `exit` to end it.
 - Scroll up to see earlier output. With `screen`, the terminal tells you which keys to press to see what you missed while disconnected.
-- Pick a font with **显示 → 终端字体…** (View → Terminal Font) in the menu bar. `⌘+` and `⌘−` change the size.
-- Back at the other Mac, click the menu bar icon and choose **在这里接着用远程终端** (Continue the Remote Terminal Here).
+- Pick a font with **View → Terminal Font…** in the menu bar. `⌘+` and `⌘−` change the size.
+- Back at the other Mac, click the menu bar icon and choose **Continue the Remote Terminal Here**.
 
 **When work stops**
 
 - It can't tell a finished job from one waiting for your reply, so it notifies you for both. It only watches for new output, so a program that works silently counts as stopped, too. Very short jobs are left out.
 - Click the notification to go to that terminal. Each terminal notifies you at most once every 10 seconds, and the notification goes away once you've looked.
-- You're also notified when a program rings the bell or sends a message of its own (OSC 9 or 777), and when a transfer that took more than 10 seconds is done. You can turn each of these off in **设置…** (Settings, `⌘,`).
+- You're also notified when a program rings the bell or sends a message of its own (OSC 9 or 777), and when a transfer that took more than 10 seconds is done. You can turn each of these off in **Settings…** (`⌘,`).
 
 **Port forwarding**
 
-- Enter a port on the other Mac. Other devices on its local network work too. The first time, click **授权** (Authorize).
+- Enter a port on the other Mac, or on another device on its local network. The first time, click **Authorize**.
 - This also goes over the ssh that comes with macOS, and listens only on `127.0.0.1` on your Mac.
 
 **Files, copy and paste**
 
-- Files copied on the other Mac come over by themselves when you leave its window. Anything over 1 GB, or that would take more than half a minute, waits until you click **取到这台 Mac** (Fetch to This Mac) at the top of the picture, and then goes to Downloads. An interrupted transfer picks up where it left off.
-- `⌃⌥⌘F` opens the file panel, which shows the other Mac's home folder and external disks. Select something and click **取回** (Fetch). Zip `.app` bundles first.
-- While you're watching the picture, files give way to it and go more slowly. If you need them sooner, click **优先传文件** (Prioritize Files) in the file panel. The picture may stutter.
-- Turn the shared clipboard on or off at any time with **更多 → 共用剪贴板** (Share Clipboard). To share one way only, turn the other way off under **更多 → 不常改的**.
+- Files copied on the other Mac come over by themselves when you leave its window. Anything over 1 GB, or that would take more than half a minute, waits until you click **Fetch to This Mac** at the top of the picture, and then goes to Downloads. An interrupted transfer picks up where it left off.
+- `⌃⌥⌘F` opens the file panel, which shows the other Mac's home folder and external disks. Select something and click **Fetch**. Zip `.app` bundles first.
+- While you're watching the picture, files give way to it and go more slowly. If you need them sooner, click **Prioritize Files** in the file panel. The picture may stutter.
+- Turn the shared clipboard on or off at any time with **More → Share Clipboard**. To share one way only, turn the other way off under **More → Less Common**.
 
 **Covering the screen**
 
@@ -425,7 +425,7 @@ It asks before connecting, because web pages can open links like this too. To st
 
 ## Away from home
 
-Both Macs have to be on the same private network, such as Tailscale. While both are on it, connect once at home, and PeaceDesk remembers the address for later. Before you leave, click **出门前看一眼…** (Before You Leave) in PeaceDeskHost and take care of what it lists.
+Both Macs have to be on the same private network, such as Tailscale. While both are on it, connect once at home, and PeaceDesk remembers the address. Before you go, click **Before You Leave…** in PeaceDeskHost and take care of what it lists.
 
 <details>
 <summary><strong>With Tailscale, set up once at home</strong></summary>
@@ -446,17 +446,17 @@ Tailscale is a separate product with its own account. If the two Macs can't reac
 <tr>
 <td width="66%" valign="middle">
 
-1. If the PeaceDeskHost window lists anything under **要处理的问题** (Problems to Fix), deal with that first. Then click **出门前看一眼…** (Before You Leave) and run **出门前实测** (Pre-Trip Test). Someone has to be there to type the password and unlock it afterwards.
+1. If the PeaceDeskHost window lists anything under **Problems to Fix**, deal with that first. Then click **Before You Leave…**, and click **Start…** under **Pre-Trip Test**. Someone has to be there to type the password and unlock the Mac afterwards.
 2. Keep it plugged in with the lid open. Without an external display, it sleeps when the lid closes.
-3. If **值得先做的** (Worth Doing First) lists **出门前打开一次，把录屏授权续上** (Renew Screen Recording Before You Leave), click **现在就试** (Try It Now), then **Allow**. macOS asks about screen recording again from time to time.
+3. If **Worth Doing First** lists **Renew screen recording permission before you leave**, click **Try Now**, then **Allow**. macOS asks about screen recording again from time to time.
 4. Turn on Screen Sharing and Remote Login in System Settings, for your own account only. They're your way in if something goes wrong with PeaceDeskHost.
 5. Don't update macOS on it while you're away. An update may undo the permissions.
-6. Plan for a restart you didn't ask for. Until someone logs in, the private network app may not be running, so you can't find the Mac from outside. It's best to leave another device on in the same local network, and to log in from there with Screen Sharing.
+6. Plan for a restart you didn't ask for. Until someone logs in, the private network app may not be running, so you can't reach the Mac from outside. It's best to leave another device on in the same local network, and to log in from there with Screen Sharing.
 7. Use it at home for a few days in a row before you rely on it from far away.
 
 </td>
 <td width="34%">
-  <img src="docs/assets/check.webp" alt="The Before You Leave page in PeaceDeskHost: what to do first, the pre-trip test, and what it can't check by itself" width="100%" />
+  <img src="docs/assets/en/check.webp" alt="The Before You Leave page in PeaceDeskHost: what to do first, the Pre-Trip Test, and what it can't check by itself" width="100%" />
 </td>
 </tr>
 </table>
@@ -468,7 +468,7 @@ Tailscale is a separate product with its own account. If the two Macs can't reac
 The window says what it found, and the button on the card is the next step. If PeaceDeskHost itself fails, macOS Screen Sharing still gets you in, so turn that on before you leave.
 
 <p align="center">
-  <img src="docs/assets/reach.webp" alt="A card in the middle of the window explaining why the other Mac can't be reached, with buttons for what to do next" width="480" />
+  <img src="docs/assets/en/reach.webp" alt="A card in the middle of the window explaining why the other Mac can't be reached, with buttons for what to do next" width="480" />
 </p>
 
 <details>
@@ -478,12 +478,12 @@ The window says what it found, and the button on the card is the next step. If P
 |---|---|
 | Disk still locked after a restart | From the same local network, log in to the other Mac with ssh and enter the login password to unlock the disk |
 | Stuck at the login window | Log in with macOS Screen Sharing. It has to be on, with both Macs on the same local network, or on a private network that has already connected by itself. Tailscale's App Store version only runs after someone logs in |
-| It's locked and you can't see the picture | Unlock it with Screen Sharing. The picture comes back by itself |
+| It's locked and you can't see the picture | If you've saved its password, click **Unlock with Touch ID** on the card. If not, unlock it with Screen Sharing. The picture comes back by itself |
 | Screen recording has expired | Get in with Screen Sharing and click **Allow** |
-| PeaceDeskHost isn't accepting connections | Click **把它叫起来** (Wake It) on the card. The button appears only if Remote Login is on there. If its terminal still asks you for a password, PeaceDesk copies a command and opens the terminal: log in, paste it and press Return. If that doesn't help, get in with Screen Sharing, open PeaceDeskHost, and see whether someone chose **停止接受连接** (Stop Accepting Connections) |
+| PeaceDeskHost isn't accepting connections | Click **Start PeaceDeskHost** on the card. The button appears only if Remote Login is on there. If its terminal still asks you for a password, PeaceDesk copies a command and opens the terminal: log in, paste it and press Return. If that doesn't help, get in with Screen Sharing, open PeaceDeskHost, and see whether someone chose **Stop Accepting Connections** |
 | It asks you to pair again | The pairing was removed on the other Mac, or its data was deleted. Pair again, with someone at each Mac |
 
-The steps for the first two, and the command that starts PeaceDeskHost, are in the list under **⋯ → 连不上时的办法…** (If You Can't Connect).
+For the first two, choose **⋯ → If You Can’t Connect…** in the list. The steps are there, and so is the command that starts PeaceDeskHost.
 
 </details>
 
@@ -491,7 +491,7 @@ The steps for the first two, and the command that starts PeaceDeskHost, are in t
 
 - No account, no server of ours, no data collected. Only checking for updates contacts GitHub, and it's off by default.
 - Only paired Macs can connect. Others are refused during the TLS 1.3 handshake. Each Mac's identity key stays in its own Secure Enclave and can't be exported.
-- A paired Mac can connect at any time, see the screen, use the keyboard and mouse, and read and save files in the home folder and on external disks. Nobody there is asked first. To end that, click **⋯ → 取消配对…** (Unpair) next to it in PeaceDeskHost.
+- A paired Mac can connect at any time, see the screen, use the keyboard and mouse, and read and save files in the home folder and on external disks. Nobody there is asked first. To end that, click **⋯ → Unpair…** next to it in PeaceDeskHost.
 - When you disconnect, the other Mac locks at once. If the network drops, it locks after 30 seconds, with its desktop open until then.
 - `PeaceDesk.app` has no code that records the screen, listens on a port or simulates input, so nobody can use it to control your Mac.
 - The other Mac only handles connections from local and private network addresses, on port 7790, plus 7791 while pairing. **Don't open these ports to the internet on your router.**
@@ -502,14 +502,14 @@ The steps for the first two, and the command that starts PeaceDeskHost, are in t
 <details>
 <summary><strong>Updates, problem reports, logs: what leaves your Mac</strong></summary>
 
-**Checking for updates.** PeaceDesk only talks between your own two Macs, with one exception: it can ask GitHub which version is the latest. By default it never asks. It asks once when you choose 检查更新… (Check for Updates), and once a day only if you turn on 每天自动检查更新 (Check for Updates Daily); if a daily check gets no answer, it tries again an hour later. It contacts only api.github.com, and sends nothing but the request itself and the app's name: no version number, system, language, identifier or cookies. As with any website, GitHub sees your IP address. Each Mac checks on its own. The app never downloads or installs anything by itself: 去下载 (Download) only opens the release page in your browser.
+**Checking for updates.** PeaceDesk only talks between your own two Macs, with one exception: it can ask GitHub which version is the latest. By default it never asks. It asks once when you choose **Check for Updates…**, and once a day only if you turn on **Check for updates daily**; if a daily check gets no answer, it tries again an hour later. It contacts only api.github.com, and sends nothing but the request itself and the app's name: no version number, system, language, identifier or cookies. As with any website, GitHub sees your IP address. Each Mac checks on its own. The app never downloads or installs anything by itself: the **Download** button only opens the release page in your browser.
 
-**Report a problem.** Choose 帮助 → 反馈问题… (Help → Report a Problem) in the menu bar; in PeaceDeskHost it's under 帮助 at the bottom of the window. You first see exactly what will be copied: app and macOS versions and Mac models, plus how fast recent connections were and how they ended (in PeaceDesk), or whether each of the three permissions is granted (in PeaceDeskHost). Nothing is copied until you click 拷贝并打开 (Copy and Open), which also opens GitHub's issue page for you to paste and submit yourself. The text has no names, addresses or accounts, and this feature never sends anything on its own.
+**Report a problem.** Choose **Help → Report a Problem…** in the menu bar; in PeaceDeskHost it's under **Help** at the bottom of the window. You first see exactly what will be copied: app and macOS versions and Mac models, plus how fast recent connections were and how they ended (in PeaceDesk), or whether each of the three permissions is granted (in PeaceDeskHost). Nothing is copied until you click **Copy and Open**, which also opens GitHub's issue page for you to paste and submit yourself. The text has no names, addresses or accounts, and this feature never sends anything on its own.
 
 **Logs** stay on each Mac.
 
 - `~/Library/Logs/PeaceDesk/link.log` on your Mac: how fast each connection was, how often it dropped and how it ended. No names or addresses.
-- `~/Library/Logs/PeaceDeskHost/host.log` on the other Mac: times, actions, device names and the addresses connections came from. **连接记录…** (Connection History) is read from it, and **清空记录…** (Clear History) deletes it too.
+- `~/Library/Logs/PeaceDeskHost/host.log` on the other Mac: times, actions, device names and the addresses connections came from. **Connection History…** is read from it, and **Clear History…** deletes it too.
 - Neither records keystrokes, the clipboard or file contents.
 
 </details>
@@ -523,25 +523,25 @@ Log in to the other Mac with ssh from another device and run:
 /Applications/PeaceDeskHost.app/Contents/MacOS/PeaceDeskHost --remove-device
 ```
 
-It lists the paired Macs. Add a name or number to unpair one: its connection drops at once, the other Mac locks, and its terminal access goes too.
+It lists the paired Macs, each with an ID. Run it again with a name or ID at the end to unpair that Mac. Its connection drops at once, its terminal access is revoked, and the other Mac locks.
 
 </details>
 
 ## Updating and uninstalling
 
-Update both, PeaceDeskHost first, with someone at that Mac. Dragging PeaceDeskHost to the Trash doesn't uninstall it. Choose **卸载 PeaceDeskHost…** (Uninstall PeaceDeskHost) from its menu bar icon.
+Update both Macs, PeaceDeskHost first, with someone at that Mac. Dragging PeaceDeskHost to the Trash doesn't fully uninstall it. Choose **Uninstall PeaceDeskHost…** from its menu bar icon.
 
 <details>
 <summary><strong>Updating</strong></summary>
 
-To look for a new version, choose **检查更新…** (Check for Updates) from the PeaceDesk menu at the top of the screen. For PeaceDeskHost, it's under the menu bar icon.
+To look for a new version, choose **Check for Updates…** from the PeaceDesk menu at the top of the screen. For PeaceDeskHost, it's under the menu bar icon.
 
 Keep the old downloads for now. Different versions can still connect, just without the new features.
 
-- **PeaceDeskHost**: update it at the Mac itself. Unzip the new one, double-click it, and click **移到「应用程序」并重新打开** (Move to Applications and Reopen). The old copy goes to the Trash, and the connection comes back by itself ten seconds or so later. Don't do this while you're away: if the permissions don't survive, you can't see or control that Mac. If it can't wait, first make sure you can get in from outside with macOS Screen Sharing.
+- **PeaceDeskHost**: update it at the Mac itself. Unzip the new one, double-click it, and click **Move to Applications and Reopen**. The old copy goes to the Trash, and the connection comes back by itself 10 to 20 seconds later. Don't do this while you're away: if the permissions don't survive, you can't see or control that Mac. If it can't wait, first make sure you can get in from outside with macOS Screen Sharing.
 - **PeaceDesk**: quit it, replace the copy in Applications, and open the new one. There's no need to pair again.
 
-macOS will probably block the new download once more. Allow it as on [first launch](#first-launch). Pairing and permissions should still be there. If the PeaceDeskHost window shows nothing under **要处理的问题** (Problems to Fix), and your Mac is still listed under **能连它的 Mac** (Macs That Can Connect), all is well.
+macOS will probably block the new download once more. Allow it as on [first launch](#first-launch). Pairing and permissions should still be there. If the PeaceDeskHost window shows nothing under **Problems to Fix**, and your Mac is still listed under **Macs That Can Connect**, all is well.
 
 </details>
 
@@ -550,11 +550,11 @@ macOS will probably block the new download once more. Allow it as on [first laun
 
 If you only drag the app to the Trash, it's still set to start by itself, and the key for the terminal is still there.
 
-**PeaceDeskHost (the other Mac)**: at that Mac, choose **卸载 PeaceDeskHost…** (Uninstall PeaceDeskHost) from the menu bar icon. If someone is controlling that Mac, disconnect first. Uninstalling removes every pairing, revokes the terminal keys, deletes settings and records, moves the app to the Trash, and finally stops it from starting at login. The permissions in System Settings stay. Remove those yourself under **Privacy & Security**.
+**PeaceDeskHost (the other Mac)**: at that Mac, choose **Uninstall PeaceDeskHost…** from the menu bar icon. If someone is controlling that Mac, disconnect first. Uninstalling removes every pairing, revokes the terminal keys, deletes settings and records, moves the app to the Trash, and finally turns off **Open at login**. The permissions in System Settings stay. Remove those yourself under **Privacy & Security**.
 
 **PeaceDesk (your Mac)**
 
-1. In the PeaceDeskHost window on the other Mac, click **⋯ → 取消配对…** (Unpair) next to your Mac.
+1. In the PeaceDeskHost window on the other Mac, click **⋯ → Unpair…** next to your Mac.
 2. Quit PeaceDesk. Delete `PeaceDesk.app` from Applications, and these from your Library folder. The key used to connect is among them, and it can't be recovered:
 
    ```text
@@ -620,7 +620,7 @@ scripts/package.sh
 ```
 
 - `build-app.sh` builds and signs `PeaceDesk.app` and `PeaceDeskHost.app` into `build/`.
-- `check.sh` runs all the tests, then looks at both built apps: whether their security settings are right, and whether `PeaceDesk.app` contains code that records the screen, listens on a port or simulates input. It exits with 1 if anything fails.
+- `check.sh` runs all the tests, checks the translations, then looks at both built apps: whether their security settings are right, and whether `PeaceDesk.app` contains code that records the screen, listens on a port or simulates input. It exits with 1 if anything fails.
 - `package.sh` zips both apps and the demo, and writes `SHA256SUMS.txt`.
 
 If a script can't find your certificate, check that you typed its name exactly. `security find-identity -p codesigning` lists what you have. To see whether it compiles at all, use `-` as the name. That gives you an ad-hoc signature, and you'll have to grant permissions again after every build.

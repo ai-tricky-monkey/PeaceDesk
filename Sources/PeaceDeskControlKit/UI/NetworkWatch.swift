@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import Observation
 
 /// 网络慢到影响操作了没有。忽快忽慢时不跟着闪：变了以后，持续一会儿才算。
@@ -39,7 +40,7 @@ import Observation
     private static func slowness(in statistics: SessionStatistics) -> String? {
         if statistics.roundTrip.isFinite, statistics.roundTrip > 100 { return "\(Int(min(statistics.roundTrip, 99_999).rounded())) ms" }
         // 只是丢包多的时候，往返可能很短，写出来反而不像慢。
-        if statistics.loss.isFinite, statistics.loss > 0.03 { return "丢包 \(Int((min(statistics.loss, 1) * 100).rounded()))%" }
+        if statistics.loss.isFinite, statistics.loss > 0.03 { return String(localized: "丢包 \(Int((min(statistics.loss, 1) * 100).rounded()))%") }
         return nil
     }
 }

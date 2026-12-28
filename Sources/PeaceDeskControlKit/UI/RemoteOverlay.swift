@@ -135,9 +135,9 @@ private struct StatusCard: View {
 
     private func elapsed(at now: Date) -> String? {
         switch status.waiting {
-        case .disconnected(let since): "已经断开 \(Wording.elapsed(now.timeIntervalSince(since)))"
+        case .disconnected(let since): String(localized: "已经断开 \(Wording.elapsed(now.timeIntervalSince(since)))")
         // 一下就过去的不用数。
-        case .sinceShown where now.timeIntervalSince(since) >= 2: "已经 \(Wording.elapsed(now.timeIntervalSince(since)))"
+        case .sinceShown where now.timeIntervalSince(since) >= 2: String(localized: "已经 \(Wording.elapsed(now.timeIntervalSince(since)))")
         default: nil
         }
     }
@@ -159,22 +159,65 @@ struct StatusTip: View {
     let close: () -> Void
 
     var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: tip.symbol).foregroundStyle(.secondary).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: tip.title)
-                if let detail = tip.detail { Text(verbatim: detail).font(.subheadline).foregroundStyle(.secondary).monospacedDigit() }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            ForEach(tip.buttons) { Button($0.title, action: $0.press).buttonBorderShape(.capsule).fixedSize().clickable(areas) }
-            if tip.stay == .untilClosed {
-                Button(action: close) { Image(systemName: "xmark").foregroundStyle(.secondary).frame(width: 20, height: 20).contentShape(.rect) }
-                    .buttonStyle(.plain).help("关掉这条提示").accessibilityLabel("关掉这条提示").clickable(areas)
-            }
+        Group {
+            // 窗口窄、按钮名字又长的时候，字会被挤成一小条，按钮改放到字下面。
+            if tip.buttons.isEmpty { row } else { ViewThatFits(in: .horizontal) { row; stacked } }
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
-        .glassEffect(in: .capsule)
+        // 一两行时正好是整圆角。再高，整圆角就成了鸡蛋。
+        .glassEffect(in: .rect(cornerRadius: 26))
         .frame(maxWidth: 620)
+    }
+
+    private var row: some View {
+        HStack(spacing: 10) {
+            icon
+            RoomForWords { words }
+            buttons
+            closeButton
+        }
+    }
+
+    private var stacked: some View {
+        HStack(alignment: .top, spacing: 10) {
+            icon
+            VStack(alignment: .leading, spacing: 10) {
+                words
+                HStack(spacing: 10) { buttons }
+            }
+            closeButton
+        }
+    }
+
+    private var icon: some View { Image(systemName: tip.symbol).foregroundStyle(.secondary).accessibilityHidden(true) }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(verbatim: tip.title)
+            if let detail = tip.detail { Text(verbatim: detail).font(.subheadline).foregroundStyle(.secondary).monospacedDigit() }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var buttons: some View { ForEach(tip.buttons) { Button($0.title, action: $0.press).buttonBorderShape(.capsule).fixedSize().clickable(areas) } }
+
+    @ViewBuilder private var closeButton: some View {
+        if tip.stay == .untilClosed {
+            Button(action: close) { Image(systemName: "xmark").foregroundStyle(.secondary).frame(width: 20, height: 20).contentShape(.rect) }
+                .buttonStyle(.plain).help("关掉这条提示").accessibilityLabel("关掉这条提示").clickable(areas)
+        }
+    }
+
+    /// 比哪种摆法放得下时，字只算要这么宽：长的本来就要折行，不为它换摆法；短的有多宽算多宽。
+    private struct RoomForWords: Layout {
+        static let enough: CGFloat = 220
+
+        func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+            guard proposal.width == nil else { return subviews[0].sizeThatFits(proposal) }
+            return subviews[0].sizeThatFits(ProposedViewSize(width: min(subviews[0].sizeThatFits(.unspecified).width, Self.enough), height: proposal.height))
+        }
+
+        func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) { subviews[0].place(at: bounds.origin, proposal: ProposedViewSize(bounds.size)) }
     }
 }
 
@@ -193,8 +236,8 @@ private struct DropHint: View {
             } else {
                 RoundedRectangle(cornerRadius: 18).strokeBorder(.tint, style: StrokeStyle(lineWidth: 3, dash: [10, 7])).padding(14)
             }
-            if let place {
-                Label { Text(verbatim: "松手就存到\(place)").lineLimit(1).truncationMode(.middle) } icon: { Image(systemName: "square.and.arrow.down").foregroundStyle(.secondary) }
+            if let hint {
+                Label { Text(verbatim: hint).lineLimit(1).truncationMode(.middle) } icon: { Image(systemName: "square.and.arrow.down").foregroundStyle(.secondary) }
                     .font(.title3.weight(.medium))
                     .padding(.horizontal, 16).padding(.vertical, 10)
                     .glassEffect(in: .capsule)
@@ -212,11 +255,11 @@ private struct DropHint: View {
     }
 
     /// 还没问到的那一小会儿什么都不说，免得说了又改口。
-    private var place: String? {
+    private var hint: String? {
         switch destination {
         case .asking: nil
-        case .receivingFolder: "「\(hostName.asLabel)」的「下载 → PeaceDesk」"
-        case .folder(let folder): "「\(Wording.folderName(folder.path, home: folder.home))」"
+        case .receivingFolder: String(localized: "松手就存到「\(hostName.asLabel)」的「下载 → PeaceDesk」")
+        case .folder(let folder): String(localized: "松手就存到「\(Wording.folderName(folder.path, home: folder.home))」")
         }
     }
 }

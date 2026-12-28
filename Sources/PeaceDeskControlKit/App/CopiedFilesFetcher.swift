@@ -111,16 +111,16 @@ import PeaceDeskShare
         guard done.isReserved || done.change == change, done.files.fill(result.saved.map { URL(fileURLWithPath: $0) }), let placed = done.files.change else { return folder.remove(copy.id) }
         folder.removeWhenReplaced(copy.id, change: placed)
         if let skipped = result.skipped.first {
-            notify("那台 Mac 上复制的文件有 \(result.skipped.count) 个没取过来：\(skipped.reason.localizedDescription)。其余的可以粘贴了")
+            notify(String(localized: "那台 Mac 上复制的文件有 \(result.skipped.count) 个没取过来：\(skipped.reason.localizedDescription)。其余的可以粘贴了"))
         } else if !done.isReserved {
-            notify("那台 Mac 上复制的文件取过来了，可以粘贴了")
+            notify(String(localized: "那台 Mac 上复制的文件取过来了，可以粘贴了"))
         }
     }
 
     private func fail(_ copy: FileCopy, _ error: Error) {
         guard let failed = fetching, failed.copy == copy else { return }
         forget()
-        notify("那台 Mac 上复制的文件没取过来：\(error.localizedDescription)")
+        notify(String(localized: "那台 Mac 上复制的文件没取过来：\(error.localizedDescription)"))
     }
 }
 

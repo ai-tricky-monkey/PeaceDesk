@@ -1,0 +1,6 @@
+"NSDesktopFolderUsageDescription" = "用来发送你选中的文件，和存放从另一台 Mac 取回的文件。";
+"NSDocumentsFolderUsageDescription" = "用来发送你选中的文件，和存放从另一台 Mac 取回的文件。";
+"NSDownloadsFolderUsageDescription" = "用来发送你选中的文件，和存放从另一台 Mac 取回的文件。";
+"NSLocalNetworkUsageDescription" = "用来发现和连接同一局域网里的另一台 Mac。";
+"NSNetworkVolumesUsageDescription" = "用来发送你选中的文件，和存放从另一台 Mac 取回的文件。";
+"NSRemovableVolumesUsageDescription" = "用来发送你选中的文件，和存放从另一台 Mac 取回的文件。";

@@ -99,7 +99,7 @@ struct ClipboardExchange: Sendable {
     mutating func receive(_ frame: ChannelFrame) throws -> Outcome? {
         switch frame {
         case Self.acknowledgement:
-            guard unacknowledged > 0 else { throw LinkError.malformed("剪贴板：多余的确认") }
+            guard unacknowledged > 0 else { throw LinkError.malformed(String(localized: "剪贴板：多余的确认")) }
             unacknowledged -= 1
             // 按先后确认，所以全部确认完，最新这份也就送到了。
             guard unacknowledged == 0, let sent = outgoing, sent.offer == nil, sent.segments.isEmpty else { return nil }
@@ -114,8 +114,8 @@ struct ClipboardExchange: Sendable {
             begin(try ClipboardOffer(message: message))
             return nil
         case .bytes(let segment):
-            guard incoming != nil else { throw LinkError.malformed("剪贴板：没有清单的内容") }
-            guard owedAcknowledgements + pendingWrites < Self.maxUnacknowledged else { throw LinkError.malformed("剪贴板：不等确认就接着发") }
+            guard incoming != nil else { throw LinkError.malformed(String(localized: "剪贴板：没有清单的内容")) }
+            guard owedAcknowledgements + pendingWrites < Self.maxUnacknowledged else { throw LinkError.malformed(String(localized: "剪贴板：不等确认就接着发")) }
             try incoming!.append(segment)
             if incoming!.finished != nil {
                 pendingWrites += 1

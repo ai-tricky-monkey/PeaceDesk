@@ -1,4 +1,5 @@
 import CryptoKit
+import PeaceDeskCore
 import PeaceDeskLink
 import Foundation
 
@@ -53,9 +54,9 @@ actor FileReceiver {
     /// 放进本机指定的位置，不存在就新建。
     init(destination: URL, limits: FileLimits = FileLimits(), partialFolders: PartialFolders? = nil) {
         openDestination = {
-            do { try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true) } catch { throw FileProblem(error, "新建文件夹") }
+            do { try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true) } catch { throw FileProblem(error, String(localized: "新建文件夹")) }
             // 这个位置由本机指定，它自己可以是符号链接；里面的每一级都不行。
-            return try OpenedFile("打开文件夹") { open(destination.path, O_RDONLY | O_DIRECTORY | O_CLOEXEC) }
+            return try OpenedFile(String(localized: "打开文件夹")) { open(destination.path, O_RDONLY | O_DIRECTORY | O_CLOEXEC) }
         }
         refusesHiddenNames = false
         self.limits = limits
@@ -74,7 +75,7 @@ actor FileReceiver {
 
     private func checkTopName(_ name: String) throws {
         try FileName.check(name)
-        guard !refusesHiddenNames || !name.hasPrefix(".") else { throw FileProblem(.illegalName, "以点开头的只能存到「下载 → PeaceDesk」") }
+        guard !refusesHiddenNames || !name.hasPrefix(".") else { throw FileProblem(.illegalName, String(localized: "以点开头的只能存到「下载 → PeaceDesk」")) }
     }
 
     /// 停下来，半截留着，下次接着传。
@@ -130,7 +131,7 @@ actor FileReceiver {
                 isContinuing = false
             } else {
                 let code = errno
-                guard code == EEXIST else { throw FileProblem(code: code, "新建文件夹") }
+                guard code == EEXIST else { throw FileProblem(code: code, String(localized: "新建文件夹")) }
                 // 同名的是文件、符号链接，或者别的文件夹，都换下一个名字。等到锁以后再看一次：对方可能刚好传完了。
                 guard let found = try? openSubfolder(candidate, in: root), found.attribute(Self.folderMark) == mark,
                       found.lock(until: lockDeadline), found.attribute(Self.folderMark) == mark else {
@@ -142,7 +143,7 @@ actor FileReceiver {
             folder = opened
             return (candidate, try opened.path)
         }
-        throw FileProblem(.illegalName, "同名的太多")
+        throw FileProblem(.illegalName, String(localized: "同名的太多"))
     }
 
     private func prepareNewFolder(_ name: String, in parent: OpenedFile, _ mark: Data) throws -> OpenedFile {
@@ -189,7 +190,7 @@ actor FileReceiver {
             }
             guard creating else { throw FileProblem(.notFound) }
             let code = mkdirat(current.descriptor, name, 0o755) == 0 ? 0 : errno
-            guard code == 0 || code == EEXIST else { throw FileProblem(code: code, "新建文件夹") }
+            guard code == 0 || code == EEXIST else { throw FileProblem(code: code, String(localized: "新建文件夹")) }
             guard let made = try openSubfolder(name, in: current) else { throw FileProblem(.notFound) }
             if code == 0 { try markAsDownloaded(made) }
             current = made
@@ -200,7 +201,7 @@ actor FileReceiver {
     /// 不存在时返回 nil，是文件或符号链接时报错。
     private func openSubfolder(_ name: String, in parent: OpenedFile) throws -> OpenedFile? {
         do {
-            return try OpenedFile("打开文件夹") { openat(parent.descriptor, name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC) }
+            return try OpenedFile(String(localized: "打开文件夹")) { openat(parent.descriptor, name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC) }
         } catch let problem as FileProblem where problem.kind == .notFound {
             return nil
         } catch let problem as FileProblem where problem.kind == .notAFolder {
@@ -225,7 +226,7 @@ actor FileReceiver {
                 if case .have(let bytes) = standing, let size = offers[index].version?.size { needed += size - bytes }
                 return standing
             } catch {
-                return .refused(error as? FileProblem ?? FileProblem(error, "查看文件"))
+                return .refused(error as? FileProblem ?? FileProblem(error, String(localized: "查看文件")))
             }
         }
         try Task.checkCancellation()
@@ -236,11 +237,11 @@ actor FileReceiver {
     private func standing(of index: Int) throws -> FileStanding {
         let offer = batch[index], isInFolder = folder != nil
         try FileName.check(offer.path)
-        guard isInFolder || (offer.path.count == 1 && offer.version != nil) else { throw FileProblem(.illegalName, "没有先打开文件夹") }
+        guard isInFolder || (offer.path.count == 1 && offer.version != nil) else { throw FileProblem(.illegalName, String(localized: "没有先打开文件夹")) }
         if !isInFolder { try checkTopName(offer.path[0]) }
         // 逐级往下建时系统不拦超长的路径，可是建好以后谁都打不开，查路径时还会误报「磁盘空间不足」。留出临时文件名的长度。
         let length = try offer.path.reduce((folder ?? openRoot()).path.utf8.count) { $0 + 1 + $1.utf8.count }
-        guard length + 48 < MAXPATHLEN else { throw FileProblem(.illegalName, "路径太长") }
+        guard length + 48 < MAXPATHLEN else { throw FileProblem(.illegalName, String(localized: "路径太长")) }
         guard let version = offer.version else { return .saved(path: try subfolder(offer.path[...], creating: true).path) }
         guard version.isPlausible else { throw FileProblem(.wrongSize) }
         let parent: OpenedFile
@@ -268,7 +269,7 @@ actor FileReceiver {
         let wanted = bytes + limits.reservedSpace, available = limits.availableSpace(try openRoot().path, wanted)
         guard available >= wanted else {
             let sizes = [bytes, available, limits.reservedSpace].map { $0.formatted(.byteCount(style: .file)) }
-            throw FileProblem(.noSpace, "还要写入 \(sizes[0])，可用 \(sizes[1])，另外要留出 \(sizes[2])")
+            throw FileProblem(.noSpace, String(localized: "还要写入 \(sizes[0])，可用 \(sizes[1])，另外要留出 \(sizes[2])"))
         }
     }
 
@@ -302,12 +303,12 @@ actor FileReceiver {
         if let file = try? Self.claimPartial(name, in: parent, creating: true, until: lockDeadline) { return Partial(file: file, folder: parent, name: name, size: 0) }
         // 这个名字被占着：另一次传输正在写同一个文件，或者有人放了个符号链接。换个随机的，只是断线后续不上。
         let other = FileName.partial(of: UUID().uuidString)
-        let file = try OpenedFile("新建临时文件") { openat(parent.descriptor, other, O_RDWR | O_CREAT | O_EXCL | O_CLOEXEC, 0o600) }
+        let file = try OpenedFile(String(localized: "新建临时文件")) { openat(parent.descriptor, other, O_RDWR | O_CREAT | O_EXCL | O_CLOEXEC, 0o600) }
         return Partial(file: file, folder: parent, name: other, size: 0, isOneTime: true)
     }
 
     private static func claimPartial(_ name: String, in parent: OpenedFile, creating: Bool, until deadline: ContinuousClock.Instant) throws -> OpenedFile? {
-        let file = try OpenedFile("打开临时文件") {
+        let file = try OpenedFile(String(localized: "打开临时文件")) {
             openat(parent.descriptor, name, O_RDWR | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC | (creating ? O_CREAT : 0), 0o600)
         }
         guard file.lock(until: deadline) else { return nil }
@@ -338,14 +339,14 @@ actor FileReceiver {
     func begin(_ index: Int, version: FileVersion, permissions: UInt16, offset: Int64) throws {
         letGo()
         guard batch.indices.contains(index), let name = batch[index].path.last, version.isPlausible, (0...version.size).contains(offset) else {
-            throw LinkError.malformed("文件开头")
+            throw LinkError.malformed(String(localized: "文件开头"))
         }
         try requireSpace(for: version.size - offset)
         let partial = try partials.removeValue(forKey: index) ?? makePartial(for: batch[index])
         var starting = Incoming(partial: partial, name: name, version: version, permissions: permissions)
         incoming = starting
         if offset > 0 {
-            guard partial.size == offset, version == batch[index].version else { throw LinkError.malformed("续传位置") }
+            guard partial.size == offset, version == batch[index].version else { throw LinkError.malformed(String(localized: "续传位置")) }
             do { try Self.hash(partial.file, upTo: offset, into: &starting.hash) } catch let problem as FileProblem {
                 // 半截自己都读不出来了，留着只会次次卡在这里。
                 discard()
@@ -353,7 +354,7 @@ actor FileReceiver {
             }
         } else {
             // 先清空再写记录：反过来的话，中途断电会留下「新记录配旧内容」。
-            try OpenedFile.check("清空临时文件") { ftruncate(partial.file.descriptor, 0) }
+            try OpenedFile.check(String(localized: "清空临时文件")) { ftruncate(partial.file.descriptor, 0) }
             try partial.file.setAttribute(Self.partialMark, JSONEncoder().encode(version))
             starting.partial.size = 0
         }
@@ -366,7 +367,7 @@ actor FileReceiver {
         try withUnsafeTemporaryAllocation(byteCount: 1 << 20, alignment: 16) { buffer in
             while offset < end {
                 try Task.checkCancellation()
-                let count = try OpenedFile.check("读取临时文件") { pread(file.descriptor, buffer.baseAddress, min(buffer.count, Int(end - offset)), offset) }
+                let count = try OpenedFile.check(String(localized: "读取临时文件")) { pread(file.descriptor, buffer.baseAddress, min(buffer.count, Int(end - offset)), offset) }
                 guard count > 0 else { throw FileProblem(.wrongContent) }
                 hash.update(bufferPointer: UnsafeRawBufferPointer(rebasing: buffer[..<count]))
                 offset += Int64(count)
@@ -375,7 +376,7 @@ actor FileReceiver {
     }
 
     func write(_ piece: Data) throws {
-        guard let current = incoming else { throw LinkError.malformed("内容没有开头") }
+        guard let current = incoming else { throw LinkError.malformed(String(localized: "内容没有开头")) }
         guard Int64(piece.count) <= current.version.size - current.partial.size else {
             discard()
             throw FileProblem(.wrongSize)
@@ -384,10 +385,10 @@ actor FileReceiver {
             try piece.withUnsafeBytes { bytes in
                 var written = 0
                 while written < bytes.count {
-                    let count = try OpenedFile.check("写入") {
+                    let count = try OpenedFile.check(String(localized: "写入")) {
                         pwrite(current.partial.file.descriptor, bytes.baseAddress! + written, bytes.count - written, current.partial.size + Int64(written))
                     }
-                    guard count > 0 else { throw FileProblem(.disk, "写不进去") }
+                    guard count > 0 else { throw FileProblem(.disk, String(localized: "写不进去")) }
                     written += count
                 }
             }
@@ -407,7 +408,7 @@ actor FileReceiver {
 
     /// 校验通过才换成正式名字，返回最后的完整路径。
     func finish(sha256: Data) throws -> (path: String, bytes: Int64) {
-        guard let done = incoming else { throw LinkError.malformed("结尾没有开头") }
+        guard let done = incoming else { throw LinkError.malformed(String(localized: "结尾没有开头")) }
         let partial = done.partial, file = partial.file
         do {
             guard partial.size == done.version.size else { throw FileProblem(.wrongSize) }
@@ -425,7 +426,7 @@ actor FileReceiver {
         fchmod(file.descriptor, done.permissions & 0o755 | 0o600)
         let times = [timespec(tv_sec: 0, tv_nsec: Int(UTIME_NOW)), timespec(tv_sec: Int(done.version.seconds), tv_nsec: Int(done.version.nanoseconds))]
         futimens(file.descriptor, times)
-        try OpenedFile.check("写入磁盘") { fsync(file.descriptor) }
+        try OpenedFile.check(String(localized: "写入磁盘")) { fsync(file.descriptor) }
         let folder = try partial.folder.path, name = try giveFinalName(to: partial, done.name)
         incoming = nil
         file.removeAttribute(Self.partialMark)
@@ -434,14 +435,14 @@ actor FileReceiver {
 
     /// 改名是原子的，并且绝不覆盖：名字被占用就换下一个。
     private func giveFinalName(to partial: Partial, _ name: String) throws -> String {
-        guard try partial.folder.status(of: partial.name)?.isSame(as: partial.file.status) == true else { throw FileProblem(.disk, "临时文件被别的程序动过") }
+        guard try partial.folder.status(of: partial.name)?.isSame(as: partial.file.status) == true else { throw FileProblem(.disk, String(localized: "临时文件被别的程序动过")) }
         for candidate in FileName.candidates(for: name) {
             var code = renameatx_np(partial.folder.descriptor, partial.name, partial.folder.descriptor, candidate, UInt32(RENAME_EXCL)) == 0 ? 0 : errno
             if code == ENOTSUP { code = Self.renameByReserving(partial.name, to: candidate, in: partial.folder) }
             if code == 0 { return candidate }
-            guard code == EEXIST else { throw FileProblem(code: code, "改名") }
+            guard code == EEXIST else { throw FileProblem(code: code, String(localized: "改名")) }
         }
-        throw FileProblem(.illegalName, "同名的太多")
+        throw FileProblem(.illegalName, String(localized: "同名的太多"))
     }
 
     /// FAT 之类的盘没有「不覆盖」的改名：先新建一个空文件占住名字，再换成真正的内容。返回错误号。
@@ -463,9 +464,9 @@ actor FileReceiver {
         var values = URLResourceValues()
         values.quarantineProperties = [kLSQuarantineAgentNameKey as String: "PeaceDesk", kLSQuarantineTypeKey as String: kLSQuarantineTypeOtherDownload as String]
         var url = URL(fileURLWithPath: try file.path)
-        do { try url.setResourceValues(values) } catch { throw FileProblem(error, "写隔离标记") }
+        do { try url.setResourceValues(values) } catch { throw FileProblem(error, String(localized: "写隔离标记")) }
         // 系统接口只认路径，从描述符再读一遍，确认写在了这个文件上。
-        guard let written = file.attribute(Self.quarantineMark) else { throw FileProblem(.disk, "写不上隔离标记") }
+        guard let written = file.attribute(Self.quarantineMark) else { throw FileProblem(.disk, String(localized: "写不上隔离标记")) }
         quarantine = written
     }
 }

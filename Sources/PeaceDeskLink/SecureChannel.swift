@@ -136,7 +136,7 @@ public final class SecureChannel: Sendable {
         case .message(let data): (1, data)
         case .bytes(let data): (2, data)
         }
-        guard payload.count <= (kind == 1 ? ChannelFrame.maxMessage : ChannelFrame.maxBytes) else { throw LinkError.malformed("单段过大") }
+        guard payload.count <= (kind == 1 ? ChannelFrame.maxMessage : ChannelFrame.maxBytes) else { throw LinkError.malformed(String(localized: "单段过大")) }
         var packet = Data(capacity: 5 + payload.count)
         withUnsafeBytes(of: UInt32(payload.count).littleEndian) { packet.append(contentsOf: $0) }
         packet.append(kind)
@@ -159,7 +159,7 @@ public final class SecureChannel: Sendable {
         let kind = header[header.startIndex + 4]
         guard (kind == 1 && count <= ChannelFrame.maxMessage) || (kind == 2 && count <= ChannelFrame.maxBytes) else {
             close()
-            throw LinkError.malformed("段头 \(kind)/\(count)")
+            throw LinkError.malformed(String(localized: "段头 \(kind)/\(count)"))
         }
         guard count > 0 else { return kind == 1 ? .message(Data()) : .bytes(Data()) }
         guard let payload = try await read(exactly: count) else { throw LinkError.closed }
@@ -186,7 +186,7 @@ public final class SecureChannel: Sendable {
     }
 
     private var failure: LinkError { state.withLock { $0.failure } ?? .closed }
-    private static let refusal = LinkError.refused("没有配对，或者那台 Mac 取消了配对")
+    private static let refusal = LinkError.refused(String(localized: "没有配对，或者那台 Mac 取消了配对"))
 
     public func send<Message: Encodable>(json message: Message) async throws {
         try await send(.message(JSONEncoder().encode(message)))
@@ -195,7 +195,7 @@ public final class SecureChannel: Sendable {
     public func receive<Message: Decodable>(json type: Message.Type) async throws -> Message? {
         switch try await receive() {
         case nil: return nil
-        case .bytes: throw LinkError.malformed("预期消息，收到数据")
+        case .bytes: throw LinkError.malformed(String(localized: "预期消息，收到数据"))
         case .message(let data):
             do { return try JSONDecoder().decode(type, from: data) } catch { throw LinkError.malformed("\(type)") }
         }

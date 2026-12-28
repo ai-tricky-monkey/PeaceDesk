@@ -9,7 +9,7 @@ struct UpdateNote: View {
     var body: some View {
         if let newer = updates.newer {
             HStack(spacing: 8) {
-                Text(verbatim: "有新版 \(newer.version)").foregroundStyle(.secondary)
+                Text(verbatim: String(localized: "有新版 \(String(describing: newer.version))")).foregroundStyle(.secondary)
                 Spacer(minLength: 0)
                 Button("去下载") { updates.openDownloadPage() }
             }

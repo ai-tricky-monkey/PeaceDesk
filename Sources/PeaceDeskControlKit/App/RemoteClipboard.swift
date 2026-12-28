@@ -111,8 +111,8 @@ import PeaceDeskShare
             do {
                 let picked = try await files.list(copy.path)
                 model.files.perform(.fetch(picked.entries.map(picked.path(of:))))
-                model.notice = "正在取，好了放在「下载」里"
-            } catch { model.notice = "那台 Mac 上复制的文件没取过来：\(error.localizedDescription)" }
+                model.notice = String(localized: "正在取，好了放在「下载」里")
+            } catch { model.notice = String(localized: "那台 Mac 上复制的文件没取过来：\(error.localizedDescription)") }
         }
     }
 
@@ -157,7 +157,7 @@ import PeaceDeskShare
 
     private func explainWhyFilesStopped() {
         owesExplanation = !isInUse
-        if isInUse { model.notice = "又复制了别的，刚才的文件没有传完" }
+        if isInUse { model.notice = String(localized: "又复制了别的，刚才的文件没有传完") }
     }
 
     private func makeSender() -> CopiedFilesSender {
@@ -221,15 +221,15 @@ extension ClipboardEvent {
     /// 要告诉人的那几种。标成密码的内容不同步是应该的，说出来反而提醒了旁边的人。
     var notice: String? {
         switch self {
-        case .skipped(.tooLarge): "剪贴板里的内容超过 20 MB，没有同步"
-        case .skipped(.files): "复制的是文件，没有送过去。把它拖到画面上，或者用文件面板"
-        case .skipped(.accessDenied): "系统不让 PeaceDesk 读剪贴板。到「系统设置 → 隐私与安全性 → 从其他App粘贴」里允许 PeaceDesk"
-        case .skipped(.timedOut): "复制内容的那个应用一直没给出内容，没有同步"
-        case .skippedByPeer(.tooLarge): "那台 Mac 上复制的内容超过 20 MB，没有同步过来"
-        case .skippedByPeer(.files): "那台 Mac 上复制的是文件，没有取过来。要拿过来就用文件面板"
-        case .skippedByPeer(.accessDenied): "那台 Mac 的系统不让 PeaceDeskHost 读剪贴板。到那台 Mac 的「系统设置 → 隐私与安全性 → 从其他App粘贴」里允许 PeaceDeskHost"
-        case .skippedByPeer(.timedOut): "那台 Mac 上复制内容的那个应用一直没给出内容，没有同步过来"
-        case .failed(let error): "剪贴板没能同步：\(error.localizedDescription)"
+        case .skipped(.tooLarge): String(localized: "剪贴板里的内容超过 20 MB，没有同步")
+        case .skipped(.files): String(localized: "复制的是文件，没有送过去。把它拖到画面上，或者用文件面板")
+        case .skipped(.accessDenied): String(localized: "系统不让 PeaceDesk 读剪贴板。到「系统设置 → 隐私与安全性 → 从其他App粘贴」里允许 PeaceDesk")
+        case .skipped(.timedOut): String(localized: "复制内容的那个应用一直没给出内容，没有同步")
+        case .skippedByPeer(.tooLarge): String(localized: "那台 Mac 上复制的内容超过 20 MB，没有同步过来")
+        case .skippedByPeer(.files): String(localized: "那台 Mac 上复制的是文件，没有取过来。要拿过来就用文件面板")
+        case .skippedByPeer(.accessDenied): String(localized: "那台 Mac 的系统不让 PeaceDeskHost 读剪贴板。到那台 Mac 的「系统设置 → 隐私与安全性 → 从其他App粘贴」里允许 PeaceDeskHost")
+        case .skippedByPeer(.timedOut): String(localized: "那台 Mac 上复制内容的那个应用一直没给出内容，没有同步过来")
+        case .failed(let error): String(localized: "剪贴板没能同步：\(error.localizedDescription)")
         case .skipped(.concealed), .skippedByPeer(.concealed), .sent, .received, .filesCopiedByPeer: nil
         }
     }
@@ -238,10 +238,10 @@ extension ClipboardEvent {
 extension PasteHold.Failure {
     var notice: String {
         switch self {
-        case .late: "剪贴板还没送到，再按一次 ⌘V"
+        case .late: String(localized: "剪贴板还没送到，再按一次 ⌘V")
         // 标成密码的平时不提。但按了 ⌘V 没有反应，得有个说法。
-        case .blocked(.concealed): "这次复制的内容不让别的应用留存，没有送到那台 Mac"
-        case .blocked(let reason): reason.flatMap { ClipboardEvent.skipped($0).notice } ?? "这次复制的内容送不过去，只能在这台 Mac 上粘贴"
+        case .blocked(.concealed): String(localized: "这次复制的内容不让别的应用留存，没有送到那台 Mac")
+        case .blocked(let reason): reason.flatMap { ClipboardEvent.skipped($0).notice } ?? String(localized: "这次复制的内容送不过去，只能在这台 Mac 上粘贴")
         }
     }
 }

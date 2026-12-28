@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import Foundation
 import Synchronization
 
@@ -30,7 +31,7 @@ extension FileClient {
         if let folder = try? FileManager.default.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: parent, create: true) { return folder }
         // 有的网络盘给不出临时文件夹，就在旁边建一个看不见的。
         let folder = parent.appendingPathComponent(".peacedesk-" + UUID().uuidString)
-        do { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false) } catch { throw FileProblem(error, "新建临时文件夹") }
+        do { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false) } catch { throw FileProblem(error, String(localized: "新建临时文件夹")) }
         return folder
     }
 }
@@ -64,16 +65,16 @@ private final class FilePlacements: Sendable {
             settled(item.index, nil)
         } catch {
             // 没取回来的，结果里已经有了。
-            if case .success = received { state.withLock { $0.skipped.append(SkippedItem(path: path, reason: error as? FileProblem ?? FileProblem(error, "放过去"))) } }
+            if case .success = received { state.withLock { $0.skipped.append(SkippedItem(path: path, reason: error as? FileProblem ?? FileProblem(error, String(localized: "放过去")))) } }
             settled(item.index, error)
         }
     }
 
     private static func move(_ received: String, to destination: URL) throws {
         do { try FileManager.default.moveItem(atPath: received, toPath: destination.path) } catch CocoaError.fileWriteFileExists {
-            throw FileProblem(.illegalName, "那里已经有同名的了")
+            throw FileProblem(.illegalName, String(localized: "那里已经有同名的了"))
         } catch {
-            throw FileProblem(error, "放过去")
+            throw FileProblem(error, String(localized: "放过去"))
         }
     }
 

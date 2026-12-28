@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import PeaceDeskLink
 import Foundation
 import Synchronization
@@ -192,13 +193,13 @@ public final class SSHAgent: Sendable {
             target.copyBytes(from: path.utf8)
             return true
         }
-        guard fits else { throw LinkError.socket("创建终端代理 \(path)", ENAMETOOLONG) }
+        guard fits else { throw LinkError.socket(String(localized: "创建终端代理 \(path)"), ENAMETOOLONG) }
         // 路径要写进 ssh 的选项。这些字符在那里会展开成别的内容，或者截断引号。
         guard path.rangeOfCharacter(from: CharacterSet(charactersIn: "%$\"\\").union(.controlCharacters)) == nil else {
-            throw LinkError.socket("创建终端代理 \(path)", EINVAL)
+            throw LinkError.socket(String(localized: "创建终端代理 \(path)"), EINVAL)
         }
         let listener = socket(AF_UNIX, SOCK_STREAM, 0)
-        guard listener >= 0 else { throw LinkError.socket("创建终端代理", errno) }
+        guard listener >= 0 else { throw LinkError.socket(String(localized: "创建终端代理"), errno) }
         let bound = withUnsafePointer(to: address) {
             $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(listener, $0, socklen_t(MemoryLayout<sockaddr_un>.size)) }
         }
@@ -206,7 +207,7 @@ public final class SSHAgent: Sendable {
               Darwin.listen(listener, 16) == 0 else {
             let code = errno
             close(listener)
-            throw LinkError.socket("创建终端代理", code)
+            throw LinkError.socket(String(localized: "创建终端代理"), code)
         }
         return listener
     }

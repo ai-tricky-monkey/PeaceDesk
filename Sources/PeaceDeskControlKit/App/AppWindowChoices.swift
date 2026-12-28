@@ -52,6 +52,6 @@ extension RemoteSessionModel {
     /// 现在为什么不能再单独打开一个。能开是 nil。
     var reasonNotToOpenApp: String? {
         if canAddScreen { return nil }
-        return wantedScreens.count < AddedScreen.most ? "最多开三个新窗口，先关掉一个" : "另建的屏幕最多两块，先关掉一个窗口"
+        return wantedScreens.count < AddedScreen.most ? String(localized: "最多开三个新窗口，先关掉一个") : String(localized: "另建的屏幕最多两块，先关掉一个窗口")
     }
 }

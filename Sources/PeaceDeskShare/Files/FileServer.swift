@@ -1,4 +1,5 @@
 import AppKit
+import PeaceDeskCore
 import PeaceDeskLink
 import Synchronization
 
@@ -57,18 +58,18 @@ public final class FileServer: Sendable {
     /// 在这条通道上依次应答，直到它关闭。取消任务也会关闭通道。
     public func serve(_ channel: SecureChannel) async {
         // 菜单栏应用在后台会被系统降速，定时的平安信号就发不准了。
-        let activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "PeaceDesk 文件传输")
+        let activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: String(localized: "PeaceDesk 文件传输"))
         defer { ProcessInfo.processInfo.endActivity(activity) }
         let link = FileLink(channel, limits: limits), reader = FileReader(), files = ReadableFiles(roots: roots, picked: picked)
         var transfer: UUID?, receiver = FileReceiver(destination: dropFolder, limits: limits, partialFolders: partialFolders)
         do {
             while let frame = try await link.receive() {
-                guard case .message(let data) = frame else { throw LinkError.malformed("预期请求，收到内容") }
+                guard case .message(let data) = frame else { throw LinkError.malformed(String(localized: "预期请求，收到内容")) }
                 do {
                     guard let request = try? FileLink.decode(FileRequest.self, from: data) else { throw FileProblem(.unsupported) }
                     switch request {
                     case .transfer(let id, let folder):
-                        guard transfer == nil else { throw LinkError.malformed("一条连接只能用于一次传输") }
+                        guard transfer == nil else { throw LinkError.malformed(String(localized: "一条连接只能用于一次传输")) }
                         transfer = id
                         // 这个请求没有答复，所以文件夹用不了要等到要用它的那一步才说。
                         if let folder { receiver = FileReceiver(chosen: folder, in: roots, limits: limits, partialFolders: partialFolders) }
@@ -127,19 +128,19 @@ public final class FileServer: Sendable {
             try await receiver.finishFolder(named: name, source: source)
             try await link.send(FileReply.done)
         case .store(let files, let laterBytes):
-            guard files.count <= FileOffer.maxCount else { throw LinkError.malformed("一批文件太多") }
+            guard files.count <= FileOffer.maxCount else { throw LinkError.malformed(String(localized: "一批文件太多")) }
             let standings = try await receiver.standings(of: files, laterBytes: laterBytes)
             try await link.send(FileReply.standings(standings))
             let coming = standings.indices.filter { if case .have = standings[$0] { true } else { false } }
             try await FileIntake(link: link, receiver: receiver).run(coming.map { FileIntake.Item(index: $0, name: "", planned: 0) })
         case .fetch(let files, let bytesPerSecond):
-            guard files.count <= FileOffer.maxCount else { throw LinkError.malformed("一批文件太多") }
+            guard files.count <= FileOffer.maxCount else { throw LinkError.malformed(String(localized: "一批文件太多")) }
             let items = files.map { file in
                 FileDelivery.Item(index: file.index, name: "", version: file.version, have: file.have) { try readable.open(file.path) }
             }
             try await FileDelivery(link: link, reader: reader, throttle: TransferThrottle(bytesPerSecond: bytesPerSecond), followsPace: true).run(items, receipts: FileReceipts())
         case .reveal(let paths):
-            guard (1...FileOffer.maxCount).contains(paths.count) else { throw LinkError.malformed("要显示的个数") }
+            guard (1...FileOffer.maxCount).contains(paths.count) else { throw LinkError.malformed(String(localized: "要显示的个数")) }
             await reveal(try await reader.perform { [roots] in try roots.locate(paths) })
             try await link.send(FileReply.done)
         case .folderUnderPointer(let x, let y):

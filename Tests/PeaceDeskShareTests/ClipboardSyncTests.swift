@@ -451,8 +451,8 @@ final class ClipboardSyncTests: XCTestCase {
         a.copy("用的时候又复制了一份")
         copy.isWanted = true
         try await b.waitForText("用的时候又复制了一份")
-        XCTAssertEqual(b.events, [.received(bytes: 6), .received(bytes: 30)])
-        XCTAssertEqual(a.events, [.sent(bytes: 6), .sent(bytes: 30)])
+        try await b.waitForEvents([.received(bytes: 6), .received(bytes: 30)])
+        try await a.waitForEvents([.sent(bytes: 6), .sent(bytes: 30)])
     }
 
     /// 通道断过一次：送到过的不能再送，会盖掉那边后来复制的；没送到的接着送。
@@ -563,7 +563,7 @@ final class ClipboardSyncTests: XCTestCase {
         // 这期间对方复制的照样写得进来，不会一直被当成旧的。
         access.withLock { $0 = .alwaysAllow }
         try await b.waitForText("等放行")
-        XCTAssertEqual(a.events, [.skipped(.accessDenied), .sent(bytes: 9)])
+        try await a.waitForEvents([.skipped(.accessDenied), .sent(bytes: 9)])
     }
 
     // MARK: 读取受阻
@@ -858,7 +858,7 @@ final class ClipboardSyncTests: XCTestCase {
     private func makeChannels() async throws -> (SecureChannel, SecureChannel) {
         let controller = try DeviceIdentity.temporary(), host = try DeviceIdentity.temporary(), peers = try PeerStore(url: nil), accepted = Mutex<SecureChannel?>(nil)
         try peers.add(PairedPeer(id: controller.id, name: "controller", certificate: controller.certificate))
-        let listener = try SecureListener.session(port: 0, loopbackOnly: true, identity: host.issueConnectionIdentity(validFor: 3_600), peers: peers)
+        let listener = try SecureListener.session(port: freePort(), loopbackOnly: true, identity: host.issueConnectionIdentity(validFor: 3_600), peers: peers)
         let port = try await listener.start(onChannel: { channel in accepted.withLock { $0 = channel } })
         addTeardownBlock { listener.stop() }
         let left = try await SecureChannel.connect(to: .hostPort(host: "127.0.0.1", port: NWEndpoint.Port(rawValue: port)!), as: controller.issueConnectionIdentity(validFor: 3_600),

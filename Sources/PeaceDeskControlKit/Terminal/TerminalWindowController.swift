@@ -1,4 +1,5 @@
 import AppKit
+import PeaceDeskCore
 import PeaceDeskLink
 
 /// 远程终端的窗口，一个窗口就是一个标签页。
@@ -173,10 +174,10 @@ public final class TerminalWindowController: NSWindowController, NSWindowDelegat
         // 断着的时候打的字都丢了，「回到最下面」也在里面。自己连回去以后那边还翻着，接着打的一行会只有后半截到得了 shell。
         if status == .connecting { screen.isLookingBack = true }
         let (text, action): (String, String?) = switch status {
-        case .connecting: ("正在连接…", nil)
+        case .connecting: (String(localized: "正在连接…"), nil)
         case .connected: ("", nil)
-        case .waiting(let reason, let seconds): ("\(reason)，\(seconds) 秒后重连", "立即重连")
-        case .stopped(let reason): (reason, "重新连接")
+        case .waiting(let reason, let seconds): (String(localized: "\(reason)，\(seconds) 秒后重连"), String(localized: "立即重连"))
+        case .stopped(let reason): (reason, String(localized: "重新连接"))
         }
         statusBar.isHidden = status == .connected
         statusLabel.stringValue = text
@@ -190,7 +191,7 @@ public final class TerminalWindowController: NSWindowController, NSWindowDelegat
     /// 始终带上是哪台 Mac：后半段远端能改，不能让它冒充本机的窗口。
     private func showTitle(_ title: String) {
         programTitle = title
-        window?.title = "\(hostName) — \(title.isEmpty ? "终端 \(session)" : title)"
+        window?.title = "\(hostName) — \(title.isEmpty ? String(localized: "终端 \(session)") : title)"
     }
 
     private func layOut(in window: NSWindow) {
@@ -231,8 +232,8 @@ public final class TerminalWindowController: NSWindowController, NSWindowDelegat
     /// 地址完整显示，放在能滚动的框里，再长也不会把按钮挤出屏幕。
     static func alert(for address: URL, from hostName: String) -> NSAlert {
         let alert = NSAlert()
-        alert.messageText = "在这台 Mac 上打开这个链接？"
-        alert.informativeText = "链接来自「\(hostName)」的终端，显示的文字和实际地址可能不一样，请核对下面的地址。"
+        alert.messageText = String(localized: "在这台 Mac 上打开这个链接？")
+        alert.informativeText = String(localized: "链接来自「\(hostName)」的终端，显示的文字和实际地址可能不一样，请核对下面的地址。")
         let scroll = NSTextView.scrollableTextView()
         scroll.frame = NSRect(x: 0, y: 0, width: 420, height: 72)
         scroll.borderType = .bezelBorder
@@ -242,8 +243,8 @@ public final class TerminalWindowController: NSWindowController, NSWindowDelegat
             text.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
         }
         alert.accessoryView = scroll
-        alert.addButton(withTitle: "打开")
-        alert.addButton(withTitle: "取消")
+        alert.addButton(withTitle: String(localized: "打开"))
+        alert.addButton(withTitle: String(localized: "取消"))
         return alert
     }
 }

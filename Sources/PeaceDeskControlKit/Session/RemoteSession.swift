@@ -138,6 +138,8 @@ import Synchronization
     /// 已经向被控端提出要开会话的那条通道。从这一刻起旧的连接会被它结束，不能反悔。
     private var opening: SecureChannel?
     private var isCommitted: Bool { opening != nil }
+    /// 那边正在结束眼前这条，好换成新的。这条线路上还会来几个包，可是从这里送过去的键会丢。
+    private var isBeingReplaced: Bool { opening != nil && opening !== connection?.channel }
     /// 正在和那台 Mac 告别。
     private var farewell: Task<Void, Never>?
     /// 什么时候在另一条通道上要求过换新的会话，还没等到回音。
@@ -195,7 +197,7 @@ import Synchronization
         hasBeenConnected = false
         isStartedAlone = isAlone
         tally = LinkTally()
-        lowLatency = LowLatencyActivity(reason: "正在远程控制另一台 Mac")
+        lowLatency = LowLatencyActivity(reason: String(localized: "正在远程控制另一台 Mac"))
         model.step = .finding
         model.hasPicture = false
         model.phase = .connecting
@@ -314,15 +316,16 @@ import Synchronization
             }
             return dial(isAutomatic: isAlone)
         }
+        let isUsable = isAlive && !isBeingReplaced
         switch model.phase {
-        case .connecting where isAlive, .reconnecting where isAlive:
+        case .connecting where isUsable, .reconnecting where isUsable:
             model.phase = .connected
             hasBeenConnected = true
             tally.recovered()
             stopLooking()
         default: break
         }
-        if isAlive, input.target == nil { input.target = connection.input }
+        if isUsable, input.target == nil { input.target = connection.input }
         if isAlive, !connection.channel.isClosed, !isRenewing {
             // 网络自己恢复了，不用换新的连接。
             guard !isCommitted else { return }

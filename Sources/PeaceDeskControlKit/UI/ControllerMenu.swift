@@ -14,52 +14,52 @@ import PeaceDeskCore
         let connected = { [unowned menu] in menu.session.flatMap { $0.phase == .connected ? $0 : nil } }
         menu.items = [
             submenu("PeaceDesk", [
-                NSMenuItem(title: "关于 PeaceDesk", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+                NSMenuItem(title: String(localized: "关于 PeaceDesk"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
             ] + updateItem(model.updates) + [
-                .separator(), ClosureItem("设置…", key: ",") { model.perform(.showSettings) }, .separator(),
-                NSMenuItem(title: "隐藏 PeaceDesk", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h"),
-                NSMenuItem(title: "隐藏其他", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h").with([.command, .option]),
-                NSMenuItem(title: "全部显示", action: #selector(NSApplication.unhideAllApplications(_:)), keyEquivalent: ""), .separator(),
-                NSMenuItem(title: "退出 PeaceDesk", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+                .separator(), ClosureItem(String(localized: "设置…"), key: ",") { model.perform(.showSettings) }, .separator(),
+                NSMenuItem(title: String(localized: "隐藏 PeaceDesk"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h"),
+                NSMenuItem(title: String(localized: "隐藏其他"), action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h").with([.command, .option]),
+                NSMenuItem(title: String(localized: "全部显示"), action: #selector(NSApplication.unhideAllApplications(_:)), keyEquivalent: ""), .separator(),
+                NSMenuItem(title: String(localized: "退出 PeaceDesk"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
             ]),
-            submenu("文件", [
+            submenu(String(localized: "文件（菜单）", defaultValue: "文件"), [
                 // 只有终端窗口认它，别的窗口在前面时系统会把它变灰。
-                NSMenuItem(title: "新建终端标签页", action: #selector(NSResponder.newWindowForTab(_:)), keyEquivalent: "t"),
-                NSMenuItem(title: "关闭窗口", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+                NSMenuItem(title: String(localized: "新建终端标签页"), action: #selector(NSResponder.newWindowForTab(_:)), keyEquivalent: "t"),
+                NSMenuItem(title: String(localized: "关闭窗口"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
             ]),
             // 没有这一份，输入框里就不能拷贝粘贴。
-            submenu("编辑", [
-                NSMenuItem(title: "撤销", action: Selector(("undo:")), keyEquivalent: "z"), NSMenuItem(title: "重做", action: Selector(("redo:")), keyEquivalent: "z").with([.command, .shift]), .separator(),
-                NSMenuItem(title: "剪切", action: #selector(NSText.cut(_:)), keyEquivalent: "x"), NSMenuItem(title: "拷贝", action: #selector(NSText.copy(_:)), keyEquivalent: "c"),
-                NSMenuItem(title: "粘贴", action: #selector(NSText.paste(_:)), keyEquivalent: "v"), NSMenuItem(title: "全选", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a"), .separator(),
-                shortcut("拷贝这个画面", .copyPicture, "c")
+            submenu(String(localized: "编辑"), [
+                NSMenuItem(title: String(localized: "撤销"), action: Selector(("undo:")), keyEquivalent: "z"), NSMenuItem(title: String(localized: "重做"), action: Selector(("redo:")), keyEquivalent: "z").with([.command, .shift]), .separator(),
+                NSMenuItem(title: String(localized: "剪切"), action: #selector(NSText.cut(_:)), keyEquivalent: "x"), NSMenuItem(title: String(localized: "拷贝"), action: #selector(NSText.copy(_:)), keyEquivalent: "c"),
+                NSMenuItem(title: String(localized: "粘贴"), action: #selector(NSText.paste(_:)), keyEquivalent: "v"), NSMenuItem(title: String(localized: "全选"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a"), .separator(),
+                shortcut(String(localized: "拷贝这个画面"), .copyPicture, "c")
             ]),
-            submenu("显示", [
+            submenu(String(localized: "显示（菜单）", defaultValue: "显示"), [
                 menu.screens, fullScreen("\r", PeaceDeskShortcut.menuPrefix), fullScreen("f", [.command, .control]).hidden(),
-                shortcut("小窗", .toggleMini, "m"), shortcut("画面回到原来大小", .showWholePicture, "0"), shortcut("文件面板", .toggleFiles, "f"), .separator(),
+                shortcut(String(localized: "小窗"), .toggleMini, "m"), shortcut(String(localized: "画面回到原来大小"), .showWholePicture, "0"), shortcut(String(localized: "文件面板"), .toggleFiles, "f"), .separator(),
                 // 这两项也只有终端窗口认。
-                NSMenuItem(title: "终端字体…", action: #selector(TerminalWindowController.chooseTerminalFont(_:)), keyEquivalent: ""),
-                NSMenuItem(title: "用回系统字体", action: #selector(TerminalWindowController.useSystemFont(_:)), keyEquivalent: "")
+                NSMenuItem(title: String(localized: "终端字体…"), action: #selector(TerminalWindowController.chooseTerminalFont(_:)), keyEquivalent: ""),
+                NSMenuItem(title: String(localized: "用回系统字体"), action: #selector(TerminalWindowController.useSystemFont(_:)), keyEquivalent: "")
             ]),
             // 名字和工具栏上的「更多」里一样。电源那几样点错了收不回来，只放在那里。
-            submenu("连接", [
-                shortcut("打开终端", .openTerminal, "t"), shortcut("把键盘收回来", .releaseKeyboard, "\u{1B}"), .separator(),
-                ClosureItem("共用剪贴板", isOn: { [unowned menu] in menu.session.map(\.sharesClipboard) ?? false }, canRun: { connected()?.features.contains(.clipboard) == true }) { connected()?.toggleClipboardSharing() },
-                shortcut("听那台 Mac 的声音", .toggleSound, "s"),
-                ClosureItem("切换那台的输入法", canRun: { connected() != nil }) { connected()?.perform(.switchInputSource) }, .separator(),
-                ClosureItem("锁屏", canRun: { connected() != nil }) { connected()?.perform(.lockScreen) },
-                ClosureItem("断开", canRun: { [unowned menu] in menu.session?.hasEnded == false }) { [unowned menu] in menu.session?.perform(.disconnect) }
+            submenu(String(localized: "连接（菜单）", defaultValue: "连接"), [
+                shortcut(String(localized: "打开终端"), .openTerminal, "t"), shortcut(String(localized: "把键盘收回来"), .releaseKeyboard, "\u{1B}"), .separator(),
+                ClosureItem(String(localized: "共用剪贴板"), isOn: { [unowned menu] in menu.session.map(\.sharesClipboard) ?? false }, canRun: { connected()?.features.contains(.clipboard) == true }) { connected()?.toggleClipboardSharing() },
+                shortcut(String(localized: "听那台 Mac 的声音"), .toggleSound, "s"),
+                ClosureItem(String(localized: "切换那台的输入法"), canRun: { connected() != nil }) { connected()?.perform(.switchInputSource) }, .separator(),
+                ClosureItem(String(localized: "锁屏"), canRun: { connected() != nil }) { connected()?.perform(.lockScreen) },
+                ClosureItem(String(localized: "断开"), canRun: { [unowned menu] in menu.session?.hasEnded == false }) { [unowned menu] in menu.session?.perform(.disconnect) }
             ]),
-            submenu("窗口", [
-                NSMenuItem(title: "最小化", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m"), NSMenuItem(title: "缩放", action: #selector(NSWindow.performZoom(_:)), keyEquivalent: ""), .separator(),
-                ClosureItem("我的 Mac", key: "0", run: showDevices),
-                ClosureItem("换到下一台 Mac", key: "`", canRun: { model.canShowNextMac() }) { [unowned menu] in menu.showNextMac() }.with(PeaceDeskShortcut.menuPrefix),
-                NSMenuItem(title: "藏起所有 PeaceDesk 窗口", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h").with(PeaceDeskShortcut.menuPrefix), .separator(),
-                NSMenuItem(title: "前置全部窗口", action: #selector(NSApplication.arrangeInFront(_:)), keyEquivalent: "")
+            submenu(String(localized: "窗口"), [
+                NSMenuItem(title: String(localized: "最小化"), action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m"), NSMenuItem(title: String(localized: "缩放"), action: #selector(NSWindow.performZoom(_:)), keyEquivalent: ""), .separator(),
+                ClosureItem(String(localized: "我的 Mac"), key: "0", run: showDevices),
+                ClosureItem(String(localized: "换到下一台 Mac"), key: "`", canRun: { model.canShowNextMac() }) { [unowned menu] in menu.showNextMac() }.with(PeaceDeskShortcut.menuPrefix),
+                NSMenuItem(title: String(localized: "藏起所有 PeaceDesk 窗口"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h").with(PeaceDeskShortcut.menuPrefix), .separator(),
+                NSMenuItem(title: String(localized: "前置全部窗口"), action: #selector(NSApplication.arrangeInFront(_:)), keyEquivalent: "")
             ]),
-            submenu("帮助", [
-                ClosureItem("使用说明") { model.perform(.openWebPage(.guide)) }, ClosureItem("常见问题") { model.perform(.openWebPage(.commonQuestions)) }, .separator(),
-                ClosureItem("反馈问题…") { model.perform(.reportProblem) }
+            submenu(String(localized: "帮助"), [
+                ClosureItem(String(localized: "使用说明")) { model.perform(.openWebPage(.guide)) }, ClosureItem(String(localized: "常见问题")) { model.perform(.openWebPage(.commonQuestions)) }, .separator(),
+                ClosureItem(String(localized: "反馈问题…")) { model.perform(.reportProblem) }
             ])
         ]
         (menu.windows, menu.help) = (menu.items.dropLast().last?.submenu, menu.items.last?.submenu)
@@ -88,7 +88,7 @@ import PeaceDeskCore
 
     /// 终端窗口也用它，所以交给最前面的窗口自己。
     private static func fullScreen(_ key: String, _ modifiers: NSEvent.ModifierFlags) -> NSMenuItem {
-        NSMenuItem(title: "进入全屏幕", action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: key).with(modifiers)
+        NSMenuItem(title: String(localized: "进入全屏幕"), action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: key).with(modifiers)
     }
 
     private static func submenu(_ title: String, _ items: [NSMenuItem]) -> NSMenuItem {
@@ -110,7 +110,7 @@ import PeaceDeskCore
         /// 最前面那个远程窗口连着的那台 Mac。
         @MainActor fileprivate var session: RemoteSessionModel? { (keyWindow()?.windowController as? any ControllingWindow)?.model }
         /// 那台 Mac 有几块屏，要到打开菜单时才知道。
-        fileprivate let screens = NSMenuItem(title: "屏幕", action: nil, keyEquivalent: "")
+        fileprivate let screens = NSMenuItem(title: String(localized: "屏幕"), action: nil, keyEquivalent: "")
 
         override func performKeyEquivalent(with event: NSEvent) -> Bool {
             if PeaceDeskShortcut.isMistakenByMenus(event) { return false }

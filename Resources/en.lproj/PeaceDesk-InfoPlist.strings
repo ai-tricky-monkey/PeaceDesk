@@ -1,0 +1,6 @@
+"NSDesktopFolderUsageDescription" = "Used to send the files you choose, and to save files you get from the other Mac.";
+"NSDocumentsFolderUsageDescription" = "Used to send the files you choose, and to save files you get from the other Mac.";
+"NSDownloadsFolderUsageDescription" = "Used to send the files you choose, and to save files you get from the other Mac.";
+"NSLocalNetworkUsageDescription" = "Used to find and connect to the other Mac on the same local network.";
+"NSNetworkVolumesUsageDescription" = "Used to send the files you choose, and to save files you get from the other Mac.";
+"NSRemovableVolumesUsageDescription" = "Used to send the files you choose, and to save files you get from the other Mac.";

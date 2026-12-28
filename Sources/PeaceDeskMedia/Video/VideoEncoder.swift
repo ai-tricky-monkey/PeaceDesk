@@ -1,5 +1,6 @@
 import CoreMedia
 import CoreVideo
+import PeaceDeskCore
 import Foundation
 import VideoToolbox
 
@@ -12,7 +13,7 @@ public struct VideoError: Error, Equatable, LocalizedError {
         self.status = status
     }
 
-    public var errorDescription: String? { "\(action)失败（\(status)）" }
+    public var errorDescription: String? { String(localized: "\(action)失败（\(status)）") }
 }
 
 /// 建编码会话时就定死的参数，任何一项变化都要换一个新会话。
@@ -110,7 +111,7 @@ public final class VideoEncoder: VideoEncoding, @unchecked Sendable {
             encoderSpecification: specification as CFDictionary,
             imageBufferAttributes: [kCVPixelBufferPixelFormatTypeKey: settings.color.pixelFormat] as CFDictionary,
             compressedDataAllocator: nil, outputCallback: nil, refcon: nil, compressionSessionOut: &created)
-        guard status == noErr, let created else { throw VideoError(action: "创建编码器", status: status) }
+        guard status == noErr, let created else { throw VideoError(action: String(localized: "创建编码器"), status: status) }
         session = created
         do { try configure(bitsPerSecond: bitsPerSecond) } catch {
             VTCompressionSessionInvalidate(created)
@@ -149,7 +150,7 @@ public final class VideoEncoder: VideoEncoding, @unchecked Sendable {
 
     private func set(_ key: CFString, _ value: CFTypeRef?) throws {
         let status = VTSessionSetProperty(session, key: key, value: value)
-        guard status == noErr else { throw VideoError(action: "设置编码器 \(key)", status: status) }
+        guard status == noErr else { throw VideoError(action: String(localized: "设置编码器 \(String(describing: key))"), status: status) }
     }
 
     public func encode(_ frame: VideoFrame, request: Request = Request(), completion: @escaping @Sendable (Output) -> Void) {
@@ -174,14 +175,14 @@ public final class VideoEncoder: VideoEncoding, @unchecked Sendable {
             session, imageBuffer: frame.pixels, presentationTimeStamp: CMTime(value: lastTime, timescale: 1_000_000), duration: .invalid,
             frameProperties: options.isEmpty ? nil : options as CFDictionary, infoFlagsOut: nil
         ) { status, flags, sample in
-            if status != noErr { return completion(.failed(VideoError(action: "编码", status: status))) }
+            if status != noErr { return completion(.failed(VideoError(action: String(localized: "编码"), status: status))) }
             guard !flags.contains(.frameDropped), let sample else { return completion(.skipped) }
             guard let encoded = Self.encodedVideo(from: sample, isRefresh: isRefresh) else {
-                return completion(.failed(VideoError(action: "读取编码结果", status: kVTInvalidSessionErr)))
+                return completion(.failed(VideoError(action: String(localized: "读取编码结果"), status: kVTInvalidSessionErr)))
             }
             completion(.frame(encoded))
         }
-        if status != noErr { completion(.failed(VideoError(action: "编码", status: status))) }
+        if status != noErr { completion(.failed(VideoError(action: String(localized: "编码"), status: status))) }
     }
 
     public func finish() { VTCompressionSessionCompleteFrames(session, untilPresentationTimeStamp: .invalid) }

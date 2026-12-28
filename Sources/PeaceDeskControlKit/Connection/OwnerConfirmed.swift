@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import PeaceDeskLink
 import Foundation
 import LocalAuthentication
@@ -50,9 +51,9 @@ extension OwnerConfirmed where Value == UnlockedIdentity {
 
 extension LinkError {
     /// 弹了框，人没有确认。
-    static let ownerDeclined = LinkError.identity("没有确认是你本人")
+    static let ownerDeclined = LinkError.identity(String(localized: "没有确认是你本人"))
     /// 要弹框才能接着做，可是没有人点，所以没弹。
-    static let ownerNeeded = LinkError.identity("连了半天，要再确认一次是你本人。重新连接一次就好")
+    static let ownerNeeded = LinkError.identity(String(localized: "连了半天，要再确认一次是你本人。重新连接一次就好"))
 }
 
 extension DeviceIdentity {
@@ -61,7 +62,7 @@ extension DeviceIdentity {
     static func unlock(at url: URL, onConfirmed: (OwnerConfirmation) -> Void = { _ in }) async throws -> DeviceIdentity {
         let context = LAContext()
         do {
-            guard try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "连接你的另一台 Mac") else { throw LinkError.ownerDeclined }
+            guard try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: String(localized: "连接你的另一台 Mac")) else { throw LinkError.ownerDeclined }
         } catch let error as LAError {
             throw switch error.code {
             case .userCancel, .userFallback, .systemCancel, .appCancel, .authenticationFailed: LinkError.ownerDeclined

@@ -46,9 +46,9 @@ struct FilePanel: View {
 
     /// 平时不说话。
     private var note: String? {
-        if !isConnected { return "连上后才能浏览和取回" }
+        if !isConnected { return String(localized: "连上后才能浏览和取回") }
         let hidden = files.omitted + max(0, files.items.count - Self.most)
-        return hidden > 0 ? "东西太多，还有 \(hidden) 项没有列出来" : nil
+        return hidden > 0 ? String(localized: "东西太多，还有 \(hidden) 项没有列出来") : nil
     }
 
     // MARK: 路径
@@ -56,7 +56,7 @@ struct FilePanel: View {
     private var navigation: some View {
         let levels = Self.levels(of: files.path, from: files.roots)
         return HStack(spacing: 2) {
-            icon("chevron.up", "上级文件夹") { files.perform(.open(path: files.parent)) }.disabled(files.parent == nil)
+            icon("chevron.up", String(localized: "上级文件夹")) { files.perform(.open(path: files.parent)) }.disabled(files.parent == nil)
             ScrollView(.horizontal) {
                 HStack(spacing: 4) {
                     ForEach(Array(levels.enumerated()), id: \.offset) { index, level in
@@ -78,8 +78,8 @@ struct FilePanel: View {
                 let place = Self.place(root, among: files.roots)
                 icon(place.symbol, place.name) { files.perform(.open(path: root)) }
             }
-            icon("square.and.arrow.down", "取回") { files.perform(.fetch(listed.map(\.id).filter(chosen.contains))) }.disabled(chosen.isEmpty)
-            icon("arrow.clockwise", "刷新", reopen).disabled(files.isLoading)
+            icon("square.and.arrow.down", String(localized: "取回")) { files.perform(.fetch(listed.map(\.id).filter(chosen.contains))) }.disabled(chosen.isEmpty)
+            icon("arrow.clockwise", String(localized: "刷新"), reopen).disabled(files.isLoading)
         }
     }
 
@@ -136,10 +136,10 @@ struct FilePanel: View {
 
     /// 那台 Mac 让看的一个位置，叫什么、画成什么。
     static func place(_ root: String, among roots: [String]) -> (name: String, symbol: String) {
-        if root == roots.first { return ("主目录", "house") }
+        if root == roots.first { return (String(localized: "主目录"), "house") }
         return switch root {
-        case "/": ("磁盘", "internaldrive")
-        case "/Volumes": ("外接盘", "externaldrive")
+        case "/": (String(localized: "磁盘"), "internaldrive")
+        case "/Volumes": (String(localized: "外接盘"), "externaldrive")
         default: ((root as NSString).lastPathComponent.asLabel, "folder")
         }
     }
@@ -174,7 +174,7 @@ private struct DropFrame: View {
             if let folderName {
                 // 底下的名单退到后面去，不和这句话搅在一起。
                 RoundedRectangle(cornerRadius: 10).fill(.background.opacity(0.7)).strokeBorder(.tint, style: StrokeStyle(lineWidth: 3, dash: [10, 7])).padding(6)
-                Text(verbatim: "松手就存到「\(folderName)」").lineLimit(1).truncationMode(.middle).padding(.horizontal, 14).padding(.vertical, 8).glassEffect(in: .capsule).padding(20)
+                Text(verbatim: String(localized: "松手就存到「\(folderName)」")).lineLimit(1).truncationMode(.middle).padding(.horizontal, 14).padding(.vertical, 8).glassEffect(in: .capsule).padding(20)
             }
         }
         .animation(reducesMotion ? nil : folderName == nil ? .easeIn(duration: 0.15) : .easeOut(duration: 0.2), value: folderName)
@@ -242,7 +242,7 @@ private struct TransferRow: View {
                 Button("优先传文件") { perform(.prioritize(transfer.id)) }.controlSize(.small).fixedSize().help("这一批不再给画面让路，画面可能会卡")
             }
         }
-        if let problem = transfer.revealProblem { Text(verbatim: "没能显示：\(problem.asLabel)").fixedSize(horizontal: false, vertical: true) }
+        if let problem = transfer.revealProblem { Text(verbatim: String(localized: "没能显示：\(problem.asLabel)")).fixedSize(horizontal: false, vertical: true) }
         if !transfer.skipped.isEmpty { skipped }
     }
 
@@ -258,12 +258,12 @@ private struct TransferRow: View {
 
     @ViewBuilder private var action: some View {
         if !transfer.hasEnded {
-            icon("xmark.circle.fill", "取消") { perform(.cancel(transfer.id)) }
+            icon("xmark.circle.fill", String(localized: "取消")) { perform(.cancel(transfer.id)) }
         } else if transfer.savedIn != nil {
             if transfer.direction == .fromHost {
-                icon("magnifyingglass.circle.fill", "在访达中显示") { perform(.reveal(transfer.id)) }
+                icon("magnifyingglass.circle.fill", String(localized: "在访达中显示")) { perform(.reveal(transfer.id)) }
             } else if model.abilities.contains(.revealsFiles) {
-                icon("magnifyingglass.circle.fill", "在那台 Mac 上显示") { perform(.reveal(transfer.id)) }.disabled(model.phase != .connected)
+                icon("magnifyingglass.circle.fill", String(localized: "在那台 Mac 上显示")) { perform(.reveal(transfer.id)) }.disabled(model.phase != .connected)
             }
         }
     }
@@ -273,16 +273,16 @@ private struct TransferRow: View {
     private var standing: String {
         switch transfer.state {
         case .running(let speed):
-            guard transfer.totalBytes > 0 else { return transfer.waitsFor.map { "正在拿\($0)" } ?? "正在清点" }
+            guard transfer.totalBytes > 0 else { return transfer.waitsFor.map { String(localized: "正在拿\($0)") } ?? String(localized: "正在清点") }
             let left = transfer.secondsLeft.map(Wording.timeLeft) ?? amount
             return speed > 0 ? "\(left) · \(Wording.speed(speed))" : left
-        case .waitingToResume: return model.waitsForOwner && model.phase == .connected ? "要再按一次指纹，才能接着传" : "断线了，连上后接着传"
+        case .waitingToResume: return model.waitsForOwner && model.phase == .connected ? String(localized: "要再按一次指纹，才能接着传") : String(localized: "断线了，连上后接着传")
         case .finished:
-            guard let folder = transfer.savedIn else { return "传完了" }
-            return transfer.direction == .toHost ? "已存到那台 Mac 的「\(Wording.folderName(folder, home: model.files.roots.first))」" : "已存到「\(Wording.folderName(folder, home: NSHomeDirectory()))」"
+            guard let folder = transfer.savedIn else { return String(localized: "传完了") }
+            return transfer.direction == .toHost ? String(localized: "已存到那台 Mac 的「\(Wording.folderName(folder, home: model.files.roots.first))」") : String(localized: "已存到「\(Wording.folderName(folder, home: NSHomeDirectory()))」")
         // 箭头这时换成了叹号。不写明往哪边传，磁盘满了都不知道该清哪一台。
-        case .failed(let reason): return transfer.direction == .toHost ? "没有传到那台 Mac：\(reason.asLabel)" : "没有取到这台 Mac：\(reason.asLabel)"
-        case .cancelled: return "已取消"
+        case .failed(let reason): return transfer.direction == .toHost ? String(localized: "没有传到那台 Mac：\(reason.asLabel)") : String(localized: "没有取到这台 Mac：\(reason.asLabel)")
+        case .cancelled: return String(localized: "已取消")
         }
     }
 
@@ -290,11 +290,11 @@ private struct TransferRow: View {
         DisclosureGroup(isExpanded: $showsSkipped) {
             VStack(alignment: .leading, spacing: 2) {
                 ForEach(Array(transfer.skipped.prefix(50).enumerated()), id: \.offset) { Text(verbatim: $0.element.asLabel).lineLimit(2).truncationMode(.middle).help($0.element.asLabel) }
-                if transfer.skipped.count > 50 { Text(verbatim: "还有 \(transfer.skipped.count - 50) 项") }
+                if transfer.skipped.count > 50 { Text(verbatim: String(localized: "还有 \(transfer.skipped.count - 50) 项")) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } label: {
-            Text(verbatim: "跳过了 \(transfer.skipped.count) 项")
+            Text(verbatim: String(localized: "跳过了 \(transfer.skipped.count) 项"))
         }
     }
 

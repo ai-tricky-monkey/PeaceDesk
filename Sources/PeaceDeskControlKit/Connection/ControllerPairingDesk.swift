@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import PeaceDeskLink
 import Foundation
 import Network
@@ -39,10 +40,10 @@ import Network
     func start(address typed: String?) async {
         close()
         let round = round
-        guard let typed else { return fail("不知道它的地址。照那台 Mac 上显示的地址填一个") }
-        guard let host = HostAddress(typed), host.port == nil else { return fail("地址写得不对。填 IP、「名字.local」或私有网络里的名字，后面不带冒号和数字") }
+        guard let typed else { return fail(String(localized: "不知道它的地址。照那台 Mac 上显示的地址填一个")) }
+        guard let host = HostAddress(typed), host.port == nil else { return fail(String(localized: "地址写得不对。填 IP、「名字.local」或私有网络里的名字，后面不带冒号和数字")) }
         // 自己和自己配成了会马上连过去：鼠标一进画面就被甩到屏幕边上，点一下点到了别处，按一个键没完没了地重复。
-        guard !LocalNetwork.addresses().contains(host.host) else { return fail("这是这台 Mac 自己的地址。在另一台 Mac 上装 PeaceDeskHost，再填那台显示的地址") }
+        guard !LocalNetwork.addresses().contains(host.host) else { return fail(String(localized: "这是这台 Mac 自己的地址。在另一台 Mac 上装 PeaceDeskHost，再填那台显示的地址")) }
         let endpoint = host.endpoint(defaultPort: port)
         address = host.host
         state = .confirmingOwner
@@ -52,7 +53,7 @@ import Network
             guard round == self.round else { return }
             state = .connecting(address: address)
             // 人多半正往那台走。这台没人碰，过两分钟自己睡了，那边开始了也接不上。
-            let awake = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "正在等另一台 Mac 开始配对")
+            let awake = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: String(localized: "正在等另一台 Mac 开始配对"))
             defer { ProcessInfo.processInfo.endActivity(awake) }
             let reaching = Task { [name, patience] in
                 try await PairingAttempt.start(to: endpoint, identity: identity, name: name, waitingUpTo: patience.untilGivingUp, retryingEvery: patience.betweenAttempts)
@@ -68,8 +69,8 @@ import Network
             case LinkError.localNetworkDenied, LinkError.identity: fail(error.localizedDescription)
             case LinkError.notListening: finish(.gaveUpWaiting)
             // 还没连过去，比如硬盘满了，新的身份存不下来。
-            case _ where state == .confirmingOwner: fail("取不出这台 Mac 的身份：\(error.localizedDescription)")
-            default: fail("连到一半断开了，没有配对")
+            case _ where state == .confirmingOwner: fail(String(localized: "取不出这台 Mac 的身份：\(error.localizedDescription)"))
+            default: fail(String(localized: "连到一半断开了，没有配对"))
             }
         }
     }
@@ -80,9 +81,9 @@ import Network
         if matches { state = .waitingForOther(hostName: host) }
         let isAgreed = (try? await attempt.confirm(matches)) ?? false
         guard round == self.round else { return }
-        guard matches else { return fail("数字不一致，没有配对。如果两边看到的数字确实不同，说明有别的机器夹在中间，换个网络再配对") }
-        guard isAgreed else { return fail("那台 Mac 上没有确认，没有配对") }
-        do { try onPaired(attempt.peer, address) } catch { return fail("配对成功但没能保存：\(error.localizedDescription)") }
+        guard matches else { return fail(String(localized: "数字不一致，没有配对。如果两边看到的数字确实不同，说明有别的机器夹在中间，换个网络再配对")) }
+        guard isAgreed else { return fail(String(localized: "那台 Mac 上没有确认，没有配对")) }
+        do { try onPaired(attempt.peer, address) } catch { return fail(String(localized: "配对成功但没能保存：\(error.localizedDescription)")) }
         // 配好就要连过去。
         await attempt.waitUntilRemembered()
         guard round == self.round else { return }

@@ -342,7 +342,7 @@ public final class FakeHostMachine: Sendable {
                 state.withLock { $0.isMuted = mutes }
             },
             switchInputSource: { [self] in
-                let next = now.canSwitchInputSource && now.inputSource == "ABC" ? "简体拼音" : "ABC"
+                let next = now.canSwitchInputSource && now.inputSource == "ABC" ? String(localized: "简体拼音") : "ABC"
                 setInputSource(next)
                 return next
             },
@@ -510,7 +510,7 @@ public final class FakeHostMachine: Sendable {
         private func make(_ wish: VirtualDisplayWish, isRefused: Bool) async throws -> UInt32 {
             guard !isRefused else { throw CocoaError(.featureUnsupported) }
             try await Task.sleep(for: machine.now.makingVirtualDisplayTakes)
-            let new = FakeHostMachine.display(FakeHostMachine.virtualDisplayID, name: "虚拟屏", width: wish.shape.width * wish.shape.scale, height: wish.shape.height * wish.shape.scale, isVirtual: true,
+            let new = FakeHostMachine.display(FakeHostMachine.virtualDisplayID, name: String(localized: "虚拟屏"), width: wish.shape.width * wish.shape.scale, height: wish.shape.height * wish.shape.scale, isVirtual: true,
                                               framesPerSecond: wish.framesPerSecond, supportsHDR: wish.wantsHDR)
             machine.state.withLock {
                 $0.virtualDisplay = wish

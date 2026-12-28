@@ -136,14 +136,14 @@ final class DemoDesktop: @unchecked Sendable {
         (self.machine, self.clipboard, self.drag, self.files, self.received, self.keyboard, self.time) = (machine, clipboard, drag, files, received, keyboard, time)
         screens = DemoScreen.all(machine.now.displays)
         home = screens[0]
-        storage = NSTextStorage(string: """
+        storage = NSTextStorage(string: String(localized: """
         在这里打字试试，光标会跟着走。
 
         ⌘A 全选，⌘C 拷贝，⌘V 粘贴。两边共用剪贴板以后，拷贝的东西在你自己的 Mac 上也能粘贴。
         这台演示 Mac 没有输入法，只打得出英文；真的 Mac 用它自己的输入法。
 
 
-        """, attributes: textAttributes)
+        """), attributes: textAttributes)
         container.lineFragmentPadding = 0
         container.size = CGSize(width: home.textArea.width, height: 100_000)
         layout.addTextContainer(container)
@@ -305,10 +305,10 @@ final class DemoDesktop: @unchecked Sendable {
             case .button(let button, let isDown, let clickCount, let position, _):
                 if isDown { confirmedAt.store(LinkClock.now(), ordering: .relaxed) }
                 guard point(at: position) else { return letGo() }
-                if button == 0 { if isDown { pressDown(clickCount) } else { letGo() } } else if isDown { hear("收到了鼠标右键", on: pointer.display) }
+                if button == 0 { if isDown { pressDown(clickCount) } else { letGo() } } else if isDown { hear(String(localized: "收到了鼠标右键"), on: pointer.display) }
             case .scroll(let delta, let position, _): scroll(delta, at: position)
-            case .gesture(let gesture, _, _): if gesture.phase == .began { hear(gesture.kind == .magnify ? "收到了捏合" : gesture.kind == .rotate ? "收到了旋转" : "收到了双指轻点两下") }
-            case .capsLockKey(isDown: true): hear("收到大写锁定键")
+            case .gesture(let gesture, _, _): if gesture.phase == .began { hear(gesture.kind == .magnify ? String(localized: "收到了捏合") : gesture.kind == .rotate ? String(localized: "收到了旋转") : String(localized: "收到了双指轻点两下")) }
+            case .capsLockKey(isDown: true): hear(String(localized: "收到大写锁定键"))
             case .releaseAll: letGo()
             case .key, .capsLockKey, .pointerRested: break
             }
@@ -408,15 +408,15 @@ final class DemoDesktop: @unchecked Sendable {
             case (kVK_ANSI_A, true): (anchor, caret) = (0, storage.length)
             case (kVK_ANSI_C, true), (kVK_ANSI_X, true):
                 let text = (storage.string as NSString).substring(with: selection)
-                guard !text.isEmpty else { return hear("先选中一段字，再按 ⌘C") }
+                guard !text.isEmpty else { return hear(String(localized: "先选中一段字，再按 ⌘C")) }
                 NSPasteboard.withExclusiveUse(of: clipboard) {
                     $0.clearContents()
                     $0.setString(text, forType: .string)
                 }
                 if Int(code) == kVK_ANSI_X { replaceSelection(with: "") }
-                hear("演示 Mac 拷贝了 \(text.count) 个字")
+                hear(String(localized: "演示 Mac 拷贝了 \(text.count) 个字"))
             case (kVK_ANSI_V, true): paste()
-            default: hear("收到 " + Self.name(of: code, flags, characters(code, [])))
+            default: hear(String(localized: "收到 \(Self.name(of: code, flags, characters(code, [])))"))
             }
             return changed(on: home.id)
         }
@@ -434,10 +434,10 @@ final class DemoDesktop: @unchecked Sendable {
         case kVK_UpArrow, kVK_DownArrow:
             let place = caretRect
             moveCaret(to: index(at: CGPoint(x: place.minX, y: Int(code) == kVK_UpArrow ? place.minY - 6 : place.maxY + 8)), extends: isShifted)
-        case kVK_Escape: hear("收到 ⎋")
+        case kVK_Escape: hear(String(localized: "收到 ⎋"))
         default:
             let text = characters(code, flags)
-            guard Self.isWriting(text) else { return hear("收到 " + Self.name(of: code, flags, "")) }
+            guard Self.isWriting(text) else { return hear(String(localized: "收到 \(Self.name(of: code, flags, ""))")) }
             replaceSelection(with: text)
         }
         changed(on: home.id)
@@ -447,7 +447,7 @@ final class DemoDesktop: @unchecked Sendable {
     private func type(_ code: UInt16, _ flags: ModifierFlags, on screen: DemoScreen) {
         let text = characters(code, flags)
         if Int(code) == kVK_Delete { return mark(screen) { $0.typed = String($0.typed.dropLast()) } }
-        guard flags.isDisjoint(with: [.command, .control]), Self.isWriting(text) else { return hear("收到 " + Self.name(of: code, flags, characters(code, []))) }
+        guard flags.isDisjoint(with: [.command, .control]), Self.isWriting(text) else { return hear(String(localized: "收到 \(Self.name(of: code, flags, characters(code, [])))")) }
         mark(screen) { $0.typed = String(($0.typed + text).suffix(40)) }
     }
 
@@ -464,9 +464,9 @@ final class DemoDesktop: @unchecked Sendable {
         let (text, files) = NSPasteboard.withExclusiveUse(of: clipboard) { board in
             (board.string(forType: .string), board.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? [])
         }
-        if !files.isEmpty { replaceSelection(with: files.map { "［文件：\($0.lastPathComponent)］" }.joined(separator: " ")) }
+        if !files.isEmpty { replaceSelection(with: files.map { String(localized: "［文件：\($0.lastPathComponent)］") }.joined(separator: " ")) }
         else if let text { replaceSelection(with: text) }
-        else { hear("演示 Mac 的剪贴板是空的") }
+        else { hear(String(localized: "演示 Mac 的剪贴板是空的")) }
     }
 
     private func typeOnLockScreen(_ code: UInt16, _ flags: ModifierFlags) {
@@ -512,10 +512,10 @@ final class DemoDesktop: @unchecked Sendable {
     }
 
     private static func name(of code: UInt16, _ flags: ModifierFlags, _ character: String) -> String {
-        let names = [kVK_Tab: "⇥", kVK_Space: "空格", kVK_Return: "↩", kVK_Escape: "⎋", kVK_LeftArrow: "←", kVK_RightArrow: "→", kVK_UpArrow: "↑", kVK_DownArrow: "↓", kVK_Delete: "⌫",
+        let names = [kVK_Tab: "⇥", kVK_Space: String(localized: "空格"), kVK_Return: "↩", kVK_Escape: "⎋", kVK_LeftArrow: "←", kVK_RightArrow: "→", kVK_UpArrow: "↑", kVK_DownArrow: "↓", kVK_Delete: "⌫",
                      kVK_PageUp: "⇞", kVK_PageDown: "⇟", kVK_Home: "↖", kVK_End: "↘", kVK_F1: "F1", kVK_F2: "F2", kVK_F3: "F3", kVK_F4: "F4", kVK_F5: "F5", kVK_F6: "F6", kVK_F11: "F11", kVK_F12: "F12"]
         let modifiers = [(ModifierFlags.control, "⌃"), (.option, "⌥"), (.shift, "⇧"), (.command, "⌘")].filter { flags.contains($0.0) }.map(\.1).joined()
-        return modifiers + (names[Int(code)] ?? (character.isEmpty ? "键码 \(code)" : character.uppercased()))
+        return modifiers + (names[Int(code)] ?? (character.isEmpty ? String(localized: "键码 \(code)") : character.uppercased()))
     }
 }
 #endif

@@ -61,11 +61,11 @@ public final class RealtimeLink: Sendable {
 
     package static func openSocket(family: Int32) throws -> Int32 {
         let descriptor = socket(family, SOCK_DGRAM, 0)
-        guard descriptor >= 0 else { throw LinkError.socket("创建套接字", errno) }
+        guard descriptor >= 0 else { throw LinkError.socket(String(localized: "创建套接字"), errno) }
         guard fcntl(descriptor, F_SETFL, O_NONBLOCK) == 0 else {
             let code = errno
             Darwin.close(descriptor)
-            throw LinkError.socket("设置套接字", code)
+            throw LinkError.socket(String(localized: "设置套接字"), code)
         }
         // 关键帧有几百个包，缓冲太小会在本机就丢掉。系统上限不够时依次减半。
         for option in [SO_RCVBUF, SO_SNDBUF] {

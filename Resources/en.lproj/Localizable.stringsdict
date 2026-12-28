@@ -1,0 +1,732 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>有 %lld 个文件没有传到那台 Mac：%@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Couldn’t send %1$lld file to the other Mac: %2$@</string>
+			<key>other</key>
+			<string>Couldn’t send %1$lld files to the other Mac: %2$@</string>
+		</dict>
+	</dict>
+	<key>一次最多拖出来 %lld 个文件，再多请用文件面板</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>You can drag out up to %lld file at a time. For more, use the file panel.</string>
+			<key>other</key>
+			<string>You can drag out up to %lld files at a time. For more, use the file panel.</string>
+		</dict>
+	</dict>
+	<key>有 %lld 个文件没取过来：%@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Couldn’t fetch %1$lld file: %2$@</string>
+			<key>other</key>
+			<string>Couldn’t fetch %1$lld files: %2$@</string>
+		</dict>
+	</dict>
+	<key>断线 %lld 次</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>dropped %lld time</string>
+			<key>other</key>
+			<string>dropped %lld times</string>
+		</dict>
+	</dict>
+	<key>有 %lld 台 Mac 都叫「%@」，在下面选一台。
+从「⋯」里拷的快捷网址不会认错。</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld Mac is named “%2$@”. Choose it below.
+A quick link copied from the ⋯ menu always opens the right one.</string>
+			<key>other</key>
+			<string>%1$lld Macs are named “%2$@”. Choose one below.
+A quick link copied from the ⋯ menu always opens the right one.</string>
+		</dict>
+	</dict>
+	<key>%@ 等 %lld 项</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@ (%2$lld item)</string>
+			<key>other</key>
+			<string>%1$@ and others (%2$lld items)</string>
+		</dict>
+	</dict>
+	<key>传完了 %lld 个文件，有 %lld 个没传成</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld file transferred, %2$lld failed</string>
+			<key>other</key>
+			<string>%1$lld files transferred, %2$lld failed</string>
+		</dict>
+	</dict>
+	<key>有 %lld 个文件没传成</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld file wasn’t transferred</string>
+			<key>other</key>
+			<string>%lld files weren’t transferred</string>
+		</dict>
+	</dict>
+	<key>传完了 %lld 个文件</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld file transferred</string>
+			<key>other</key>
+			<string>%lld files transferred</string>
+		</dict>
+	</dict>
+	<key>%@，%lld 秒后重连</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@. Reconnecting in %2$lld second.</string>
+			<key>other</key>
+			<string>%1$@. Reconnecting in %2$lld seconds.</string>
+		</dict>
+	</dict>
+	<key>东西太多，还有 %lld 项没有列出来</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Too many items. %lld more isn’t listed.</string>
+			<key>other</key>
+			<string>Too many items. %lld more aren’t listed.</string>
+		</dict>
+	</dict>
+	<key>还有 %lld 项</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld more item</string>
+			<key>other</key>
+			<string>%lld more items</string>
+		</dict>
+	</dict>
+	<key>跳过了 %lld 项</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld item skipped</string>
+			<key>other</key>
+			<string>%lld items skipped</string>
+		</dict>
+	</dict>
+	<key>还剩 %lld 秒</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld second left</string>
+			<key>other</key>
+			<string>%lld seconds left</string>
+		</dict>
+	</dict>
+	<key>还剩 %lld 分钟</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld minute left</string>
+			<key>other</key>
+			<string>%lld minutes left</string>
+		</dict>
+	</dict>
+	<key>还剩 %lld 小时</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld hour left</string>
+			<key>other</key>
+			<string>%lld hours left</string>
+		</dict>
+	</dict>
+	<key>%@。%lld 秒后再试。</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@. Trying again in %2$lld second.</string>
+			<key>other</key>
+			<string>%1$@. Trying again in %2$lld seconds.</string>
+		</dict>
+	</dict>
+	<key>正在传 %lld 个文件，好了自动粘贴</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Sending %lld file, then pasting it</string>
+			<key>other</key>
+			<string>Sending %lld files, then pasting them</string>
+		</dict>
+	</dict>
+	<key>正在把 %lld 个文件传到那台 Mac</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Sending %lld file to the other Mac</string>
+			<key>other</key>
+			<string>Sending %lld files to the other Mac</string>
+		</dict>
+	</dict>
+	<key>正在取那台 Mac 上复制的 %lld 个文件，好了就能粘贴</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Fetching %lld file copied on the other Mac so you can paste it</string>
+			<key>other</key>
+			<string>Fetching %lld files copied on the other Mac so you can paste them</string>
+		</dict>
+	</dict>
+	<key>那台 Mac 上复制了 %lld 个文件（%@），没有自动取</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld file (%2$@) copied on the other Mac wasn’t fetched</string>
+			<key>other</key>
+			<string>%1$lld files (%2$@) copied on the other Mac weren’t fetched</string>
+		</dict>
+	</dict>
+	<key>那台 Mac 上复制了 %lld 个文件，没有自动取</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld file copied on the other Mac wasn’t fetched</string>
+			<key>other</key>
+			<string>%lld files copied on the other Mac weren’t fetched</string>
+		</dict>
+	</dict>
+	<key>有 %lld 台 Mac 叫「%@」，请改用编号：
+</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld Mac is named “%2$@”. Use its ID instead:
+</string>
+			<key>other</key>
+			<string>%1$lld Macs are named “%2$@”. Use an ID instead:
+</string>
+		</dict>
+	</dict>
+	<key>等了 %lld 秒也没有画面。</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Still no picture after %lld second.</string>
+			<key>other</key>
+			<string>Still no picture after %lld seconds.</string>
+		</dict>
+	</dict>
+	<key>重启以后没人登录，闲置 %lld 分钟就睡着，「屏幕共享」也进不来。</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>If no one logs in after a restart, this Mac goes to sleep after %lld minute of inactivity. Then you can’t get in, even with Screen Sharing.</string>
+			<key>other</key>
+			<string>If no one logs in after a restart, this Mac goes to sleep after %lld minutes of inactivity. Then you can’t get in, even with Screen Sharing.</string>
+		</dict>
+	</dict>
+	<key>试了 %lld 次</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>tried %lld time</string>
+			<key>other</key>
+			<string>tried %lld times</string>
+		</dict>
+	</dict>
+	<key>%lld 分钟没动</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Idle for %lld minute</string>
+			<key>other</key>
+			<string>Idle for %lld minutes</string>
+		</dict>
+	</dict>
+	<key>%lld 小时没动</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Idle for %lld hour</string>
+			<key>other</key>
+			<string>Idle for %lld hours</string>
+		</dict>
+	</dict>
+	<key>%lld 天没动</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Idle for %lld day</string>
+			<key>other</key>
+			<string>Idle for %lld days</string>
+		</dict>
+	</dict>
+	<key>测了 %lld 项</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld item tested</string>
+			<key>other</key>
+			<string>%lld items tested</string>
+		</dict>
+	</dict>
+	<key>其余 %lld 项</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld other item</string>
+			<key>other</key>
+			<string>%lld other items</string>
+		</dict>
+	</dict>
+	<key>有 %lld 件事要处理</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld problem to fix</string>
+			<key>other</key>
+			<string>%lld problems to fix</string>
+		</dict>
+	</dict>
+	<key>有 %lld 件没有试出来</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld test was inconclusive</string>
+			<key>other</key>
+			<string>%lld tests were inconclusive</string>
+		</dict>
+	</dict>
+	<key>出门前还有 %lld 件事值得做</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld thing worth doing before you leave</string>
+			<key>other</key>
+			<string>%lld things worth doing before you leave</string>
+		</dict>
+	</dict>
+	<key>%lld 分钟</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld minute</string>
+			<key>other</key>
+			<string>%lld minutes</string>
+		</dict>
+	</dict>
+	<key>%lld 小时</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld hour</string>
+			<key>other</key>
+			<string>%lld hours</string>
+		</dict>
+	</dict>
+	<key>%lld 天</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld day</string>
+			<key>other</key>
+			<string>%lld days</string>
+		</dict>
+	</dict>
+	<key>%lld 天 %lld 小时</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld day %2$lld hr</string>
+			<key>other</key>
+			<string>%1$lld days %2$lld hr</string>
+		</dict>
+	</dict>
+	<key>还差 %lld 步</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld step left</string>
+			<key>other</key>
+			<string>%lld steps left</string>
+		</dict>
+	</dict>
+	<key>剪贴板：分段 %lld 字节，和清单对不上</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>a clipboard segment of %lld byte, which doesn’t match the list</string>
+			<key>other</key>
+			<string>a clipboard segment of %lld bytes, which doesn’t match the list</string>
+		</dict>
+	</dict>
+	<key>%lld 样不对，用了 %@ 秒</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld check failed in %2$@ s</string>
+			<key>other</key>
+			<string>%1$lld checks failed in %2$@ s</string>
+		</dict>
+	</dict>
+	<key>演示 Mac 拷贝了 %lld 个字</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>The demo Mac copied %lld character</string>
+			<key>other</key>
+			<string>The demo Mac copied %lld characters</string>
+		</dict>
+	</dict>
+	<key>（%lld 项）</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string> (%lld item)</string>
+			<key>other</key>
+			<string> (%lld items)</string>
+		</dict>
+	</dict>
+	<key>下载（%lld 项）</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Downloads (%lld item)</string>
+			<key>other</key>
+			<string>Downloads (%lld items)</string>
+		</dict>
+	</dict>
+	<key>点了 %lld 次</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Clicked %lld Time</string>
+			<key>other</key>
+			<string>Clicked %lld Times</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

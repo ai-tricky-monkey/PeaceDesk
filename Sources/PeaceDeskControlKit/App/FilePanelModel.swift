@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import PeaceDeskShare
 import Foundation
 import Observation
@@ -158,8 +159,8 @@ struct UnfinishedFiles: OptionSet {
 
     /// 停下以后怎么办。问人要不要停的几处都这么说。
     var afterStopping: String {
-        if self == .resumable { return "下次再传同一个文件，会接着传。" }
-        return self == .startingOver ? "下次要从头再来。" : "复制粘贴的、拖到访达的，还有从别的应用拖来的图片和附件，下次要从头再来，其余的会接着传。"
+        if self == .resumable { return String(localized: "下次再传同一个文件，会接着传。") }
+        return self == .startingOver ? String(localized: "下次要从头再来。") : String(localized: "复制粘贴的、拖到访达的，还有从别的应用拖来的图片和附件，下次要从头再来，其余的会接着传。")
     }
 }
 

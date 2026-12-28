@@ -41,7 +41,7 @@ public final class PickedFiles: Sendable {
             let inner = Array(path.dropFirst())
             if !inner.isEmpty { try FileName.check(inner) }
             let real = inner.reduce(top) { $0.appendingComponent($1) }
-            return try OpenedFile("打开") { Darwin.open(real, O_RDONLY | O_NOFOLLOW_ANY | O_NONBLOCK | O_CLOEXEC) }
+            return try OpenedFile(String(localized: "打开")) { Darwin.open(real, O_RDONLY | O_NOFOLLOW_ANY | O_NONBLOCK | O_CLOEXEC) }
         }
 
         func folder(_ copy: String) -> RemoteFolder {
@@ -153,7 +153,7 @@ final class ReadableFiles: Sendable {
             if held[id] == nil { held[id] = picked.hold(id) }
             return held[id]
         }
-        guard let pick else { throw FileProblem(.notFound, "那台 Mac 上又复制了别的") }
+        guard let pick else { throw FileProblem(.notFound, String(localized: "那台 Mac 上又复制了别的")) }
         return (pick, parts.dropFirst())
     }
 }

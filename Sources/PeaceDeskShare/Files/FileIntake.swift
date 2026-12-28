@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import PeaceDeskLink
 import Foundation
 
@@ -31,19 +32,19 @@ struct FileIntake: Sendable {
                 case nil:
                     throw LinkError.closed
                 case .bytes(let piece):
-                    guard isOpen else { throw LinkError.malformed("内容没有开头") }
+                    guard isOpen else { throw LinkError.malformed(String(localized: "内容没有开头")) }
                     if isWanted { try await receiver.write(piece) }
                     meter?.advance(piece.count)
                     try await followThrottle(piece.count, &pace)
                 case .message(let data):
                     switch try FileLink.decode(FileSenderMessage.self, from: data) {
                     case .begin(let index, let version, let permissions, let offset):
-                        guard index == item.index, !isOpen, version.isPlausible, (0...version.size).contains(offset) else { throw LinkError.malformed("文件开头") }
+                        guard index == item.index, !isOpen, version.isPlausible, (0...version.size).contains(offset) else { throw LinkError.malformed(String(localized: "文件开头")) }
                         isOpen = true
                         meter?.begin(index, item.name, size: version.size, planned: item.planned, offset: offset)
                         if isWanted { try await receiver.begin(index, version: version, permissions: permissions, offset: offset) }
                     case .finish(let digest):
-                        guard isOpen else { throw LinkError.malformed("结尾没有开头") }
+                        guard isOpen else { throw LinkError.malformed(String(localized: "结尾没有开头")) }
                         isOver = true
                         if isWanted {
                             let (path, bytes) = try await receiver.finish(sha256: digest)

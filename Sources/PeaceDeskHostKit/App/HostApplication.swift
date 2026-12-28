@@ -53,7 +53,7 @@ import Foundation
         let launch = Launch(arguments: arguments, location: .current)
         switch launch {
         case .showVersion:
-            print("PeaceDeskHost \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "开发版")")
+            print("PeaceDeskHost \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? String(localized: "开发版"))")
             exit(EXIT_SUCCESS)
         case .command:
             Task {
@@ -128,7 +128,7 @@ import Foundation
         } catch {
             let reason = error.localizedDescription
             MainRunLoop.perform {
-                NSAlert.show("PeaceDeskHost 没能启动", reason)
+                NSAlert.show(String(localized: "PeaceDeskHost 没能启动"), reason)
                 exit(EXIT_FAILURE)
             }
         }
@@ -193,7 +193,7 @@ import Foundation
         }
         let reason = error.localizedDescription
         MainRunLoop.perform {
-            if NSAlert.show("PeaceDeskHost 没能启动，现在连不上这台 Mac", reason, buttons: ["再试一次", "退出"]) == 0 {
+            if NSAlert.show(String(localized: "PeaceDeskHost 没能启动，现在连不上这台 Mac"), reason, buttons: [String(localized: "再试一次"), String(localized: "退出")]) == 0 {
                 WindowRequest.leave(in: Self.folder)
                 self.relaunch()
             } else { exit(EXIT_SUCCESS) }

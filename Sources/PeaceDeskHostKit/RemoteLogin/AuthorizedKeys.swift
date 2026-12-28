@@ -1,4 +1,5 @@
 import CryptoKit
+import PeaceDeskCore
 import PeaceDeskLink
 import Foundation
 
@@ -63,10 +64,10 @@ public struct AuthorizedKeys: Sendable {
         let lock = open(folder.path, O_RDONLY | O_DIRECTORY | O_CLOEXEC)
         guard lock >= 0 else {
             if errno == ENOENT { return }
-            throw LinkError.socket("打开 \(folder.path)", errno)
+            throw LinkError.socket(String(localized: "打开 \(folder.path)"), errno)
         }
         defer { close(lock) }
-        guard flock(lock, LOCK_EX) == 0 else { throw LinkError.socket("锁定 \(folder.path)", errno) }
+        guard flock(lock, LOCK_EX) == 0 else { throw LinkError.socket(String(localized: "锁定 \(folder.path)"), errno) }
 
         let existing = try Self.read(file)
         if existing == nil, replacement == nil { return }
@@ -93,7 +94,7 @@ public struct AuthorizedKeys: Sendable {
             guard let target = try? FileManager.default.destinationOfSymbolicLink(atPath: file.path) else { return file }
             file = target.hasPrefix("/") ? URL(fileURLWithPath: target) : folder.appendingPathComponent(target)
         }
-        throw LinkError.socket("打开 \(url.path)", ELOOP)
+        throw LinkError.socket(String(localized: "打开 \(url.path)"), ELOOP)
     }
 
     /// 只有「文件不存在」算空。读不了要报错，否则写回去时用户原有的钥匙就全没了。
@@ -129,7 +130,7 @@ public struct AuthorizedKeys: Sendable {
         guard line.utf8.count <= 1024, !line.unicodeScalars.contains(where: { $0.value < 0x20 }), fields.count >= 2, fields[0] == type,
               let blob = Data(base64Encoded: String(fields[1])), blob.starts(with: header), blob.count == header.count + 65,
               let key = try? P256.Signing.PublicKey(x963Representation: blob.suffix(65)) else {
-            throw LinkError.malformed("终端公钥")
+            throw LinkError.malformed(String(localized: "终端公钥"))
         }
         return "\(type) \((header + key.x963Representation).base64EncodedString())"
     }

@@ -1,4 +1,5 @@
 import CryptoKit
+import PeaceDeskCore
 import PeaceDeskLink
 import Foundation
 import LocalAuthentication
@@ -86,7 +87,7 @@ final class SavedPasswords: Sendable {
             var text = password.padded()
             defer { text.wipe() }
             let box = try AES.GCM.seal(text, using: Self.key(from: temporary.sharedSecretFromKeyAgreement(with: publicKey), for: owner), authenticating: owner)
-            guard let box = box.combined else { throw Trouble(errorDescription: "没能加密") }
+            guard let box = box.combined else { throw Trouble(errorDescription: String(localized: "没能加密")) }
             return SealedPassword(key: key, temporaryKey: temporary.publicKey.x963Representation, box: box)
         }
     }
@@ -101,7 +102,7 @@ final class SavedPasswords: Sendable {
             let owner = Self.owner(userName, on: host), secret = try system.agree(sealed.key, P256.KeyAgreement.PublicKey(x963Representation: sealed.temporaryKey), confirmation)
             var text = try AES.GCM.open(AES.GCM.SealedBox(combined: sealed.box), using: Self.key(from: secret, for: owner), authenticating: owner)
             defer { text.wipe() }
-            guard let password = HostPassword(padded: text) else { throw Trouble(errorDescription: "存着的密码是空的") }
+            guard let password = HostPassword(padded: text) else { throw Trouble(errorDescription: String(localized: "存着的密码是空的")) }
             return password
         }
     }
@@ -137,10 +138,10 @@ final class SavedPasswords: Sendable {
 extension SavedPasswords.System {
     static let live = Self(
         makeKey: {
-            guard SecureEnclave.isAvailable else { throw SavedPasswords.Trouble(errorDescription: "这台 Mac 没有可用的安全芯片") }
+            guard SecureEnclave.isAvailable else { throw SavedPasswords.Trouble(errorDescription: String(localized: "这台 Mac 没有可用的安全芯片")) }
             // 只在这台 Mac 解了锁、人就在前面的时候才用得上。
             guard let access = SecAccessControlCreateWithFlags(nil, kSecAttrAccessibleWhenUnlockedThisDeviceOnly, [.privateKeyUsage, .userPresence], nil) else {
-                throw SavedPasswords.Trouble(errorDescription: "没能给钥匙加上指纹这一关")
+                throw SavedPasswords.Trouble(errorDescription: String(localized: "没能给钥匙加上指纹这一关"))
             }
             let key = try SecureEnclave.P256.KeyAgreement.PrivateKey(accessControl: access)
             return (key.dataRepresentation, key.publicKey)

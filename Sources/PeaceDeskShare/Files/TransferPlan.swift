@@ -53,7 +53,7 @@ struct TransferPlan {
             if let problem = top.problem { throw problem }
             guard top.version == nil else { return try add(File(location: location, path: [name], version: top.version), toFolder: false) }
         } catch {
-            return refuse(location, error as? FileProblem ?? FileProblem(error, "清点"))
+            return refuse(location, error as? FileProblem ?? FileProblem(error, String(localized: "清点")))
         }
         groups.append(Group(folder: (name, location, "")))
         for item in items.dropFirst() {
@@ -92,7 +92,7 @@ struct TransferPlan {
     }
 
     private mutating func skip(_ location: String, _ error: Error) {
-        result.skipped.append(SkippedItem(path: location, reason: error as? FileProblem ?? FileProblem(error, "清点")))
+        result.skipped.append(SkippedItem(path: location, reason: error as? FileProblem ?? FileProblem(error, String(localized: "清点"))))
     }
 
     /// 下一批要传的。

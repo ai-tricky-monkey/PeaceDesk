@@ -14,7 +14,7 @@ import SwiftUI
         window.contentViewController = content
         window.setContentSize(ProblemReportView.size)
         // 内容里已经有这几个字了，标题只留给「窗口」菜单。
-        window.title = "反馈问题"
+        window.title = String(localized: "反馈问题")
         (window.titleVisibility, window.titlebarAppearsTransparent) = (.hidden, true)
         window.isReleasedWhenClosed = false
         window.tabbingMode = .disallowed

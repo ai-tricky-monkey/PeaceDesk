@@ -1,4 +1,5 @@
 import AppKit
+import PeaceDeskCore
 import PeaceDeskLink
 import PeaceDeskShare
 import Foundation
@@ -188,7 +189,7 @@ import Foundation
         let arriving = Result { try pictures.receive(into: inbox.folder(for: id)) }.mapError { PictureNotDelivered(kind, because: $0) }
         transfer((try? arriving.get().names) ?? [kind], .toHost, id: id, startsOver: true, waitsFor: kind) { [weak self, client, patienceForPictures] throttle, progress in
             // 等的时候人多半走开了，这台 Mac 自己睡着就下载不下来。
-            let activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "PeaceDesk 等别的应用给图片")
+            let activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: String(localized: "PeaceDesk 等别的应用给图片"))
             defer {
                 inbox.remove(id)
                 ProcessInfo.processInfo.endActivity(activity)
@@ -237,7 +238,7 @@ import Foundation
 
     private typealias Move = @Sendable (_ throttle: TransferThrottle, _ progress: @escaping @Sendable (TransferProgress) -> Void) async throws -> TransferResult
 
-    private static func name(of names: [String]) -> String { names.count == 1 ? names[0] : "\(names[0]) 等 \(names.count) 项" }
+    private static func name(of names: [String]) -> String { names.count == 1 ? names[0] : String(localized: "\(names[0]) 等 \(names.count) 项") }
 
     private func transfer(_ names: [String], _ direction: Transfer.Direction, id: UUID = UUID(), startsOver: Bool = false, waitsFor: String? = nil, _ move: @escaping Move) {
         guard !names.isEmpty else { return }
@@ -252,13 +253,13 @@ import Foundation
                 (skipped, sent) = (result.skipped, result.fileCount)
                 if !result.saved.isEmpty { self?.saved[id] = result.saved }
                 // 一样都没传成就不能说「已完成」。
-                outcome = result.saved.isEmpty && !skipped.isEmpty ? .failed(reason: skipped.count == 1 ? skipped[0].reason.localizedDescription : "一项都没有传成") : .finished
+                outcome = result.saved.isEmpty && !skipped.isEmpty ? .failed(reason: skipped.count == 1 ? skipped[0].reason.localizedDescription : String(localized: "一项都没有传成")) : .finished
             } catch is SessionEnded {
-                outcome = .failed(reason: "\(SessionEnded().localizedDescription)。\(transfer.unfinishedFiles.afterStopping)")
+                outcome = .failed(reason: String(localized: "\(SessionEnded().localizedDescription)。\(transfer.unfinishedFiles.afterStopping)"))
             } catch {
                 outcome = error is CancellationError ? .cancelled : .failed(reason: error.localizedDescription)
             }
-            self?.finish(id, as: outcome, skipped: skipped.map { "\(($0.path as NSString).abbreviatingWithTildeInPath)：\($0.reason.localizedDescription)" }, sent: sent)
+            self?.finish(id, as: outcome, skipped: skipped.map { String(localized: "\(($0.path as NSString).abbreviatingWithTildeInPath)：\($0.reason.localizedDescription)") }, sent: sent)
         }
         running[id] = (task, throttle, .now)
     }

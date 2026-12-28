@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import Foundation
 
 /// 要一块什么样的虚拟屏。宽高按点；一块屏只有这一个模式。
@@ -24,14 +25,14 @@ public struct VirtualDisplayRequest: Codable, Hashable, Sendable {
 
     public init(width: Int, height: Int, scale: Int, refreshRate: RefreshRate, isHDR: Bool) throws {
         func check(_ isValid: Bool, _ problem: String) throws {
-            guard isValid else { throw VirtualDisplayError.invalidRequest("\(problem)：\(width)×\(height)@\(scale)x") }
+            guard isValid else { throw VirtualDisplayError.invalidRequest(String(localized: "\(problem)：\(width)×\(height)@\(scale)x")) }
         }
         // 先查范围再相乘：数值可能来自网络，大到一乘就溢出。
-        try check((Self.leastWidth...Self.longestSide).contains(width) && (Self.leastHeight...Self.longestSide).contains(height), "尺寸超出范围")
-        try check((1...2).contains(scale), "倍率只能是 1 或 2")
-        try check(max(width, height) * scale <= Self.longestSide && min(width, height) * scale <= Self.longestShortSide, "像素太多")
-        try check(width.isMultiple(of: 2) && height.isMultiple(of: 2), "宽高必须是偶数")
-        try check(!Self.unusableWidths.contains(width), "这个宽度的虚拟屏不会上线")
+        try check((Self.leastWidth...Self.longestSide).contains(width) && (Self.leastHeight...Self.longestSide).contains(height), String(localized: "尺寸超出范围"))
+        try check((1...2).contains(scale), String(localized: "倍率只能是 1 或 2"))
+        try check(max(width, height) * scale <= Self.longestSide && min(width, height) * scale <= Self.longestShortSide, String(localized: "像素太多"))
+        try check(width.isMultiple(of: 2) && height.isMultiple(of: 2), String(localized: "宽高必须是偶数"))
+        try check(!Self.unusableWidths.contains(width), String(localized: "这个宽度的虚拟屏不会上线"))
         self.width = width
         self.height = height
         self.scale = scale
@@ -50,7 +51,7 @@ public struct VirtualDisplayRequest: Codable, Hashable, Sendable {
     public static func fitting(width: Double, height: Double, scale: Double, refreshRate: Double, isHDR: Bool) throws -> VirtualDisplayRequest {
         // NaN 不落在任何范围里，也在这里被拒绝。
         guard (1...100_000).contains(width), (1...100_000).contains(height), (0.5...8).contains(scale) else {
-            throw VirtualDisplayError.invalidRequest("主控端屏幕尺寸不合理：\(width)×\(height)@\(scale)x")
+            throw VirtualDisplayError.invalidRequest(String(localized: "主控端屏幕尺寸不合理：\(String(describing: width))×\(String(describing: height))@\(String(describing: scale))x"))
         }
         var width = width, height = height, density = scale >= 1.5 ? 2.0 : 1.0
         if density == 2 {

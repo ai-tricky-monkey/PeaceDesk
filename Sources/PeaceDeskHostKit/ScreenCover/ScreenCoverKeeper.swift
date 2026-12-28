@@ -95,7 +95,7 @@ public final class ScreenCoverKeeper: @unchecked Sendable {
 
     private func step(_ advance: (inout ScreenCoverSequence, _ now: UInt64) -> [ScreenCoverSequence.Step]) {
         for step in advance(&sequence, system.now()) { carryOut(step) }
-        if sequence.isIdle { lowLatency = nil } else if lowLatency == nil { lowLatency = LowLatencyActivity(reason: "遮着屏幕") }
+        if sequence.isIdle { lowLatency = nil } else if lowLatency == nil { lowLatency = LowLatencyActivity(reason: String(localized: "遮着屏幕")) }
         alarm?.set(sequence.wakeAt, now: system.now())
     }
 

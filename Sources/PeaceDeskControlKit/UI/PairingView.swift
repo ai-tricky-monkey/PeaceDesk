@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import PeaceDeskLink
 import SwiftUI
 
@@ -12,11 +13,11 @@ struct PairingView: View {
     var body: some View {
         switch model.pairing {
         case .notStarted: askAddress
-        case .confirmingOwner: step(of: target) { busy("正在连接…") } buttons: { cancel }
+        case .confirmingOwner: step(of: target) { busy(String(localized: "正在连接…")) } buttons: { cancel }
         case .connecting: waiting
         case .gaveUpWaiting: gaveUp
         case .comparing(let code, let hostName): comparison(code, hostName)
-        case .waitingForOther(let hostName): step(of: hostName) { busy("在那台 Mac 上也点「一致」") } buttons: { cancel }
+        case .waitingForOther(let hostName): step(of: hostName) { busy(String(localized: "在那台 Mac 上也点「一致」")) } buttons: { cancel }
         case .paired(let id, let hostName): paired(id, hostName)
         case .failed(let reason): failed(reason)
         }
@@ -55,11 +56,11 @@ struct PairingView: View {
         AfterAMoment(delay: .seconds(2)) { isTakingLong in
             step(of: target) {
                 if isTakingLong {
-                    Text(verbatim: state.chosen.map { "在「\($0.name.asLabel.shortened(to: 40))」的 PeaceDeskHost 里开始配对" } ?? "在那台 Mac 的 PeaceDeskHost 里开始配对").fixedSize(horizontal: false, vertical: true)
-                    busy("那边开始以后，这里会自己接上。").font(.subheadline)
+                    Text(verbatim: state.chosen.map { String(localized: "在「\($0.name.asLabel.shortened(to: 40))」的 PeaceDeskHost 里开始配对") } ?? String(localized: "在那台 Mac 的 PeaceDeskHost 里开始配对")).fixedSize(horizontal: false, vertical: true)
+                    busy(String(localized: "那边开始以后，这里会自己接上。")).font(.subheadline)
                     pairByAddress
                 } else {
-                    busy("正在连接…")
+                    busy(String(localized: "正在连接…"))
                 }
             } buttons: { cancel }
         }

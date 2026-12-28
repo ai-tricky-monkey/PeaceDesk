@@ -131,7 +131,7 @@ extension HostServices {
         let waited = LinkClock.now() &- actedAt
         guard waited < limit else { return }
         // 没有它，人走开以后系统会把等待拖长好几倍。
-        let lowLatency = LowLatencyActivity(reason: "等着锁屏")
+        let lowLatency = LowLatencyActivity(reason: String(localized: "等着锁屏"))
         defer { withExtendedLifetime(lowLatency) {} }
         let unlocked = Task { [screenStates] in for await state in screenStates() where state == .unlocked { return } }
         // 另起一个任务来等：点了「睡眠」就关窗口的，会话不听进度了，睡之前照样要等。

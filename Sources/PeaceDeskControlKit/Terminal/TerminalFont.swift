@@ -1,4 +1,5 @@
 import AppKit
+import PeaceDeskCore
 
 /// 终端用哪种字、多大。所有终端窗口共用一份，改了就记住，下次打开还在。
 @MainActor struct TerminalFont {
@@ -35,7 +36,7 @@ import AppKit
 
     /// 面板里什么字体都列，系统没给只列等宽的办法。附一句话，点了没反应时，人知道为什么。
     static func panelNote() -> NSView {
-        let text = NSTextField(labelWithString: "终端里只能用等宽字体，选别的不会换过去。"), note = NSStackView(views: [text])
+        let text = NSTextField(labelWithString: String(localized: "终端里只能用等宽字体，选别的不会换过去。")), note = NSStackView(views: [text])
         (text.font, text.textColor) = (.systemFont(ofSize: NSFont.smallSystemFontSize), .secondaryLabelColor)
         note.edgeInsets = NSEdgeInsets(top: 8, left: 12, bottom: 8, right: 12)
         // 不收紧的话，面板会把整块地方都让给它，字体的预览就没了。

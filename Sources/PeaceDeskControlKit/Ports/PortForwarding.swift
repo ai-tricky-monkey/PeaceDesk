@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import PeaceDeskLink
 import Foundation
 import Synchronization
@@ -11,7 +12,7 @@ struct PortForward: Equatable, Sendable {
         // 「localhost」由那台 Mac 自己解释，IPv4 和 IPv6 都会试：开发用的服务常常只听其中一个。
         let target = mapping.address ?? "localhost"
         guard mapping.port > 0, localPort >= 1_024, let address = HostAddress(target), address.host == target, address.port == nil, !address.isLinkLocal else {
-            throw LinkError.malformed("要映射的「\(target.prefix(80))」的 \(mapping.port) 端口")
+            throw LinkError.malformed(String(localized: "要映射的「\(String(target.prefix(80)))」的 \(mapping.port) 端口"))
         }
         argument = "127.0.0.1:\(localPort):\(target.contains(":") ? "[\(target)]" : target):\(mapping.port)"
     }
@@ -47,7 +48,7 @@ struct PortForward: Equatable, Sendable {
     }
 
     private struct NoFreePort: LocalizedError {
-        var errorDescription: String? { "这台 Mac 上找不到空着的端口" }
+        var errorDescription: String? { String(localized: "这台 Mac 上找不到空着的端口") }
     }
 
     private let model: PortsModel
@@ -98,7 +99,7 @@ struct PortForward: Equatable, Sendable {
         stop()
         guard !wanted.isEmpty else { return }
         (mappings, model.localPorts, model.link) = (wanted, kept, .connecting)
-        activity = LowLatencyActivity(reason: "正在映射另一台 Mac 的端口")
+        activity = LowLatencyActivity(reason: String(localized: "正在映射另一台 Mac 的端口"))
         starting = Task { [weak self, releasing] in
             await LocalPort.waitUntilFree(releasing)
             guard !Task.isCancelled, let self else { return }
@@ -165,9 +166,9 @@ struct PortForward: Equatable, Sendable {
 
     /// ssh 为什么结束。
     nonisolated static func outcome(exitCode: Int32?, log: String) -> TerminalConnection.Outcome {
-        if let port = ForwardingLog.refusedPort(in: log) { return .init(reason: "这台 Mac 的 \(port) 端口被占着", retries: true) }
+        if let port = ForwardingLog.refusedPort(in: log) { return .init(reason: String(localized: "这台 Mac 的 \(port) 端口被占着"), retries: true) }
         // 指纹框点了取消，ssh 只会说登录被拒绝。
-        if log.contains("signing failed") { return .init(reason: "没有确认是你本人", retries: false) }
+        if log.contains("signing failed") { return .init(reason: String(localized: "没有确认是你本人"), retries: false) }
         // 那边的命令自己不会结束。有它的退出码，也是那台 Mac 断开的，和断线一样要重连。
         var outcome = TerminalConnection.outcome(exitCode: 255, log: ForwardingLog.withoutForwarding(log))
         // ssh 的原话在这里没有用。

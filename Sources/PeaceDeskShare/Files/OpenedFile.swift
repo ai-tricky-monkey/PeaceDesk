@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import Foundation
 
 /// 打开着的文件或文件夹。没人引用时自动关闭，锁也随之放开。
@@ -22,7 +23,7 @@ final class OpenedFile: Sendable {
     var status: stat {
         get throws {
             var status = stat()
-            try Self.check("查看文件") { fstat(descriptor, &status) }
+            try Self.check(String(localized: "查看文件")) { fstat(descriptor, &status) }
             return status
         }
     }
@@ -32,7 +33,7 @@ final class OpenedFile: Sendable {
         var status = stat()
         guard fstatat(descriptor, name, &status, AT_SYMLINK_NOFOLLOW) != 0 else { return status }
         let code = errno
-        guard code == ENOENT else { throw FileProblem(code: code, "查看文件") }
+        guard code == ENOENT else { throw FileProblem(code: code, String(localized: "查看文件")) }
         return nil
     }
 
@@ -40,7 +41,7 @@ final class OpenedFile: Sendable {
     var path: String {
         get throws {
             try withUnsafeTemporaryAllocation(of: CChar.self, capacity: Int(MAXPATHLEN)) { buffer in
-                try Self.check("查看路径") { fcntl(descriptor, F_GETPATH, buffer.baseAddress!) }
+                try Self.check(String(localized: "查看路径")) { fcntl(descriptor, F_GETPATH, buffer.baseAddress!) }
                 return String(cString: buffer.baseAddress!)
             }
         }
@@ -49,11 +50,11 @@ final class OpenedFile: Sendable {
     /// 文件夹里的名字，不含「.」和「..」。
     func names() throws -> [String] {
         // fdopendir 会接管描述符，所以另开一个；用 dup 的话两者共享读取位置，读第二遍是空的。
-        let copy = try Self.check("打开文件夹") { openat(descriptor, ".", O_RDONLY | O_DIRECTORY | O_CLOEXEC) }
+        let copy = try Self.check(String(localized: "打开文件夹")) { openat(descriptor, ".", O_RDONLY | O_DIRECTORY | O_CLOEXEC) }
         guard let stream = fdopendir(copy) else {
             let code = errno
             close(copy)
-            throw FileProblem(code: code, "打开文件夹")
+            throw FileProblem(code: code, String(localized: "打开文件夹"))
         }
         defer { closedir(stream) }
         var names: [String] = []
@@ -62,7 +63,7 @@ final class OpenedFile: Sendable {
             errno = 0
             guard let entry = readdir(stream) else {
                 let code = errno
-                guard code == 0 else { throw FileProblem(code: code, "读取文件夹") }
+                guard code == 0 else { throw FileProblem(code: code, String(localized: "读取文件夹")) }
                 return names
             }
             // 每条记录只有实际用到的长度，按整个结构复制会读过界。
@@ -94,7 +95,7 @@ final class OpenedFile: Sendable {
     }
 
     func setAttribute(_ name: String, _ value: Data) throws {
-        try Self.check("写附加属性") { value.withUnsafeBytes { fsetxattr(descriptor, name, $0.baseAddress, $0.count, 0, 0) } }
+        try Self.check(String(localized: "写附加属性")) { value.withUnsafeBytes { fsetxattr(descriptor, name, $0.baseAddress, $0.count, 0, 0) } }
     }
 
     func removeAttribute(_ name: String) { fremovexattr(descriptor, name, 0) }

@@ -93,7 +93,8 @@ struct DisplayMenu: View {
             Section("按住 ⌃⌥⌘ 滚动，放大了看") {
                 Button("放大画面") { magnifier.enlarge() }.badge("试验")
                 Button("缩小画面") { magnifier.shrink() }.disabled(!magnifier.isMagnified)
-                Button("画面回到原来大小") { magnifier.showWhole() }.keyboardShortcut(KeyboardShortcut(peaceDesk: "0")).disabled(!magnifier.isMagnified)
+                // 同时开着两台 Mac 时，同一个快捷键系统只写在一个窗口的菜单里。没放大的不占着它。
+                Button("画面回到原来大小") { magnifier.showWhole() }.keyboardShortcut(magnifier.isMagnified ? KeyboardShortcut(peaceDesk: "0") : nil).disabled(!magnifier.isMagnified)
             }
         } else {
             Divider()
@@ -103,7 +104,7 @@ struct DisplayMenu: View {
         if model.shownScreen?.supportsHDR == true || model.shownScreen?.isVirtual == true || model.request.virtualDisplay != nil { Toggle("HDR", isOn: $model.request.wantsHDR) }
         Picker("帧率", selection: frameRate) {
             Text("自动").tag(Int?.none)
-            ForEach([30, 60, 120], id: \.self) { Text(verbatim: "\($0) 帧").tag(Int?.some($0)) }
+            ForEach([30, 60, 120], id: \.self) { Text(verbatim: String(localized: "\($0) 帧")).tag(Int?.some($0)) }
         }
     }
 
@@ -128,7 +129,7 @@ struct MoreMenu: View {
             Toggle("共用剪贴板", sources: [$model.sendsClipboard, $model.receivesClipboard], isOn: \.self)
         }
         if model.features.contains(.sound) { Toggle("听那台 Mac 的声音", isOn: $model.request.playsSound) }
-        Button("切换那台的输入法" + (model.inputSource.map { "（现在是「\(String($0.asLabel.prefix(12)))」）" } ?? "")) { model.perform(.switchInputSource) }
+        Button(model.inputSource.map { "切换那台的输入法（现在是「\(String($0.asLabel.prefix(24)))」）" } ?? "切换那台的输入法") { model.perform(.switchInputSource) }
         Divider()
         Button("锁屏") { model.perform(.lockScreen) }
         UnlockMenuItem(session: model)
@@ -177,7 +178,7 @@ struct MoreMenu: View {
 
     private func revokeTerminal() {
         // 映射端口用的是同一把钥匙。
-        let ports = model.terminal?.isForwardingAuthorized == true ? "，映射过来的端口也用不了" : ""
-        window.ask(RemoteQuestion(title: "收回终端授权？", detail: "以后开「\(model.hostName.asLabel)」的终端，要输它的登录密码\(ports)。", action: "收回") { model.perform(.revokeTerminal) })
+        let detail = model.terminal?.isForwardingAuthorized == true ? String(localized: "以后开「\(model.hostName.asLabel)」的终端，要输它的登录密码，映射过来的端口也用不了。") : String(localized: "以后开「\(model.hostName.asLabel)」的终端，要输它的登录密码。")
+        window.ask(RemoteQuestion(title: String(localized: "收回终端授权？"), detail: detail, action: String(localized: "收回")) { model.perform(.revokeTerminal) })
     }
 }

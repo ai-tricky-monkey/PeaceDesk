@@ -1,4 +1,5 @@
 import CryptoKit
+import PeaceDeskCore
 import Foundation
 
 /// 发送方读文件，边读边算校验值。
@@ -43,7 +44,7 @@ actor FileReader {
     func read(upTo count: Int) throws -> Data {
         guard let file = reading?.file, let left = reading.map({ $0.version.size - $0.offset }), left > 0 else { return Data() }
         var piece = Data(count: Int(min(Int64(count), left)))
-        let got = try piece.withUnsafeMutableBytes { buffer in try OpenedFile.check("读取") { Darwin.read(file.descriptor, buffer.baseAddress, buffer.count) } }
+        let got = try piece.withUnsafeMutableBytes { buffer in try OpenedFile.check(String(localized: "读取")) { Darwin.read(file.descriptor, buffer.baseAddress, buffer.count) } }
         // 还没到刚才说的大小就读不出来了，说明文件被截短。
         guard got > 0 else { throw FileProblem(.keepsChanging) }
         piece.removeLast(piece.count - got)

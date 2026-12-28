@@ -430,7 +430,7 @@ public final class VideoSender: @unchecked Sendable {
             encoder = try makeEncoder(wanted, rate.bitsPerSecond)
         } catch {
             isLastUnsent = true
-            failed(error as? VideoError ?? VideoError(action: "创建编码器", status: -1), at: now)
+            failed(error as? VideoError ?? VideoError(action: String(localized: "创建编码器"), status: -1), at: now)
             return nil
         }
         appliedBitRate = rate.bitsPerSecond
@@ -495,7 +495,7 @@ public final class VideoSender: @unchecked Sendable {
         let id = nextID, epoch = epoch
         let outgoing = OutgoingFrame(epoch: epoch, id: id, isRecoveryPoint: video.isRecoveryPoint, isKeyFrame: video.isKeyFrame, capturedAt: capturedAt, bytes: video.bytes)
         guard let burst = FramePacketizer.packetize(outgoing, expectedLoss: rate.expectedLoss) else {
-            return failed(VideoError(action: "切分画面", status: OSStatus(video.bytes.count)), at: now)
+            return failed(VideoError(action: String(localized: "切分画面"), status: OSStatus(video.bytes.count)), at: now)
         }
         nextID = id.next
         counts.bytes += video.bytes.count

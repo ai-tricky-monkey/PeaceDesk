@@ -1,4 +1,5 @@
 import Darwin
+import PeaceDeskCore
 import PeaceDeskLink
 import Foundation
 
@@ -16,7 +17,7 @@ extension RealtimeLink {
         if code == EADDRINUSE, let any = local.with(port: 0) { code = bound(to: any) }
         guard code == 0 else {
             Darwin.close(descriptor)
-            throw LinkError.socket("绑定端口", code)
+            throw LinkError.socket(String(localized: "绑定端口"), code)
         }
         return RealtimeLink(role: .host, secret: secret, descriptor: descriptor, peer: nil, knownSource: remote?.addressBytes)
     }

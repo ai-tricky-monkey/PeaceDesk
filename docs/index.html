@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PeaceDesk：一台 Mac 控制另一台 Mac</title>
-  <meta name="description" content="一台 Mac 控制另一台 Mac，两台直接连。打开就是那台 Mac 的桌面，⌘Tab 也归它；断开就锁屏。免费，源码公开，不用注册账号。要 Apple 芯片和 macOS 26 以上。0.9.0 预览版。">
+  <meta name="description" content="一台 Mac 控制另一台 Mac，两台直接连。打开就是那台 Mac 的桌面，⌘Tab 也归它；断开就锁屏。免费，源码公开，不用注册账号。要 Apple 芯片和 macOS 26 以上。0.9.1 预览版。">
   <link rel="canonical" href="https://ai-tricky-monkey.github.io/PeaceDesk/">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#FBFCFE" media="(prefers-color-scheme: light)">
@@ -13,13 +13,13 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="PeaceDesk">
-  <meta property="og:title" content="PeaceDesk：一台 Mac 控制另一台 Mac，两台直接连">
-  <meta property="og:description" content="打开就是那台 Mac 的桌面，画面一出来就能打字，断开就锁屏。免费，源码公开，不用注册账号。0.9.0 预览版。">
+  <meta property="og:title" content="PeaceDesk：一台 Mac 控制另一台 Mac · Control one Mac from another">
+  <meta property="og:description" content="打开就是那台 Mac 的桌面，断开就锁屏。免费，源码公开，不用注册账号。0.9.1 预览版。Open the app and you’re at the other Mac’s desktop. It locks when you leave. Free and open source, with no account. 0.9.1 preview.">
   <meta property="og:url" content="https://ai-tricky-monkey.github.io/PeaceDesk/">
   <meta property="og:image" content="https://ai-tricky-monkey.github.io/PeaceDesk/assets/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="PeaceDesk：一台 Mac 控制另一台 Mac。下面画着两台 Mac，屏幕上是同一个桌面">
+  <meta property="og:image:alt" content="PeaceDesk：一台 Mac 控制另一台 Mac。下面画着两台 Mac，屏幕上是同一个桌面。Control one Mac from another: two Macs showing the same desktop">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
@@ -49,7 +49,7 @@
     <a class="brand" href="#top">
       <img src="assets/icon.png" width="512" height="512" alt="">
       <span>PeaceDesk</span>
-      <span class="brand-ver" data-i18n="version">0.9.0 预览版</span>
+      <span class="brand-ver" data-i18n="version">0.9.1 预览版</span>
     </a>
     <nav class="nav-links" aria-label="这一页的内容" data-i18n-attr="aria-label:nav_label">
       <a href="#try" data-i18n="nav_try">试一试</a>
@@ -93,7 +93,7 @@
   <section class="hero">
     <div class="container hero-in">
       <img class="hero-icon" src="assets/icon.png" width="512" height="512" alt="PeaceDesk 的图标：蓝底，一台显示器，中间一个鼠标箭头" data-i18n-attr="alt:alt_icon">
-      <p class="hero-tag"><a href="#status"><b data-i18n="version">0.9.0 预览版</b><span data-i18n="hero_tag">还没有在两台真机之间<span class="nb">完整连过</span></span></a></p>
+      <p class="hero-tag"><a href="#status"><b data-i18n="version">0.9.1 预览版</b><span data-i18n="hero_tag">还没有在两台真机之间<span class="nb">完整连过</span></span></a></p>
       <h1 data-i18n="h1">一台 Mac <wbr>控制<wbr>另一台 Mac。<br>两台直接连。</h1>
       <p class="hero-sub" data-i18n="hero_sub"><span class="nb">打开就是那台 Mac 的桌面，</span><span class="nb">画面一出来就能打字。</span><span class="nb">⌘Tab 这类快捷键也归它，</span><span class="nb">关掉窗口就是断开。</span></p>
       <div class="get-row">
@@ -109,13 +109,18 @@
       <p class="hero-note" data-i18n="hero_note">两个都要装，一台一个。<span class="nb">两台都要 Apple 芯片、</span><span class="nb">macOS 26 以上，</span><span class="nb">连着同一个局域网，</span>或者同一个私有网络。<br><b class="nb">现在是预览版</b>，第一次打开会被系统拦下。<span class="go"><a href="#status">做到哪一步了</a><a href="#start">先看怎么装</a></span></p>
     </div>
     <div class="stage">
-      <picture>
+      <noscript id="hero-picture"><picture>
         <source srcset="assets/hero-dark.webp" media="(prefers-color-scheme: dark)" id="hero-dark">
         <img class="shot" src="assets/hero-light.webp" width="2400" height="1604" fetchpriority="high" alt="PeaceDesk 的窗口，标题是「书房的 Mac mini」，里面是那台 Mac 的整个桌面" data-i18n-attr="alt:alt_hero">
-      </picture>
+      </picture></noscript>
       <script>
-        // 手动选过外观的，图也跟着，不等脚本加载完。
-        (function () { var t = document.documentElement.getAttribute("data-theme"); if (t) document.getElementById("hero-dark").media = t === "dark" ? "all" : "not all"; })();
+        // 开着脚本时，这张图由这里放出来：一开始就是对的语言和外观，不用先取一张再换掉。
+        (function () {
+          var root = document.documentElement, theme = root.getAttribute("data-theme"), kept = document.getElementById("hero-picture"), html = kept.textContent;
+          if (root.getAttribute("data-lang") === "en") html = html.replace(/assets\/hero-/g, "assets/en/hero-");
+          if (theme) html = html.replace("(prefers-color-scheme: dark)", theme === "dark" ? "all" : "not all");
+          kept.insertAdjacentHTML("afterend", html);
+        })();
       </script>
       <p class="fine center" data-i18n="hero_cap">这一页的图都用演示数据，不是真机截屏，<span class="nb">也不是真机上测出来的结果。</span></p>
     </div>
@@ -342,7 +347,7 @@
         </details>
         <details name="away">
           <summary><h3 data-i18n="away4_h">连不上，就说为什么</h3></summary>
-          <p data-i18n="away4_p">这台没连着私有网络、防火墙挡住了、那台的 PeaceDeskHost 没在接受连接，窗口里各有各的说法。那台锁着屏、看不到画面，也会告诉你改用系统的「屏幕共享」去解锁。查不准的时候也直说：多半关机了、睡着了，或者那边断网了。</p>
+          <p data-i18n="away4_p">这台没连着私有网络、防火墙挡住了、那台的 PeaceDeskHost 没在接受连接，窗口里各有各的说法。那台锁着屏、看不到画面，存过密码的，按一下指纹就能解开；没存过的，会告诉你改用系统的「屏幕共享」。查不准的时候也直说：多半关机了、睡着了，或者那边断网了。</p>
           <div class="away-fig"><img src="assets/reach.webp" width="1520" height="1054" loading="lazy" decoding="async" alt="连不上时，窗口中间的卡片写着原因和能做的事：那台 Mac 开着，但 PeaceDeskHost 没接受连接" data-i18n-attr="alt:alt_reach"></div>
         </details>
       </div>
@@ -402,7 +407,7 @@
         </details>
         <details class="cell">
           <summary><b data-i18n="c13_t">从别处一下连上</b><span data-i18n="c13_s">程序坞、书签、快捷指令。</span></summary>
-          <div class="cell-body" data-i18n="c13_b"><p>按住程序坞里的 PeaceDesk 图标，选连哪台。</p><p>在「我的 Mac」里点那台的「⋯ → 拷贝快捷网址」，得到 <code>peacedesk://connect/3fa9c1d2</code> 这样一行，放进书签、快捷指令、Raycast 都能用。把 <code>connect</code> 换成 <code>terminal</code>，打开的就是终端。</p><p>连之前会先问一句，因为网页也能打开这种网址。想以后不再问，要用从「⋯」里拷出来的那种带编号的。</p></div>
+          <div class="cell-body" data-i18n="c13_b"><p>按住程序坞里的 PeaceDesk 图标，选连哪台。</p><p>在「我的 Mac」里点那台的「⋯ → 拷贝快捷网址」，得到 <code>peacedesk://connect/3fa9c1d2</code> 这样一行，放进书签、快捷指令、Raycast 都能用。把 <code>connect</code> 换成 <code>terminal</code>，打开的就是终端。</p><p>连之前会先问一句，因为网页也能打开这种网址。想以后不再问，要用从「⋯」里拷出来的那种带编号的，问的时候勾上「以后打开这个快捷网址时不再问」。</p></div>
         </details>
         <details class="cell">
           <summary><b data-i18n="c14_t">终端的细节</b><span data-i18n="c14_s">字体记得住，人回去还能接着用。</span></summary>
@@ -451,7 +456,7 @@
       <div class="table-wrap" role="region" aria-labelledby="cmp-h" tabindex="0">
         <table class="compare">
           <thead>
-            <tr><td></td><th scope="col">PeaceDesk 0.9.0<small data-i18n="from_us">来自源码，还没有在两台真机之间验过</small></th><th scope="col"><span data-i18n="col_uu">UU 远程</span><small data-i18n="from_uu">来自它 <span class="nb">2026-12-27</span> 的公开文档，<span class="nb">没有实测</span></small></th><th scope="col"><span data-i18n="col_ss">系统自带<span class="nb">「屏幕共享」</span></span><small data-i18n="from_ss">来自苹果的使用手册，没有实测</small></th></tr>
+            <tr><td></td><th scope="col">PeaceDesk 0.9.1<small data-i18n="from_us">来自源码，还没有在两台真机之间验过</small></th><th scope="col"><span data-i18n="col_uu">UU 远程</span><small data-i18n="from_uu">来自它 <span class="nb">2026-12-27</span> 的公开文档，<span class="nb">没有实测</span></small></th><th scope="col"><span data-i18n="col_ss">系统自带<span class="nb">「屏幕共享」</span></span><small data-i18n="from_ss">来自苹果的使用手册，没有实测</small></th></tr>
           </thead>
           <tbody>
             <tr class="group"><th colspan="4" scope="rowgroup"><span data-i18n="g1">别家有，PeaceDesk 没有</span></th></tr>
@@ -579,8 +584,8 @@
           <ul>
             <li data-i18n="led1_1">两千多个自动测试。</li>
             <li data-i18n="led1_5">配对、断线接回、断开锁屏、按指纹解锁、共用剪贴板，还有文件传到一半断了接着传，<span class="nb">都走过。</span><span class="nb">锁屏是假的。</span></li>
-            <li data-i18n="led1_2">一帧画面压缩、传过去、解出来，中位数 12.1&nbsp;ms，95% 在 16.2&nbsp;ms 以内。3456×2234，清晰画质，60&nbsp;帧，M4&nbsp;Max，<span class="nb">2026 年 12 月 26 日。</span>不含录屏、显示和<span class="nb">真实网络。</span>之后<span class="nb">画面代码改过，</span><span class="nb">还没重测。</span></li>
-            <li data-i18n="led1_4">往返 40&nbsp;ms，省流量画质：随机丢 1%、3%、5% 的包，画面最长停 76&nbsp;ms；连着丢包（平均 2%）时最长 117&nbsp;ms。</li>
+            <li data-i18n="led1_2">一帧画面压缩、传过去、解出来，<span class="nb">中位数 14–18&nbsp;ms，</span>95% 在 27&nbsp;ms 以内。用 0.9.0 <span class="nb">测了两次：</span>3456×2234，清晰画质，60&nbsp;帧，M4&nbsp;Max，<span class="nb">2026 年 12 月 27 日，</span>后台同时在<span class="nb">编译别的程序。</span>不含录屏、显示和<span class="nb">真实网络。</span></li>
+            <li data-i18n="led1_4">往返 40&nbsp;ms，省流量画质，每种测了两次：随机丢 1%、3%、5% 的包，六次里有五次，画面最长停 80&nbsp;ms，<span class="nb">还有一次停了 162&nbsp;ms；</span>连着丢包（平均 2%）时最长 117&nbsp;ms。</li>
           </ul>
         </div>
         <div>
@@ -603,7 +608,7 @@
             <li data-i18n="led3_2">刚重启、还没登录的 Mac，<span class="nb">登录窗口里打不了字。</span></li>
             <li data-i18n="led3_5">没有手机和 Windows 版，不能远程<span class="nb">协助别人。</span></li>
             <li data-i18n="led3_3">录像、批注、手柄、麦克风、真彩&nbsp;4:4:4。</li>
-            <li data-i18n="led3_4">界面只有中文。</li>
+            <li data-i18n="led3_4">界面只有中文和英文。</li>
           </ul>
         </div>
       </div>

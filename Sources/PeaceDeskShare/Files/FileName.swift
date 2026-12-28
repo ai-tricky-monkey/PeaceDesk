@@ -1,4 +1,5 @@
 import CryptoKit
+import PeaceDeskCore
 import Foundation
 
 /// 收到的名字和相对路径要守的规矩。对方给什么都不可信：有一段可疑就整个拒绝，不去修补。
@@ -9,17 +10,17 @@ enum FileName {
     private static let maxPathBytes = 1_024
 
     static func check(_ path: [String]) throws {
-        guard !path.isEmpty else { throw FileProblem(.illegalName, "是空的") }
-        guard path.reduce(0, { $0 + $1.utf8.count + 1 }) <= maxPathBytes else { throw FileProblem(.illegalName, "路径太长") }
+        guard !path.isEmpty else { throw FileProblem(.illegalName, String(localized: "是空的")) }
+        guard path.reduce(0, { $0 + $1.utf8.count + 1 }) <= maxPathBytes else { throw FileProblem(.illegalName, String(localized: "路径太长")) }
         try path.forEach(check)
     }
 
     static func check(_ name: String) throws {
-        guard !name.isEmpty, name != ".", name != ".." else { throw FileProblem(.illegalName, "是空的，或指向别的文件夹") }
-        guard name.utf16.count <= maxLength else { throw FileProblem(.illegalName, "太长") }
+        guard !name.isEmpty, name != ".", name != ".." else { throw FileProblem(.illegalName, String(localized: "是空的，或指向别的文件夹")) }
+        guard name.utf16.count <= maxLength else { throw FileProblem(.illegalName, String(localized: "太长")) }
         // 按字节找：斜杠后面跟着组合字符时，Swift 把它们当成一个字，contains("/") 会漏掉。
-        guard !name.utf8.contains(UInt8(ascii: "/")) else { throw FileProblem(.illegalName, "含有斜杠") }
-        guard !name.unicodeScalars.contains(where: \.canDisguiseText) else { throw FileProblem(.illegalName, "含有控制字符") }
+        guard !name.utf8.contains(UInt8(ascii: "/")) else { throw FileProblem(.illegalName, String(localized: "含有斜杠")) }
+        guard !name.unicodeScalars.contains(where: \.canDisguiseText) else { throw FileProblem(.illegalName, String(localized: "含有控制字符")) }
         guard !isPartial(name) else { throw FileProblem(.unfinishedTransfer) }
     }
 

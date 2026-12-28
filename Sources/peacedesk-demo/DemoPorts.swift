@@ -1,5 +1,6 @@
 #if DEBUG
 @testable import PeaceDeskControlKit
+import PeaceDeskCore
 import PeaceDeskLink
 import Foundation
 import Network
@@ -12,13 +13,13 @@ final class DemoWebPage: Sendable {
     let port: UInt16
     private let listener: NWListener
 
-    static let sentence = "这是演示 Mac 上的网页"
+    static let sentence = String(localized: "这是演示 Mac 上的网页")
     private static let answer = {
         let page = """
             <!doctype html>
-            <html lang="zh-CN"><meta charset="utf-8"><title>演示 Mac</title>
+            <html lang="\(Bundle.main.preferredLocalizations[0])"><meta charset="utf-8"><title>\(String(localized: "演示 Mac"))</title>
             <style>body { display: grid; place-content: center; height: 100vh; margin: 0; text-align: center; font: 17px -apple-system; color: white; background: linear-gradient(150deg, #212b5c, #735c94 55%, #ed9e80) }</style>
-            <h1>\(sentence)</h1><p>它只在那台 Mac 上开着，是「端口映射」把它接到这边来的。</p></html>
+            <h1>\(sentence)</h1><p>\(String(localized: "它只在那台 Mac 上开着，是「端口映射」把它接到这边来的。"))</p></html>
             """
         return Data("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: \(page.utf8.count)\r\nConnection: close\r\n\r\n\(page)".utf8)
     }()
@@ -77,7 +78,7 @@ enum DemoSSH {
                     exit(255)
                 }
             }
-            print(forwards.isEmpty ? "演示 Mac 上没有真的命令行。\n换成你自己的那台 Mac，这里就是它的终端。\n" : PortForwarding.readySign)
+            print(forwards.isEmpty ? String(localized: "演示 Mac 上没有真的命令行。\n换成你自己的那台 Mac，这里就是它的终端。\n") : PortForwarding.readySign)
             let lines = AsyncStream<String> { continuation in
                 Thread.detachNewThread {
                     while let line = readLine() { continuation.yield(line) }

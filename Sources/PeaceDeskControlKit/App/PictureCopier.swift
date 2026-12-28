@@ -1,4 +1,5 @@
 import AppKit
+import PeaceDeskCore
 import PeaceDeskMedia
 import PeaceDeskShare
 
@@ -11,10 +12,10 @@ import PeaceDeskShare
     ///   - picture: 没有画面，或者停在旧的一张上时给 nil。
     ///   - say: 拷好了、没有画面可拷，都说一句。
     static func copy(_ picture: ReceivedPicture?, to pasteboard: NSPasteboard.Name, say: @escaping @MainActor (String) -> Void) {
-        guard let picture else { return say("现在没有画面可拷") }
+        guard let picture else { return say(String(localized: "现在没有画面可拷")) }
         queue.async {
             let isCopied = (try? PictureSnapshot.png(of: picture.frame.pixels)).map { NSPasteboard.placeCopiedPicture($0, on: pasteboard) } ?? false
-            Task { @MainActor in say(isCopied ? "画面拷好了，可以粘贴" : "画面没拷成，可以再试一次") }
+            Task { @MainActor in say(isCopied ? String(localized: "画面拷好了，可以粘贴") : String(localized: "画面没拷成，可以再试一次")) }
         }
     }
 }

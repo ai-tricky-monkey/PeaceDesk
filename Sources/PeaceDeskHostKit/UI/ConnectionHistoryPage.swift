@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import SwiftUI
 
 /// 连接记录：什么时候、哪台 Mac、从哪里来、连了多久，或者为什么没让它连。
@@ -49,7 +50,7 @@ private struct ConnectionRow: View {
                 if !entry.detail.isEmpty { Text(entry.detail).font(.subheadline).foregroundStyle(.secondary).textSelection(.enabled).fixedSize(horizontal: false, vertical: true) }
             }
             Spacer(minLength: 12)
-            Text(isInControl ? "正在控制" : entry.result).font(.subheadline).foregroundStyle(.secondary).fixedSize()
+            Text(isInControl ? String(localized: "正在控制") : entry.result).font(.subheadline).foregroundStyle(.secondary).fixedSize()
         }
     }
 }
@@ -65,8 +66,8 @@ private extension ConnectionHistory.Entry {
     var title: String {
         let name = name?.asName()
         return switch outcome {
-        case .refused(.unpaired, _): "多半是「\(name ?? "")」"
-        case .refused: name ?? "不认识的 Mac"
+        case .refused(.unpaired, _): String(localized: "多半是「\(name ?? "")」")
+        case .refused: name ?? String(localized: "不认识的 Mac")
         case .open, .ended: name ?? ""
         }
     }
@@ -75,15 +76,16 @@ private extension ConnectionHistory.Entry {
     var detail: String {
         guard case .refused(let refusal, let times) = outcome else { return address ?? "" }
         let reason: String? = switch refusal {
-        case .unrecognized: "没配对过，或者取消过配对"
-        case .fromPublicAddress: "没走私有网络，或者没配对过"
-        case .unpaired: "取消过配对"
-        case .versionMismatch: "两边的版本对不上"
-        case .disconnectedHere: "在这台 Mac 上断开过，不让它自己连回来"
-        case .anotherInControl: "另一台正在控制，不让它自己连进来"
+        case .unrecognized: String(localized: "没配对过，或者取消过配对")
+        case .fromPublicAddress: String(localized: "没走私有网络，或者没配对过")
+        case .unpaired: String(localized: "取消过配对")
+        case .versionMismatch: String(localized: "两边的版本对不上")
+        case .disconnectedHere: String(localized: "在这台 Mac 上断开过，不让它自己连回来")
+        case .anotherInControl: String(localized: "另一台正在控制，不让它自己连进来")
         case .failedToStart: nil
         }
-        return [address, reason, times > 1 ? "试了 \(times) 次" : nil].compactMap(\.self).joined(separator: " · ")
+        let source = address == HostLog.otherSources ? String(localized: "其他来源") : address
+        return [source, reason, times > 1 ? String(localized: "试了 \(times) 次") : nil].compactMap(\.self).joined(separator: " · ")
     }
 
     /// 没写下来的空着。
@@ -91,8 +93,8 @@ private extension ConnectionHistory.Entry {
         switch outcome {
         case .open, .ended(after: nil): ""
         case .ended(after: let duration?): duration.spokenDuration
-        case .refused(.failedToStart, _): "没连成"
-        case .refused: "没让它连"
+        case .refused(.failedToStart, _): String(localized: "没连成")
+        case .refused: String(localized: "没让它连")
         }
     }
 }

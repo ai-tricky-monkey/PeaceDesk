@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import PeaceDeskLink
 import Foundation
 
@@ -42,18 +43,18 @@ struct PortDraft: Equatable {
     func read(besides others: [PortMapping]) -> Reading {
         let (port, address, localPort) = (Self.typed(port), Self.typed(address), Self.typed(localPort))
         if port.isEmpty { return .unfinished }
-        guard let number = Self.number(port, from: 1) else { return .problem("端口是 1 到 65535 的数字") }
+        guard let number = Self.number(port, from: 1) else { return .problem(String(localized: "端口是 1 到 65535 的数字")) }
         var target: String?
         if !address.isEmpty {
             // 链路本地地址里的网卡编号是这台 Mac 的，到那边就不对了。
-            guard let read = HostAddress(address), read.port == nil, !read.isLinkLocal else { return .problem("地址只填 IP，或者像 nas.local 这样的名字") }
+            guard let read = HostAddress(address), read.port == nil, !read.isLinkLocal else { return .problem(String(localized: "地址只填 IP，或者像 nas.local 这样的名字")) }
             target = ["localhost", "127.0.0.1", "::1"].contains(read.host.lowercased()) ? nil : read.host
         }
-        if others.contains(where: { $0.address == target && $0.port == number }) { return .problem("这个端口已经加过了") }
+        if others.contains(where: { $0.address == target && $0.port == number }) { return .problem(String(localized: "这个端口已经加过了")) }
         let used = Set(others.map(\.localPort))
         if !localPort.isEmpty {
-            guard let wanted = Self.number(localPort, from: 1_024) else { return .problem("这台 Mac 的端口是 1024 到 65535 的数字") }
-            guard !used.contains(wanted) else { return .problem("localhost:\(wanted) 已经给了别的一条") }
+            guard let wanted = Self.number(localPort, from: 1_024) else { return .problem(String(localized: "这台 Mac 的端口是 1024 到 65535 的数字")) }
+            guard !used.contains(wanted) else { return .problem(String(localized: "localhost:\(wanted) 已经给了别的一条")) }
             return .ready(PortMapping(address: target, port: number, localPort: wanted))
         }
         // 两台设备上的同一个端口，后加的往后挪。

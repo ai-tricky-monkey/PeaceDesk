@@ -23,7 +23,7 @@ struct AppWindowsSection: View {
     private var reasonForNoWindows: String? {
         if let reason = model.reasonNotToOpenApp { return reason }
         if let windows = model.appWindows, !windows.isEmpty { return nil }
-        if model.screen != .unlocked { return "那台 Mac 锁着，解锁以后才看得到" }
-        return model.appWindows == nil ? "正在问那台 Mac…" : "那台 Mac 上没有开着的窗口"
+        if model.screen != .unlocked { return String(localized: "那台 Mac 锁着，解锁以后才看得到") }
+        return model.appWindows == nil ? String(localized: "正在问那台 Mac…") : String(localized: "那台 Mac 上没有开着的窗口")
     }
 }

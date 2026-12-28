@@ -20,7 +20,7 @@ final class SecureChannelTests: XCTestCase {
     private func startHost(trusting controllers: [DeviceIdentity]) async throws -> Host {
         let identity = try DeviceIdentity.temporary(), peers = try PeerStore(url: nil), accepted = Inbox<SecureChannel>()
         for controller in controllers { try peers.add(PairedPeer(id: controller.id, name: "controller", certificate: controller.certificate)) }
-        let listener = try SecureListener.session(port: 0, loopbackOnly: true, identity: identity.issueConnectionIdentity(validFor: 3_600), peers: peers)
+        let listener = try SecureListener.session(port: freePort(), loopbackOnly: true, identity: identity.issueConnectionIdentity(validFor: 3_600), peers: peers)
         let port = try await listener.start(onChannel: { accepted.put($0) })
         addTeardownBlock { listener.stop() }
         return Host(identity: identity, peers: peers, listener: listener, endpoint: .loopback(port), accepted: accepted)
@@ -28,7 +28,7 @@ final class SecureChannelTests: XCTestCase {
 
     /// 不守规矩的对端，收下连接以后做什么由 `onConnection` 决定。
     private func listen(using parameters: NWParameters, _ onConnection: @escaping @Sendable (NWConnection) -> Void) async throws -> NWEndpoint {
-        parameters.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)
+        parameters.requiredLocalEndpoint = try .hostPort(host: "127.0.0.1", port: NWEndpoint.Port(rawValue: freePort())!)
         let listener = try NWListener(using: parameters), (ports, port) = AsyncStream<UInt16>.makeStream()
         listener.newConnectionHandler = onConnection
         listener.stateUpdateHandler = { [weak listener] in if case .ready = $0 { port.yield(listener?.port?.rawValue ?? 0) } }
@@ -158,7 +158,7 @@ final class SecureChannelTests: XCTestCase {
     /// 看看这台在不在的，连上就挂断，不握手。它不是没通过认证，也不能一直占着握手的位子。
     func testSomeoneWhoOnlyChecksThePortIsNotARefusal() async throws {
         let host = try DeviceIdentity.temporary(), stranger = try DeviceIdentity.temporary(), refusals = Mutex(0)
-        let listener = try SecureListener.session(port: 0, loopbackOnly: true, identity: host.issueConnectionIdentity(validFor: 3_600), peers: PeerStore(url: nil))
+        let listener = try SecureListener.session(port: freePort(), loopbackOnly: true, identity: host.issueConnectionIdentity(validFor: 3_600), peers: PeerStore(url: nil))
         defer { listener.stop() }
         let port = try await listener.start(onChannel: { _ in XCTFail("没握过手") }, onRefusal: { _ in refusals.withLock { $0 += 1 } })
         for attempt in 0..<80 { try checkPort(port, resets: attempt % 2 == 0) }
@@ -198,7 +198,7 @@ final class SecureChannelTests: XCTestCase {
             for _ in 0..<1_000 where !mayFinish.load(ordering: .relaxed) { usleep(5_000) }
             return true
         }
-        let listener = try SecureListener(port: 0, loopbackOnly: true, parameters: parameters, advertiser: nil), crowdedOut = Inbox<String?>()
+        let listener = try SecureListener(port: freePort(), loopbackOnly: true, parameters: parameters, advertiser: nil), crowdedOut = Inbox<String?>()
         defer { listener.stop() }
         let port = try await listener.start(onChannel: { _ in XCTFail("已经被挤掉了") }, onRefusal: { crowdedOut.put($0) })
         let dialing = Task {
@@ -227,7 +227,7 @@ final class SecureChannelTests: XCTestCase {
             return { isShown.store(false, ordering: .relaxed) }
         }
         let parameters = SecureChannel.parameters(identity: try host.issueConnectionIdentity(validFor: 3_600), protocolName: LinkPorts.sessionProtocol) { _ in true }
-        let listener = try SecureListener(port: 0, loopbackOnly: true, parameters: parameters, advertiser: advertiser)
+        let listener = try SecureListener(port: freePort(), loopbackOnly: true, parameters: parameters, advertiser: advertiser)
         defer { listener.stop() }
         let port = try await listener.start(onChannel: { _ in }, onFailure: { XCTFail("监听不该停：\($0)") })
         for _ in 0..<3 {
@@ -397,7 +397,7 @@ final class SecureChannelTests: XCTestCase {
 final class PairingTests: XCTestCase {
     private func openWindow(_ host: DeviceIdentity) async throws -> (window: PairingWindow, endpoint: NWEndpoint, attempts: Inbox<PairingAttempt>) {
         let attempts = Inbox<PairingAttempt>()
-        let window = try PairingWindow(identity: host, name: "家里的 Mac", port: 0, loopbackOnly: true)
+        let window = try PairingWindow(identity: host, name: "家里的 Mac", port: freePort(), loopbackOnly: true)
         let port = try await window.open { if case .success(let attempt) = $0 { attempts.put(attempt) } }
         addTeardownBlock { window.close() }
         return (window, .loopback(port), attempts)
@@ -488,7 +488,7 @@ final class PairingTests: XCTestCase {
         window.close()
         try await Task.sleep(for: .milliseconds(200))
         await assertRefused { try await PairingAttempt.start(to: endpoint, identity: controller, name: "a") }
-        let listener = try SecureListener.session(port: 0, loopbackOnly: true, identity: host.issueConnectionIdentity(validFor: 3_600), peers: PeerStore(url: nil))
+        let listener = try SecureListener.session(port: freePort(), loopbackOnly: true, identity: host.issueConnectionIdentity(validFor: 3_600), peers: PeerStore(url: nil))
         defer { listener.stop() }
         let port = try await listener.start(onChannel: { _ in XCTFail("没有配对过的设备不该进来") })
         await assertRefused { try await PairingAttempt.start(to: .loopback(port), identity: controller, name: "a") }
@@ -510,6 +510,16 @@ final class Inbox<Item: Sendable>: Sendable {
         }
         throw LinkError.timedOut
     }
+}
+
+/// 监听不让系统挑端口：它挑的那一段（49152 起）隔一阵就有十几秒，新开的监听谁都连不上，一律报 EADDRINUSE。
+func freePort() throws -> UInt16 {
+    for _ in 0..<50 {
+        let descriptor = socket(AF_INET, SOCK_STREAM, 0), port = UInt16.random(in: 20_000..<45_000)
+        defer { close(descriptor) }
+        if SocketAddress(host: "127.0.0.1", port: port)!.withSockaddr({ Darwin.bind(descriptor, $0, $1) }) == 0 { return port }
+    }
+    throw LinkError.socket("找空闲端口", EADDRINUSE)
 }
 
 extension NWEndpoint {

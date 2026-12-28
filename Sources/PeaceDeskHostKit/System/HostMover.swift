@@ -1,4 +1,5 @@
 import AppKit
+import PeaceDeskCore
 import PeaceDeskLink
 import Security
 
@@ -37,7 +38,7 @@ struct HostMover: Sendable {
             let spare = staging.appending(path: destination.lastPathComponent)
             try FileManager.default.copyItem(at: source, to: spare)
             try Self.removeQuarantine(from: spare)
-            guard isIntact(spare) else { throw Failure("复制出来的这一份不完整。重新下载一次再试。") }
+            guard isIntact(spare) else { throw Failure(String(localized: "复制出来的这一份不完整。重新下载一次再试。")) }
 
             let hasOld = FileManager.default.fileExists(atPath: destination.path)
             do {
@@ -80,9 +81,9 @@ struct HostMover: Sendable {
         let system = error as NSError, cause = system.underlyingErrors.first.map { $0 as NSError } ?? system
         guard cause.domain == NSPOSIXErrorDomain else { return error }
         return switch Int32(cause.code) {
-        case EPERM: Failure("系统不让 PeaceDeskHost 换掉「应用程序」里的旧版。到「系统设置 → 隐私与安全性 → App 管理」里允许它，再试一次。")
-        case EACCES, EROFS: Failure("现在登录的账号不能往「应用程序」里放东西。")
-        case ENOSPC: Failure("硬盘满了。")
+        case EPERM: Failure(String(localized: "系统不让 PeaceDeskHost 换掉「应用程序」里的旧版。到「系统设置 → 隐私与安全性 → App 管理」里允许它，再试一次。"))
+        case EACCES, EROFS: Failure(String(localized: "现在登录的账号不能往「应用程序」里放东西。"))
+        case ENOSPC: Failure(String(localized: "硬盘满了。"))
         default: error
         }
     }
@@ -106,7 +107,7 @@ extension HostMover {
                 try await HostLaunchAgent().stop()
                 // 直接打开的那一份不归 launchd 管，要单独请它退出。
                 NSRunningApplication.runningApplications(withBundleIdentifier: HostLaunchAgent.label).filter { $0.bundleURL?.path == InstallLocation.bundlePath }.forEach { $0.terminate() }
-                guard try await SingleInstance.acquire(at: lock, waitingUpTo: .seconds(10)) != nil else { throw Failure("正在运行的那一份停不下来。") }
+                guard try await SingleInstance.acquire(at: lock, waitingUpTo: .seconds(10)) != nil else { throw Failure(String(localized: "正在运行的那一份停不下来。")) }
             },
             open: {
                 WindowRequest.post(in: folder)
@@ -115,7 +116,7 @@ extension HostMover {
                     if try SingleInstance.acquire(at: lock) == nil { return }
                     try await Task.sleep(for: .milliseconds(200))
                 }
-                throw Failure("放好了，但是打不开它。")
+                throw Failure(String(localized: "放好了，但是打不开它。"))
             },
             trash: { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) })
     }

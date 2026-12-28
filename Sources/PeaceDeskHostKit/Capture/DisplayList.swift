@@ -72,7 +72,7 @@ public final class DisplayList: DisplayListing {
         }
         return screens.map {
             let detail = details[$0.id], refreshRate = $0.refreshRate > 0 ? $0.refreshRate : detail?.refreshRate ?? 60
-            return DisplayInfo(id: $0.id, name: detail?.name ?? "显示器 \($0.id)", width: Int(($0.points.width * $0.scale).rounded()), height: Int(($0.points.height * $0.scale).rounded()),
+            return DisplayInfo(id: $0.id, name: detail?.name ?? String(localized: "显示器 \(String(describing: $0.id))"), width: Int(($0.points.width * $0.scale).rounded()), height: Int(($0.points.height * $0.scale).rounded()),
                                refreshRate: refreshRate, scale: $0.scale, isMain: $0.isMain, isVirtual: isVirtualVendor($0.vendor), supportsHDR: detail?.supportsHDR ?? false)
         }.sorted { $0.isMain && !$1.isMain }
     }

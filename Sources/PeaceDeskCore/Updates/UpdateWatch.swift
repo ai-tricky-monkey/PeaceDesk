@@ -79,7 +79,7 @@ import Observation
     }
 
     /// 主菜单里的那一项。只连一台 Mac 的人，打开应用就直接连上了，「我的 Mac」底下那一行多半看不到。
-    public var menuTitle: String { newer.map { "有新版 \($0.version)…" } ?? "检查更新…" }
+    public var menuTitle: String { newer.map { String(localized: "有新版 \(String(describing: $0.version))…") } ?? String(localized: "检查更新…") }
 
     /// 人点了菜单里的那一项：现在就问，问没问到都说一声。没问到，但早就知道有新版，就说知道的那一版。
     public func checkAndTell() {

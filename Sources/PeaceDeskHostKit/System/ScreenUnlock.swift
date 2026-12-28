@@ -155,7 +155,7 @@ package final class ScreenUnlock: Sendable {
         if system.readScreen().isLocked, let spent = state.withLock({ $0.spent }) { return spent }
 
         // 没有它，人不在的时候系统会把每次等待都拖长好几倍。
-        let lowLatency = LowLatencyActivity(reason: "正在解锁")
+        let lowLatency = LowLatencyActivity(reason: String(localized: "正在解锁"))
         defer { withExtendedLifetime(lowLatency) {} }
         system.wakeDisplay()
         var attempt = UnlockAttempt(length: characters.count, timing: timing, at: LinkClock.now())

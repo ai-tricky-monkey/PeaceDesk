@@ -22,22 +22,22 @@ public enum LinkError: Error, Equatable, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .identity(let detail): detail
-        case .closed: "连接已断开"
-        case .timedOut: "连接超时"
-        case .refused(let detail): "那台 Mac 拒绝了连接：\(detail)"
-        case .notListening: "那台 Mac 上的 PeaceDeskHost 没接受连接"
-        case .wrongDevice: "这个地址上不是要连接的那台 Mac"
-        case .malformed(let detail): "收到无法识别的数据：\(detail)"
-        case .socket(let action, let code): "\(action)失败：\(String(cString: strerror(code)))"
-        case .portInUse(let port): "PeaceDesk 要用的 \(port) 被别的应用占着"
-        case .localNetworkDenied: "没给「本地网络」授权。在「系统设置 → 隐私与安全性 → 本地网络」里打开 PeaceDesk"
+        case .closed: String(localized: "连接已断开")
+        case .timedOut: String(localized: "连接超时")
+        case .refused(let detail): String(localized: "那台 Mac 拒绝了连接：\(detail)")
+        case .notListening: String(localized: "那台 Mac 上的 PeaceDeskHost 没接受连接")
+        case .wrongDevice: String(localized: "这个地址上不是要连接的那台 Mac")
+        case .malformed(let detail): String(localized: "收到无法识别的数据：\(detail)")
+        case .socket(let action, let code): String(localized: "\(action)失败：\(String(cString: strerror(code)))")
+        case .portInUse(let port): String(localized: "PeaceDesk 要用的 \(port) 被别的应用占着")
+        case .localNetworkDenied: String(localized: "没给「本地网络」授权。在「系统设置 → 隐私与安全性 → 本地网络」里打开 PeaceDesk")
         }
     }
 }
 
 extension LinkError {
     package static func foreignIdentity(at url: URL) -> LinkError {
-        .identity("这台 Mac 用不了存着的身份，多半是从别的 Mac 搬过来的，或者抹掉重装过。再试一次还这样，就把 \((url.path as NSString).abbreviatingWithTildeInPath) 移到废纸篓，重新配对")
+        .identity(String(localized: "这台 Mac 用不了存着的身份，多半是从别的 Mac 搬过来的，或者抹掉重装过。再试一次还这样，就把 \((url.path as NSString).abbreviatingWithTildeInPath) 移到废纸篓，重新配对"))
     }
 }
 
@@ -86,17 +86,17 @@ public struct DeviceIdentity: Sendable {
     public static func loadOrCreate(at url: URL, requiresPresence: Bool = false, authentication: LAContext? = nil) throws -> DeviceIdentity {
         if let data = try PrivateFile.read(from: url) {
             let stored = try JSONDecoder().decode(Stored.self, from: data)
-            guard DeviceID(certificate: stored.certificate) != nil else { throw LinkError.identity("身份文件损坏：\(url.path)") }
+            guard DeviceID(certificate: stored.certificate) != nil else { throw LinkError.identity(String(localized: "身份文件损坏：\(url.path)")) }
             // 换了 Mac 或者抹掉重装，文件会跟着备份回来，钥匙却在原来那块安全芯片里：读得出来，签不了名。
             guard let key = try? SecureEnclave.P256.Signing.PrivateKey(dataRepresentation: stored.key, authenticationContext: authentication),
                   (try? key.signature(for: Data())) != nil else { throw LinkError.foreignIdentity(at: url) }
             return DeviceIdentity(key: .secureEnclave(key), certificate: stored.certificate)
         }
-        guard SecureEnclave.isAvailable else { throw LinkError.identity("这台 Mac 没有可用的安全芯片") }
+        guard SecureEnclave.isAvailable else { throw LinkError.identity(String(localized: "这台 Mac 没有可用的安全芯片")) }
         // 首次解锁之后即可使用，锁屏时被控端仍能接受连接。
         guard let access = SecAccessControlCreateWithFlags(nil, kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
                                                            requiresPresence ? [.privateKeyUsage, .userPresence] : .privateKeyUsage, nil) else {
-            throw LinkError.identity("无法创建访问规则")
+            throw LinkError.identity(String(localized: "无法创建访问规则"))
         }
         let key = try SecureEnclave.P256.Signing.PrivateKey(accessControl: access, authenticationContext: authentication)
         let identity = try DeviceIdentity(creating: .secureEnclave(key))
@@ -133,15 +133,15 @@ public struct DeviceIdentity: Sendable {
         let attributes = [kSecAttrKeyType: kSecAttrKeyTypeECSECPrimeRandom, kSecAttrKeySizeInBits: 256] as CFDictionary
         guard let privateKey = SecKeyCreateRandomKey(attributes, &failure), let publicKey = SecKeyCopyPublicKey(privateKey),
               let point = SecKeyCopyExternalRepresentation(publicKey, &failure) as Data? else {
-            throw LinkError.identity(failure?.takeRetainedValue().localizedDescription ?? "无法生成连接密钥")
+            throw LinkError.identity(failure?.takeRetainedValue().localizedDescription ?? String(localized: "无法生成连接密钥"))
         }
         guard let root = SecCertificateCreateWithData(nil, certificate as CFData), let issuer = SecCertificateCopySubjectSummary(root) as String? else {
-            throw LinkError.identity("根证书无效")
+            throw LinkError.identity(String(localized: "根证书无效"))
         }
         let leaf = try Certificate.make(subject: "connection", issuer: issuer, publicKeyX963: point, isAuthority: false,
                                         validDays: duration / 86_400, now: start) { try key.sign($0) }
         guard let identity = SecIdentityCreate(nil, leaf, privateKey), let wrapped = sec_identity_create(identity) else {
-            throw LinkError.identity("无法组合连接证书")
+            throw LinkError.identity(String(localized: "无法组合连接证书"))
         }
         return ConnectionIdentity(device: id, value: wrapped, validUntil: start.addingTimeInterval(duration))
     }
@@ -202,7 +202,7 @@ public enum PrivateFile {
         guard rename(temporary.path, url.path) == 0 else {
             let code = errno
             try? manager.removeItem(at: temporary)
-            throw LinkError.socket("写入 \(url.lastPathComponent)", code)
+            throw LinkError.socket(String(localized: "写入 \(url.lastPathComponent)"), code)
         }
     }
 }

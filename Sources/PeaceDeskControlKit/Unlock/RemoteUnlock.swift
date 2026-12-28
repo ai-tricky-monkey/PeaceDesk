@@ -172,7 +172,7 @@ import SwiftUI
         start { [self] in
             let password: HostPassword
             do {
-                password = try await passwords.open(sealed, of: userName, on: session.id, reason: "解锁「\(session.hostName.asLabel)」", earlier: earlier)
+                password = try await passwords.open(sealed, of: userName, on: session.id, reason: String(localized: "解锁「\(session.hostName.asLabel)」"), earlier: earlier)
             } catch {
                 // 连接时的那次指纹用不上，就把按钮留给他。
                 if !Task.isCancelled { model.stage = earlier != nil || Self.isDeclined(error) ? .idle : .failed(.unreadable) }
@@ -240,7 +240,7 @@ import SwiftUI
 
     // MARK: 记住和忘掉
 
-    private var newEntry: UnlockModel.Entry { isSpent ? .stopped("这次锁屏已经替你输过一遍了。先在画面里自己输一次，解开以后再来记。") : .typing() }
+    private var newEntry: UnlockModel.Entry { isSpent ? .stopped(String(localized: "这次锁屏已经替你输过一遍了。先在画面里自己输一次，解开以后再来记。")) : .typing() }
 
     private func openSheet() {
         guard model.entry == nil, model.userName != nil else { return }
@@ -272,10 +272,10 @@ import SwiftUI
                 switch result {
                 case .unlocked: isProven = true
                 case .notLocked: break
-                case .notReady: return model.entry = .typing(problem: "密码框没出来，一个字都没打。再点一次「记住」。")
-                case .interrupted: return model.entry = .stopped("打到一半停下了，没有存。在画面里把密码框清空，自己输一次，解开以后再来记。")
-                case .rejected: return model.entry = .stopped("没解开，密码可能打错了，没有存。先在画面里自己输一次，解开以后再来记。")
-                case nil: return model.entry = .typing(problem: "那台 Mac 没说对不对，没有存。再点一次「记住」。")
+                case .notReady: return model.entry = .typing(problem: String(localized: "密码框没出来，一个字都没打。再点一次「记住」。"))
+                case .interrupted: return model.entry = .stopped(String(localized: "打到一半停下了，没有存。在画面里把密码框清空，自己输一次，解开以后再来记。"))
+                case .rejected: return model.entry = .stopped(String(localized: "没解开，密码可能打错了，没有存。先在画面里自己输一次，解开以后再来记。"))
+                case nil: return model.entry = .typing(problem: String(localized: "那台 Mac 没说对不对，没有存。再点一次「记住」。"))
                 }
             }
             do {
@@ -288,14 +288,14 @@ import SwiftUI
                 refresh()
                 closeSheet()
             } catch {
-                if !Task.isCancelled { model.entry = .typing(problem: "没能存下来：\(error.localizedDescription)") }
+                if !Task.isCancelled { model.entry = .typing(problem: String(localized: "没能存下来：\(error.localizedDescription)")) }
             }
         }
     }
 
     private func forget() {
         stop()
-        do { try passwords.save(.init(wasAsked: true), of: session.id) } catch { return session.notice = "没能删掉存着的密码：\(error.localizedDescription)" }
+        do { try passwords.save(.init(wasAsked: true), of: session.id) } catch { return session.notice = String(localized: "没能删掉存着的密码：\(error.localizedDescription)") }
         record = passwords.record(of: session.id)
         refresh()
     }

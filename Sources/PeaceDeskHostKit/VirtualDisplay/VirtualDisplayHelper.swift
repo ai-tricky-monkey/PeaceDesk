@@ -1,4 +1,5 @@
 import AppKit
+import PeaceDeskCore
 
 /// 持有虚拟屏的小进程：同一个可执行文件带参数启动，一个进程只管一块屏、一个模式。
 ///
@@ -68,9 +69,9 @@ public enum VirtualDisplayHelper {
         case .create(let spec) where self.spec == nil:
             self.spec = spec
             tryToCreate(spec)
-        case .create: reply(.failed("一个进程只能有一块虚拟屏"))
+        case .create: reply(.failed(String(localized: "一个进程只能有一块虚拟屏")))
         case .arrange(let placements): reply(.arranged(display != nil && arrange(placements)))
-        case nil: reply(.failed("看不懂的命令"))
+        case nil: reply(.failed(String(localized: "看不懂的命令")))
         }
     }
 

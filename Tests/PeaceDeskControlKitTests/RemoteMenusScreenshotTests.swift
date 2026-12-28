@@ -29,7 +29,7 @@ import XCTest
         let glass = try Glass(isControlling: false), controller = glass.window(of: model), window = Offscreen(try XCTUnwrap(controller.window))
         defer { controller.close() }
         window.settle()
-        let menu = try XCTUnwrap(window.window.toolbar?.items.first { $0.itemIdentifier.rawValue == item } as? NSMenuToolbarItem).menu
+        let menu = try XCTUnwrap(window.window.toolbar?.items.first { $0.itemIdentifier.rawValue == Bundle.main.localizedString(forKey: item, value: nil, table: nil) } as? NSMenuToolbarItem).menu
         Offscreen.save(menu, opening: submenu, as: "menu-\(name)")
     }
 
@@ -118,6 +118,7 @@ extension Offscreen {
     /// 菜单，连同它里面开着的那一层，画在一张图上。浅色深色各一张。
     static func save(_ menu: NSMenu, opening title: String? = nil, as name: String) {
         menu.update()
+        let title = title.map { Bundle.main.localizedString(forKey: $0, value: nil, table: nil) }
         let submenu = title.flatMap { menu.item(withTitle: $0)?.submenu }
         submenu?.update()
         let picture = HStack(alignment: .openRow, spacing: 2) {

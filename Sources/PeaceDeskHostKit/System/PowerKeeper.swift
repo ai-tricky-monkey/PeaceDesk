@@ -1,4 +1,5 @@
 import IOKit.pwr_mgt
+import PeaceDeskCore
 import Synchronization
 
 /// 让被控端一直连得上，会话期间屏幕不熄。
@@ -34,7 +35,7 @@ public final class PowerKeeper: Sendable {
     @discardableResult
     public func keepSystemAwake() -> Bool {
         held.withLock {
-            $0.systemAwake = $0.systemAwake ?? system.hold(kIOPMAssertPreventUserIdleSystemSleep, "PeaceDeskHost 等待远程连接")
+            $0.systemAwake = $0.systemAwake ?? system.hold(kIOPMAssertPreventUserIdleSystemSleep, String(localized: "PeaceDeskHost 等待远程连接"))
             return $0.systemAwake != nil
         }
     }
@@ -45,9 +46,9 @@ public final class PowerKeeper: Sendable {
     @discardableResult
     public func sessionStarted() -> Bool {
         held.withLock {
-            $0.displayAwake = $0.displayAwake ?? system.hold(kIOPMAssertPreventUserIdleDisplaySleep, "PeaceDeskHost 远程会话进行中")
+            $0.displayAwake = $0.displayAwake ?? system.hold(kIOPMAssertPreventUserIdleDisplaySleep, String(localized: "PeaceDeskHost 远程会话进行中"))
             // 主控端可能是趁机器暗醒的几十秒连进来的。那时防闲置睡眠的声明不起作用，没有这一条，刚连上就又睡过去了。
-            $0.remoteClient = $0.remoteClient ?? system.hold(kIOPMAssertNetworkClientActive, "PeaceDeskHost 有主控端连着")
+            $0.remoteClient = $0.remoteClient ?? system.hold(kIOPMAssertNetworkClientActive, String(localized: "PeaceDeskHost 有主控端连着"))
             return $0.displayAwake != nil
         }
     }
@@ -96,7 +97,7 @@ extension PowerKeeper.System {
         },
         declareUserActivity: { type, previous in
             var id = previous ?? IOPMAssertionID(kIOPMNullAssertionID)
-            return IOPMAssertionDeclareUserActivity("PeaceDeskHost 点亮屏幕" as CFString, type, &id) == kIOReturnSuccess ? id : nil
+            return IOPMAssertionDeclareUserActivity(String(localized: "PeaceDeskHost 点亮屏幕") as CFString, type, &id) == kIOReturnSuccess ? id : nil
         },
         release: { IOPMAssertionRelease($0) }
     )

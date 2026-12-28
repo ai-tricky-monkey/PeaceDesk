@@ -107,7 +107,7 @@ import XCTest
         rig.expectNothingToCopy("断线了")
         // 换了一条新的连接连回来，画面还没跟上：眼前的还是断开前的。
         rig.network.cutControlChannels()
-        rig.network.blockRealtime()
+        rig.local.display.isHeld = true
         rig.network.isDown = false
         // 实时那条会先自己恢复一下，那时也算连着，要等到真的换成新的。
         await expect("连回来") { rig.model.phase == .connected && (rig.desktop.session.connectedAt ?? 0) > connectedAt }

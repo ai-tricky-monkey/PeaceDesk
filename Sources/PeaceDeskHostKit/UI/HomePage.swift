@@ -45,10 +45,10 @@ struct HomePage: View {
                     detail(controller.duration(at: context.date)).help("地址 \(controller.address)")
                 }
                 Button("断开") { model.perform(.disconnectController) }.padding(.top, 6)
-                detail("断开以后，要在那台 Mac 上重新点「连接」。")
+                detail(String(localized: "断开以后，要在那台 Mac 上重新点「连接」。"))
             case .stopped: Button("恢复接受连接") { model.perform(.resumeAccepting) }.keyboardShortcut(.defaultAction).padding(.top, 6)
-            case .notListening(let reason): detail("一直这样，就重启这台 Mac。").help(reason)
-            case .offline: detail("连上 Wi-Fi，或者插上网线。")
+            case .notListening(let reason): detail(String(localized: "一直这样，就重启这台 Mac。")).help(reason)
+            case .offline: detail(String(localized: "连上 Wi-Fi，或者插上网线。"))
             case .troubled, .controlsOnlyChosenApps, .unpaired, .limited, .ready: EmptyView()
             }
         }
@@ -135,12 +135,12 @@ struct HomePage: View {
 
     private var switches: some View {
         Section {
-            toggle("接受连接", isOn: model.isAccepting, warning: "没人能连进来，只能在这台 Mac 上恢复。") { model.perform($0 ? .resumeAccepting : .stopAccepting) }
-            toggle("登录时自动打开", isOn: model.startsAtLogin, warning: "重启以后，要有人到这台 Mac 前面打开它，才能再连。") { model.perform(.setStartsAtLogin($0)) }
-            toggle("断开后锁屏", isOn: model.locksWhenDisconnected, warning: "断开以后，桌面会一直敞着。",
-                   note: model.isBlankWhenLocked == true ? "这台 Mac 锁屏后从外面看不到画面，要用系统的「屏幕共享」解锁。" : nil) { model.perform(.setLocksWhenDisconnected($0)) }
+            toggle(String(localized: "接受连接"), isOn: model.isAccepting, warning: String(localized: "没人能连进来，只能在这台 Mac 上恢复。")) { model.perform($0 ? .resumeAccepting : .stopAccepting) }
+            toggle(String(localized: "登录时自动打开"), isOn: model.startsAtLogin, warning: String(localized: "重启以后，要有人到这台 Mac 前面打开它，才能再连。")) { model.perform(.setStartsAtLogin($0)) }
+            toggle(String(localized: "断开后锁屏"), isOn: model.locksWhenDisconnected, warning: String(localized: "断开以后，桌面会一直敞着。"),
+                   note: model.isBlankWhenLocked == true ? String(localized: "这台 Mac 锁屏后从外面看不到画面，要用系统的「屏幕共享」解锁。") : nil) { model.perform(.setLocksWhenDisconnected($0)) }
             if let updates = model.updates {
-                toggle("每天自动检查更新", isOn: updates.dailyChecks == .on, warning: "打开后每天问一次 GitHub 最新是哪一版，不说你是谁、装的是哪一版。") { updates.setChecksDaily($0) }
+                toggle(String(localized: "每天自动检查更新"), isOn: updates.dailyChecks == .on, warning: String(localized: "打开后每天问一次 GitHub 最新是哪一版，不说你是谁、装的是哪一版。")) { updates.setChecksDaily($0) }
             }
         }
     }
@@ -217,12 +217,12 @@ struct MachinePicture: View {
 }
 
 extension Date {
-    /// 「今天 09:05」「2026年3月2日 09:05」。界面只有中文，不跟随系统语言。
+    /// 「今天 09:05」「2026年3月2日 09:05」。写法跟着界面的语言走，见 `Locale.interface`。
     var spoken: String { Self.spokenFormat.string(from: self) }
 
     private static let spokenFormat = {
         let format = DateFormatter()
-        format.locale = Locale(identifier: "zh_CN")
+        format.locale = .interface
         format.dateStyle = .medium
         format.timeStyle = .short
         format.doesRelativeDateFormatting = true

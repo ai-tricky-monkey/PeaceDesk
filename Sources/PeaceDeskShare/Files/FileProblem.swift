@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import Foundation
 
 /// 一个文件没传成，或整件事做不下去的原因。会从对方传过来，也直接显示给用户。
@@ -35,9 +36,9 @@ public struct FileProblem: Error, Equatable, Sendable {
         case ENOTDIR: self.init(.notAFolder)
         case ELOOP: self.init(.symbolicLink)
         case EOPNOTSUPP: self.init(.specialFile)
-        case ENAMETOOLONG: self.init(.illegalName, "太长")
+        case ENAMETOOLONG: self.init(.illegalName, String(localized: "太长"))
         case ENOSPC, EDQUOT: self.init(.noSpace)
-        default: self.init(.disk, "\(action)：\(String(cString: strerror(code)))")
+        default: self.init(.disk, String(localized: "\(action)：\(String(cString: strerror(code)))"))
         }
     }
 
@@ -46,7 +47,7 @@ public struct FileProblem: Error, Equatable, Sendable {
         if let underlying = (error as NSError).userInfo[NSUnderlyingErrorKey] as? NSError, underlying.domain == NSPOSIXErrorDomain {
             self.init(code: Int32(truncatingIfNeeded: underlying.code), action)
         } else {
-            self.init(.disk, "\(action)：\(error.localizedDescription)")
+            self.init(.disk, String(localized: "\(action)：\(error.localizedDescription)"))
         }
     }
 }
@@ -54,28 +55,28 @@ public struct FileProblem: Error, Equatable, Sendable {
 extension FileProblem: LocalizedError {
     public var errorDescription: String? {
         let reason = switch kind {
-        case .notFound: "找不到，可能已被移走或改名"
-        case .noPermission: "没有权限"
-        case .blockedByPrivacy: "系统没有放行。请在这台 Mac 的「系统设置 → 隐私与安全性 → 文件与文件夹」里允许 PeaceDesk 访问"
-        case .blockedByPrivacyThere: "那台 Mac 的系统没有放行。请在那台 Mac 的「系统设置 → 隐私与安全性 → 文件与文件夹」里允许 PeaceDeskHost 访问"
-        case .outsideRoots: "不在允许访问的范围内"
-        case .notAFolder: "不是文件夹"
-        case .symbolicLink: "符号链接不传"
-        case .specialFile: "不是普通文件"
-        case .illegalName: "名字不能用"
-        case .unfinishedTransfer: "是没传完的临时文件"
-        case .tooManyItems: "文件太多"
-        case .noSpace: "磁盘空间不足"
-        case .keepsChanging: "传输期间内容一直在变"
-        case .wrongSize: "实际大小和说好的不一致"
-        case .wrongContent: "校验不一致，收到的内容已删除，请重新传"
-        case .disk: "读写出错"
-        case .noAnswer: "那台 Mac 一直没有答复，它的屏幕上可能弹出了授权提示"
-        case .unsupported: "那台 Mac 上的版本还不会做这件事"
-        case .clipboardChanged: "那台 Mac 上又复制了别的"
-        case .other: "那台 Mac 报告了一个错误"
+        case .notFound: String(localized: "找不到，可能已被移走或改名")
+        case .noPermission: String(localized: "没有权限")
+        case .blockedByPrivacy: String(localized: "系统没有放行。请在这台 Mac 的「系统设置 → 隐私与安全性 → 文件与文件夹」里允许 PeaceDesk 访问")
+        case .blockedByPrivacyThere: String(localized: "那台 Mac 的系统没有放行。请在那台 Mac 的「系统设置 → 隐私与安全性 → 文件与文件夹」里允许 PeaceDeskHost 访问")
+        case .outsideRoots: String(localized: "不在允许访问的范围内")
+        case .notAFolder: String(localized: "不是文件夹")
+        case .symbolicLink: String(localized: "符号链接不传")
+        case .specialFile: String(localized: "不是普通文件")
+        case .illegalName: String(localized: "名字不能用")
+        case .unfinishedTransfer: String(localized: "是没传完的临时文件")
+        case .tooManyItems: String(localized: "文件太多")
+        case .noSpace: String(localized: "磁盘空间不足")
+        case .keepsChanging: String(localized: "传输期间内容一直在变")
+        case .wrongSize: String(localized: "实际大小和说好的不一致")
+        case .wrongContent: String(localized: "校验不一致，收到的内容已删除，请重新传")
+        case .disk: String(localized: "读写出错")
+        case .noAnswer: String(localized: "那台 Mac 一直没有答复，它的屏幕上可能弹出了授权提示")
+        case .unsupported: String(localized: "那台 Mac 上的版本还不会做这件事")
+        case .clipboardChanged: String(localized: "那台 Mac 上又复制了别的")
+        case .other: String(localized: "那台 Mac 报告了一个错误")
         }
-        return detail.isEmpty ? reason : "\(reason)（\(detail)）"
+        return detail.isEmpty ? reason : String(localized: "\(reason)（\(detail)）")
     }
 }
 

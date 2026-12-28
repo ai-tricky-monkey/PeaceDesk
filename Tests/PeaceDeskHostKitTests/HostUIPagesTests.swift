@@ -548,7 +548,7 @@ import XCTest
 
     func testHomeLeadsToTheListForLeaving() throws {
         let (page, _) = page()
-        XCTAssertTrue(page.shows("版本 0.9.0"))
+        XCTAssertTrue(page.shows("版本 0.9.1"))
         try page.press("出门前看一眼…")
         XCTAssertEqual(state.page, .departure)
         XCTAssertTrue(page.shows("出门前实测"))

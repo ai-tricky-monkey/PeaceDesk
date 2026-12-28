@@ -1,4 +1,5 @@
 import CryptoKit
+import PeaceDeskCore
 import PeaceDeskLink
 import Foundation
 import LocalAuthentication
@@ -26,11 +27,11 @@ public final class TerminalKey: Sendable {
         do { stored = try Data(contentsOf: url) } catch CocoaError.fileReadNoSuchFile { stored = try create(at: url) }
         // 打不开就报错，不悄悄换新：换了钥匙，免密登录会莫名失效。
         guard let publicKey = try? SecureEnclave.P256.Signing.PrivateKey(dataRepresentation: stored).publicKey else {
-            throw LinkError.identity("终端密钥打不开，文件可能损坏，或来自另一台 Mac：\(url.path)。删掉它会重新生成，之后要重新授权免密登录")
+            throw LinkError.identity(String(localized: "终端密钥打不开，文件可能损坏，或来自另一台 Mac：\(url.path)。删掉它会重新生成，之后要重新授权免密登录"))
         }
         return TerminalKey(publicKey: publicKey) {
             let context = LAContext()
-            context.localizedReason = "登录远程终端"
+            context.localizedReason = String(localized: "登录远程终端")
             let key = try SecureEnclave.P256.Signing.PrivateKey(dataRepresentation: stored, authenticationContext: context)
             return { data in try withExtendedLifetime(context) { try key.signature(for: data) } }
         }
@@ -55,10 +56,10 @@ public final class TerminalKey: Sendable {
     private static let type = "ecdsa-sha2-nistp256"
 
     private static func create(at url: URL) throws -> Data {
-        guard SecureEnclave.isAvailable else { throw LinkError.identity("这台 Mac 没有可用的安全芯片") }
+        guard SecureEnclave.isAvailable else { throw LinkError.identity(String(localized: "这台 Mac 没有可用的安全芯片")) }
         // 已经认证过的情况下，锁着屏断线也要能自动重连，所以不用「仅解锁时可用」。
         guard let access = SecAccessControlCreateWithFlags(nil, kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly, [.privateKeyUsage, .userPresence], nil) else {
-            throw LinkError.identity("无法创建访问规则")
+            throw LinkError.identity(String(localized: "无法创建访问规则"))
         }
         let stored = try SecureEnclave.P256.Signing.PrivateKey(accessControl: access).dataRepresentation
         try PrivateFile.write(stored, to: url)
@@ -70,7 +71,7 @@ public final class TerminalKey: Sendable {
         let refusalsBefore = refusals.load(ordering: .relaxed)
         let raw = try unlocked.withLock { signer in
             // 几个标签页同时要签名时在这里排队。用户取消了前一个，后面的一起作罢，不再接着弹。
-            guard refusals.load(ordering: .relaxed) == refusalsBefore else { throw LinkError.identity("已取消") }
+            guard refusals.load(ordering: .relaxed) == refusalsBefore else { throw LinkError.identity(String(localized: "已取消")) }
             if let current = signer {
                 do { return try current(data).rawRepresentation } catch {
                     // 不是用户的决定，就是上次的认证过期了，往下重新问一次。

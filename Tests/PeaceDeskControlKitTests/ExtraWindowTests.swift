@@ -389,7 +389,7 @@ final class FirstPlaceTests: XCTestCase {
         }
         controller.screen.screen.isControlling = isControlling
         let shown = Offscreen(window, dark: dark)
-        if picture == .waiting { XCTAssertTrue(shown.wait(upTo: 30) { shown.says("正在等") }) }
+        if picture == .waiting { XCTAssertTrue(shown.wait(upTo: 30) { shown.says(String(localized: "正在等「\(screen)」的画面…")) }) }
         shown.save(name)
         controller.close()
     }

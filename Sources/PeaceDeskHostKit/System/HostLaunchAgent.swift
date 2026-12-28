@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import PeaceDeskLink
 import Foundation
 import os
@@ -32,8 +33,8 @@ public struct HostLaunchAgent: Sendable {
 
         public var errorDescription: String? {
             switch self {
-            case .wrongLocation: "先把 PeaceDeskHost 拖进「应用程序」文件夹，再从那里打开"
-            case .launchctl: "登录后自动运行没有设置成功。到「系统设置 → 通用 → 登录项与扩展」看看 PeaceDeskHost 有没有被关掉"
+            case .wrongLocation: String(localized: "先把 PeaceDeskHost 拖进「应用程序」文件夹，再从那里打开")
+            case .launchctl: String(localized: "登录后自动运行没有设置成功。到「系统设置 → 通用 → 登录项与扩展」看看 PeaceDeskHost 有没有被关掉")
             }
         }
     }

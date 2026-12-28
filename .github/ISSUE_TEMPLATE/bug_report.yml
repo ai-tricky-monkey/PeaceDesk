@@ -18,11 +18,11 @@ body:
   - type: textarea
     id: report
     attributes:
-      label: 「反馈问题…」拷出来的内容 / Text copied by 「反馈问题…」
+      label: 「反馈问题…」拷出来的内容 / Text copied by “Report a Problem…”
       description: |
         在 PeaceDesk 的菜单栏里点「帮助 → 反馈问题…」，再点「拷贝并打开」，把拷到的粘贴在这里。里面是机型、系统和应用的版本，还有最近几次连接有多快、怎么断的，没有名字、地址和账号。PeaceDesk 打不开的话，PeaceDeskHost 窗口最下面的「帮助」里也有。都打不开，就空着。
 
-        In PeaceDesk, choose 「帮助 → 反馈问题…」 (Help → Report a Problem) in the menu bar, click 「拷贝并打开」 (Copy and Open), then paste here. It lists Mac models, macOS and app versions, how fast recent connections were and how they ended, with no names, addresses or accounts. If PeaceDesk won't open, use 「帮助」 (Help) at the bottom of the PeaceDeskHost window. If neither opens, leave this empty.
+        In PeaceDesk, choose “Help → Report a Problem…” in the menu bar, click “Copy and Open”, then paste here. It lists Mac models, macOS and app versions, how fast recent connections were and how they ended, with no names, addresses or accounts. If PeaceDesk won't open, use “Help” at the bottom of the PeaceDeskHost window. If neither opens, leave this empty.
 
   - type: textarea
     id: what-happened
@@ -54,15 +54,15 @@ body:
     id: far-mac
     attributes:
       label: 要被控制的那台，装 PeaceDeskHost 的 / The Mac to be controlled (PeaceDeskHost)
-      description: 上面贴的里面写了「那台 Mac」，就不用填型号和系统版本。没接显示器，或者合着盖子，还是写一声。 / Skip the model and macOS version if the text you pasted above has a line for 「那台 Mac」 (the other Mac). Do mention it if there is no display or the lid is closed.
+      description: 上面贴的里面写了「那台 Mac」，就不用填型号和系统版本。没接显示器，或者合着盖子，还是写一声。 / Skip the model and macOS version if the text you pasted above has a line for “The other Mac”. Do mention it if there is no display or the lid is closed.
       placeholder: Mac mini (M4), macOS 26.1
 
   - type: input
     id: versions
     attributes:
       label: 两个应用的版本 / App versions
-      description: 上面贴了就不用填。PeaceDesk 看菜单「PeaceDesk → 关于 PeaceDesk」，PeaceDeskHost 看它窗口的右下角。 / Skip this if you pasted the text above. For PeaceDesk, choose 「关于 PeaceDesk」 (About PeaceDesk) in its app menu. PeaceDeskHost shows it at the bottom right of its window.
-      placeholder: PeaceDesk 0.9.0, PeaceDeskHost 0.9.0
+      description: 上面贴了就不用填。PeaceDesk 看菜单「PeaceDesk → 关于 PeaceDesk」，PeaceDeskHost 看它窗口的右下角。 / Skip this if you pasted the text above. For PeaceDesk, choose “About PeaceDesk” in its app menu. PeaceDeskHost shows it at the bottom right of its window.
+      placeholder: PeaceDesk 0.9.1, PeaceDeskHost 0.9.1
 
   - type: dropdown
     id: connection
@@ -79,11 +79,11 @@ body:
   - type: textarea
     id: check
     attributes:
-      label: 「出门前看一眼」的结果 / Result of 「出门前看一眼」 (Before You Leave)
+      label: 「出门前看一眼」的结果 / Result of “Before You Leave”
       description: |
         在要被控制的那台上打开 PeaceDeskHost，点「出门前看一眼…」，再点「导出检查结果…」，把内容贴在这里。做过「出门前实测」的话，结果也在里面。用户名和公网地址已经隐去，贴之前自己再看一遍。到不了那台 Mac，就写「没看」。
 
-        On the Mac to be controlled, open PeaceDeskHost, click 「出门前看一眼…」 (Before You Leave…), then 「导出检查结果…」 (Export Check Results…), and paste the text here. If you have run 「出门前实测」 (Pre-Trip Test), its results are included. Your user name and public addresses are already hidden, but read it through before you paste. If you can't get to that Mac, write "not checked".
+        On the Mac to be controlled, open PeaceDeskHost, click “Before You Leave…”, then “Export Check Results…”, and paste the text here. If you have run the “Pre-Trip Test”, its results are included. Your user name and public addresses are already hidden, but read it through before you paste. If you can't get to that Mac, write "not checked".
     validations:
       required: true
 

@@ -43,7 +43,7 @@ extension RemoteSessionModel {
         switch state {
         case .on:
             screenCover.failure = nil
-            if !wasOn { notice = screenCover.isAutomatic == nil ? "那边的人看到黑屏，按不动键盘鼠标；断开后会锁屏。" : "那台 Mac 的屏幕遮住了" }
+            if !wasOn { notice = screenCover.isAutomatic == nil ? String(localized: "那边的人看到黑屏，按不动键盘鼠标；断开后会锁屏。") : String(localized: "那台 Mac 的屏幕遮住了") }
             if isAwaited { coverAutomatically(true) }
         // 别的主控端遮的，这边只是接着用。
         case .off: if wasOn, screenCover.isAutomatic == nil { coverFailed(.interrupted) }
@@ -67,18 +67,18 @@ extension RemoteSessionModel {
 }
 
 extension RemoteTip {
-    static let notCovered = "那台 Mac 的屏幕没遮住"
+    static let notCovered = String(localized: "那台 Mac 的屏幕没遮住")
 
     /// 人要它遮着，它没遮住。没这回事就是 nil。
     @MainActor init?(aboutCoverOf model: RemoteSessionModel) {
         let cover = model.screenCover
         guard let failure = cover.failure else { return nil }
         self.init(id: .screenNotCovered(cover.requests), symbol: "eye.trianglebadge.exclamationmark", title: Self.notCovered,
-                  detail: cover.isAwaited ? "正在再试…" : failure.explanation(onHost: model.hostSystem, controlsOnlyChosenApps: model.controlsOnlyChosenApps),
+                  detail: cover.isAwaited ? String(localized: "正在再试…") : failure.explanation(onHost: model.hostSystem, controlsOnlyChosenApps: model.controlsOnlyChosenApps),
                   // 没锁着，桌面正敞着，等不得。
                   cutsIn: model.screen == .unlocked,
                   // 刚被收回的过一阵才行，现在点了也没用。
-                  buttons: cover.isAwaited || failure == .takenBackRecently ? [] : [RemoteStatus.Button(title: "再试一次") { model.coverScreen(true) }])
+                  buttons: cover.isAwaited || failure == .takenBackRecently ? [] : [RemoteStatus.Button(title: String(localized: "再试一次")) { model.coverScreen(true) }])
     }
 }
 
@@ -87,12 +87,12 @@ private extension ScreenCoverFailure {
     /// - Parameter system: 那台 Mac 报来的「Mac mini · macOS 26.4」。
     func explanation(onHost system: String, controlsOnlyChosenApps: Bool) -> String? {
         switch self {
-        case .passwordNotImmediate: "它锁屏后不会马上要密码。在它的「系统设置 → 锁定屏幕」里把「需要密码」改成「立即」。"
-        case .passwordUnknown: "没查到它锁屏后要不要密码。"
-        case .accessibilityDenied: Wording.howToAllowControl(onHost: system, controlsOnlyChosenApps: controlsOnlyChosenApps) + "。"
-        case .inputNotBlocked: "挡不住它的键盘鼠标。"
-        case .pictureNotExcluded: "遮上的话，这边也只看得到黑屏。"
-        case .takenBackRecently: "那边的人刚把屏幕收回去，过 10 分钟才能再遮。"
+        case .passwordNotImmediate: String(localized: "它锁屏后不会马上要密码。在它的「系统设置 → 锁定屏幕」里把「需要密码」改成「立即」。")
+        case .passwordUnknown: String(localized: "没查到它锁屏后要不要密码。")
+        case .accessibilityDenied: String(localized: "\(Wording.howToAllowControl(onHost: system, controlsOnlyChosenApps: controlsOnlyChosenApps))。")
+        case .inputNotBlocked: String(localized: "挡不住它的键盘鼠标。")
+        case .pictureNotExcluded: String(localized: "遮上的话，这边也只看得到黑屏。")
+        case .takenBackRecently: String(localized: "那边的人刚把屏幕收回去，过 10 分钟才能再遮。")
         default: nil
         }
     }

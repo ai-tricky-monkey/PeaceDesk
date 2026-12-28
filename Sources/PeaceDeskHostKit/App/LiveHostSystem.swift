@@ -29,7 +29,7 @@ extension HostRuntime.System {
             confirm: { question in
                 await withCheckedContinuation { answer in MainRunLoop.perform { answer.resume(returning: question.isAgreed()) } }
             },
-            showFailure: { reason in MainRunLoop.perform { NSAlert.show("PeaceDeskHost 有件事没做成", reason) } },
+            showFailure: { reason in MainRunLoop.perform { NSAlert.show(String(localized: "PeaceDeskHost 有件事没做成"), reason) } },
             showWindowNextTime: { WindowRequest.leave(in: folder) },
             quit: { MainRunLoop.perform { NSApp.terminate(nil) } },
             uninstaller: .live)
@@ -60,7 +60,7 @@ extension HostRuntime.System {
             guard response == .OK, let url = panel.url else { return }
             do { try Data(text.utf8).write(to: url, options: .atomic) } catch {
                 let reason = error.localizedDescription
-                MainRunLoop.perform { NSAlert.show("没能存下来", reason) }
+                MainRunLoop.perform { NSAlert.show(String(localized: "没能存下来"), reason) }
             }
         }
     }

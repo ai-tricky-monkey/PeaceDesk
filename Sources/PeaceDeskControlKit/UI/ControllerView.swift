@@ -41,7 +41,7 @@ struct ControllerView: View {
             case .remove: EmptyView()
             }
         }
-        .alert(Text(verbatim: "删除「\(removing?.name.asLabel ?? "")」？"), isPresented: Binding { removing != nil } set: { if !$0 { closeSheet() } }, presenting: removing) { host in
+        .alert(Text(verbatim: String(localized: "删除「\(removing?.name.asLabel ?? "")」？")), isPresented: Binding { removing != nil } set: { if !$0 { closeSheet() } }, presenting: removing) { host in
             RemovalChoices { model.perform(.removeHost(host.id)) }
         } message: { _ in Text(RemovalChoices.consequence) }
     }
@@ -98,9 +98,9 @@ struct ControllerView: View {
         if let problem = state.linkProblem {
             Notice(text: problem)
         } else if model.isLocalNetworkDenied {
-            Notice(text: "没给「本地网络」授权，\n附近的 Mac 找不到，也连不上。") { model.perform(.openLocalNetworkSettings) }
+            Notice(text: String(localized: "没给「本地网络」授权，\n附近的 Mac 找不到，也连不上。")) { model.perform(.openLocalNetworkSettings) }
         } else if !state.isOnPrivateNetwork, model.hosts.contains(where: needsPrivateNetwork) {
-            Notice(text: "不在家的话，先打开 Tailscale 一类的应用。")
+            Notice(text: String(localized: "不在家的话，先打开 Tailscale 一类的应用。"))
         }
     }
 
@@ -187,9 +187,9 @@ struct SavedMac: View {
 
     private func title(of step: HostStanding.Step) -> String {
         switch step {
-        case .connect: "连接"
-        case .returnToWindow: "回到窗口"
-        case .pairAgain: "配对"
+        case .connect: String(localized: "连接")
+        case .returnToWindow: String(localized: "回到窗口")
+        case .pairAgain: String(localized: "配对")
         }
     }
 
@@ -263,7 +263,7 @@ private struct Searching: View {
             }
             Button("用地址配对…", action: askAddress).buttonStyle(.accessoryBar).font(.subheadline).padding(.top, 20)
         }
-        .padding(EdgeInsets(top: 0, leading: 32, bottom: 32, trailing: 32))
+        .multilineTextAlignment(.center).padding(EdgeInsets(top: 0, leading: 32, bottom: 32, trailing: 32))
     }
 }
 

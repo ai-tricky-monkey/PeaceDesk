@@ -438,6 +438,52 @@ import XCTest
         assertSays("拿不到屏幕画面", "停止共享", "授权窗口")
     }
 
+    /// 存过密码的，就在这张卡片上按指纹。以前「按指纹解锁」被卡片盖着，只剩菜单里有，人只好绕去系统的「屏幕共享」。
+    func testALockedMacOutOfSightOffersTheFingerprint() throws {
+        func recommended() -> String? { card?.buttons.first { $0.role == .recommended }?.title }
+        var unlocks = 0
+        model.unlock.perform = { if case .unlock = $0 { unlocks += 1 } }
+        (model.abilities, model.unlock.userName, model.unlock.hasPassword, model.screen) = ([.unlock], "demo", true, .locked)
+        enter(problems: [.captureFailed])
+        assertSays("那台 Mac 锁着屏，看不到画面", "按一下指纹就能解开，解开以后画面自己出来。")
+        assertButtons(["打开屏幕共享", "按指纹解锁"])
+        XCTAssertEqual(recommended(), "按指纹解锁")
+        screen.press("按指纹解锁")
+        XCTAssertEqual(unlocks, 1)
+        model.unlock.stage = .unlocking
+        settle()
+        assertSays("正在解锁…")
+        assertButtons(["打开屏幕共享"])
+
+        // 看不到画面，就别叫人在画面里手动输。
+        for (failure, says, buttons) in [
+            (UnlockModel.Failure.rejected, "密码可能改过了", ["刷新画面", "打开屏幕共享"]), (.neverWorked, "存着的密码可能打错了", ["刷新画面", "打开屏幕共享"]), (.notReady, "一个字都没打", ["再试一次", "打开屏幕共享"]),
+            (.interrupted, "停下了", ["刷新画面", "打开屏幕共享"]), (.noAnswer, "没说解开没有", ["再试一次", "打开屏幕共享"]), (.unreadable, "打不开", ["刷新画面", "打开屏幕共享"]),
+        ] {
+            model.unlock.stage = .failed(failure)
+            settle()
+            assertSays(says, "用系统的「屏幕共享」解锁，解开以后这里会自己接上。")
+            XCTAssertFalse(screen.says("手动"), "\(screen.texts)")
+            assertButtons(buttons)
+            XCTAssertEqual(recommended(), "打开屏幕共享", "\(failure)")
+        }
+
+        // 解开了桌面就露出来，没遮住要在他点之前说。
+        (model.unlock.stage, model.screenCover.failure) = (.idle, .takenBackRecently)
+        settle()
+        assertSays("那台 Mac 的屏幕没遮住")
+        assertButtons(["打开屏幕共享", "照样解锁"])
+        screen.press("照样解锁")
+        XCTAssertEqual(unlocks, 2)
+
+        // 第一帧一直不来，说的也是这张。
+        change { $0.untilFirstPictureIsOverdue = .zero }
+        model.screenCover.failure = nil
+        enter()
+        enter(.connected, hasPicture: false)
+        XCTAssertTrue(screen.wait(upTo: 10) { screen.says("按一下指纹就能解开") }, "\(screen.texts)")
+    }
+
     /// 停在登录窗口也一样。以前叫人去等一个不会有的授权窗口。
     func testCaptureFailingAtTheLoginWindowSaysSo() {
         change { $0.untilFirstPictureIsOverdue = .zero }
@@ -1110,6 +1156,25 @@ import XCTest
             screen.settle()
             assertSays("剪贴板")
         }
+    }
+
+    /// 窗口最小又开着文件面板时，英文的提示被按钮挤成窄窄一条，折了十行。放不下就把按钮换到字下面；放得下的，还在同一行。
+    func testButtonsMoveBelowTheWordsWhenThereIsNoRoom() throws {
+        func layOut(_ title: String, _ detail: String?, _ names: [String], width: CGFloat) throws -> (words: CGRect, buttons: [CGRect], height: CGFloat) {
+            let tip = RemoteTip(id: .notice(title), symbol: "doc.on.clipboard", title: title, detail: detail, buttons: names.map { RemoteStatus.Button(title: $0) {} })
+            let screen = Offscreen(StatusTip(tip: tip, areas: ClickableAreas()) {}, width: width)
+            // 按钮叫 Share，标题也以 Share 开头，要整个对上。
+            func frame(_ name: String) throws -> CGRect { try XCTUnwrap(screen.elements.first { [$0.label, $0.value].contains(name) }, "没有「\(name)」，只有 \(screen.texts)").frame }
+            return (try frame(title), try names.map(frame), try XCTUnwrap(screen.window.contentView).bounds.height)
+        }
+        let question = "Share the clipboard between the two Macs?", detail = "Copy text, images, or files on one, and paste them on the other.", answers = ["No Thanks", "Share"]
+        let narrow = try layOut(question, detail, answers, width: 316), wide = try layOut(question, detail, answers, width: 620)
+        for button in narrow.buttons { XCTAssertLessThan(button.maxY, narrow.words.minY, "在字下面") }
+        XCTAssertLessThan(narrow.height, 150)
+        for button in wide.buttons { XCTAssertGreaterThan(button.minX, wide.words.maxX, "在同一行") }
+        XCTAssertLessThan(wide.height, 80)
+        let short = try layOut("已锁屏", nil, ["按指纹解锁"], width: 316)
+        XCTAssertGreaterThan(short.buttons[0].minX, short.words.maxX, "字短，窄也放得下")
     }
 
     // MARK: 标题栏里名字下面的一行

@@ -20,11 +20,11 @@ There is no security email address and no promised response time.
 
 Only the latest release gets security fixes. When a new one comes out, update both Macs.
 
-By default PeaceDesk never checks for updates. It checks once when you choose **检查更新…** (Check for Updates) in either app, and once a day only if you turn on **每天自动检查更新** (Check for Updates Daily). It tells you about a new version, but never downloads or installs one by itself. To hear from GitHub instead, choose **Watch → Custom → Releases** there.
+By default PeaceDesk never checks for updates. It checks once when you choose **Check for Updates…** in either app, and once a day only if you turn on **Check for updates daily**. It tells you about a new version, but never downloads or installs one by itself. To hear from GitHub instead, choose **Watch → Custom → Releases** there.
 
 ### Who can connect
 
-- **Only Macs you have paired.** Pairing needs someone at each Mac. Both show the same six digits, and both have to click **一致** (They Match). The host waits two minutes at most, and the first Mac to connect uses up that chance. A Mac posing as yours gets one try, with odds of one in a million.
+- **Only Macs you have paired.** Pairing needs someone at each Mac. Both show the same six digits, and both have to click **They Match**. The host waits two minutes at most, and the first Mac to connect uses up that chance. A Mac posing as yours gets one try, with odds of one in a million.
 - **Everyone else is refused** during the TLS 1.3 handshake.
 - **A paired Mac can connect at any time** while the host is accepting connections. Nobody at the host is asked first.
 - **All paired Macs are trusted equally, and one controls at a time.** If you connect from a second one, it takes over from the first. The screen isn't locked in between.
@@ -51,7 +51,7 @@ Pairing a Mac is like handing it your account on the host. It can:
 - Control messages, files and the clipboard use TLS 1.3. Each Mac accepts only the identity it saw during pairing.
 - Picture, sound, keyboard and mouse use PeaceDesk's own UDP packets, encrypted with AES-256-GCM. The keys are new for every session and different in each direction. Packet numbers and send times are visible.
 - The terminal and port forwarding use the `ssh` that comes with macOS. It accepts only the SSH host keys received over the paired connection.
-- There is no account, no server of ours and no data collection. PeaceDesk only talks between your own two Macs, with one exception: it can ask GitHub which version is the latest, and only when you choose **检查更新…** or have turned on the daily check. It contacts only `api.github.com`, and sends nothing but the request itself and the app's name: no version number, system, language, identifier or cookies. As with any website, GitHub sees your IP address. Each Mac checks on its own, so the daily check has to be turned off on each.
+- There is no account, no server of ours and no data collection. PeaceDesk only talks between your own two Macs, with one exception: it can ask GitHub which version is the latest, and only when you choose **Check for Updates…** or have turned on **Check for updates daily**. It contacts only `api.github.com`, and sends nothing but the request itself and the app's name: no version number, system, language, identifier or cookies. As with any website, GitHub sees your IP address. Each Mac checks on its own, so the daily check has to be turned off on each.
 - If a private network such as Tailscale can't link the two Macs directly, it may pass the traffic through its own relay. PeaceDesk has already encrypted it by then, so the relay can't read it.
 
 ### The app on the Mac you control from
@@ -77,14 +77,14 @@ Three things to know about:
 
 - **Locking.** We couldn't find a public macOS call that locks the screen. PeaceDeskHost tries three ways, checks the result, and tells you if none of them worked. It locks as soon as you disconnect, or 30 seconds after a connection drops. Until then the desktop stays open. The first can be changed to 1 or 5 minutes, and locking can be turned off in PeaceDeskHost. It doesn't lock when someone at the host ends the session.
 - **Covering the screen.** The pointer still moves on the black screen, and macOS password prompts appear on top of it. A display plugged in later may show for about half a second. Anyone at the host can take the screen back by pressing Esc three times or clicking three times quickly. The host locks first, but if locking fails, the desktop shows. Once someone has taken it back, it can't be covered again for 10 minutes.
-- **Shared clipboard.** It is off until you say yes. After that, whatever you copy on one Mac goes to the other, except items that password managers mark as secret.
+- **Shared clipboard.** It is off until you click **Share**. After that, whatever you copy on one Mac goes to the other, except items that password managers mark as secret.
 - **Finding Macs nearby.** The host announces its name and a hash of its public key on the local network.
-- **Logs.** On the host, `~/Library/Logs/PeaceDeskHost/host.log` records times, device names, IP addresses and actions, such as who connected, who was refused and when the screen was locked. **连接记录…** (Connection History) in PeaceDeskHost is read from it, and **清空记录…** (Clear History) deletes all of it, not just the list you see. On the Mac you control from, `~/Library/Logs/PeaceDesk/link.log` gets one line per connection: how fast it was, how often it dropped and how it ended, with no names or addresses. Neither has your keystrokes, clipboard or files in it. Take the names and addresses out of `host.log` before you share it.
+- **Logs.** On the host, `~/Library/Logs/PeaceDeskHost/host.log` records times, device names, IP addresses and actions, such as who connected, who was refused and when the screen was locked. **Connection History…** in PeaceDeskHost is read from it, and **Clear History…** deletes all of it, not just the list you see. On the Mac you control from, `~/Library/Logs/PeaceDesk/link.log` gets one line per connection: how fast it was, how often it dropped and how it ended, with no names or addresses. Neither has your keystrokes, clipboard or files in it. Take the names and addresses out of `host.log` before you share it.
 - **Downloads.** The apps are self-signed and not notarized by Apple. `SHA256SUMS.txt` tells you a download is intact, not who made it. The [install script](install.sh) runs the same check, and it won't replace an installed app with one signed by a different certificate unless you add `--new-certificate`. macOS doesn't stop files downloaded with `curl` at first launch, so you won't see its warning.
 
 ### If you lose the Mac you control from
 
-Unpair it on the host. In the PeaceDeskHost window, click **⋯ → 取消配对…** (Unpair…) next to that Mac. If you aren't there, run this on the host over SSH from another device:
+Unpair it on the host. In the PeaceDeskHost window, click **⋯ → Unpair…** next to that Mac. If you aren't there, run this on the host over SSH from another device:
 
 ```bash
 /Applications/PeaceDeskHost.app/Contents/MacOS/PeaceDeskHost --remove-device

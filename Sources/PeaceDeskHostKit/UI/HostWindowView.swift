@@ -102,7 +102,7 @@ struct NoticeRow: View {
             Image(systemName: isCalm ? "exclamationmark.circle" : check.status.symbol).foregroundStyle(isCalm ? .secondary : check.status.tint).frame(width: 18).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(check.title).fixedSize(horizontal: false, vertical: true)
-                Text(check.detail + (check.fix ?? "")).foregroundStyle(.secondary).font(.callout).fixedSize(horizontal: false, vertical: true)
+                Text(String.paragraph(check.detail, check.fix)).foregroundStyle(.secondary).font(.callout).fixedSize(horizontal: false, vertical: true)
                 if check.buttons.count > 1 { HStack(spacing: 8) { buttons }.padding(.top, 4) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

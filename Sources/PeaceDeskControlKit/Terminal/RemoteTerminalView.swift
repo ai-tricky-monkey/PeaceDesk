@@ -1,4 +1,5 @@
 import AppKit
+import PeaceDeskCore
 import SwiftTerm
 
 /// 显示远端画面。远端输出的内容不可信，凡是会碰到这台 Mac 的控制序列都在这里拦下。
@@ -132,7 +133,7 @@ final class RemoteTerminalView: TerminalView, TerminalViewDelegate {
     func bell(source: TerminalView, style: BellStyle) { onBell { "" } }
 
     /// 两段都是程序写的，合成一句。
-    func notification(source: TerminalView, title: String, body: String) { onBell { [title, body].map(Self.oneLine).filter { !$0.isEmpty }.joined(separator: "：") } }
+    func notification(source: TerminalView, title: String, body: String) { onBell { [title, body].map(Self.oneLine).filter { !$0.isEmpty }.joined(separator: String(localized: "：")) } }
 
     /// 换行先变成空格再清理：直接去掉的话，前后两行会粘在一起。
     private nonisolated static func oneLine(_ text: String) -> String {

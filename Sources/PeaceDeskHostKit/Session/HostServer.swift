@@ -297,7 +297,7 @@ public actor HostServer {
         try? marker.sessionStarted()
         await carryOut(policy.handle(.connected, at: patience.now()))
         status.device = peer.id
-        status.controller = ActiveController(name: peer.name, address: channel.remoteAddress ?? "未知地址", since: session.startedAt)
+        status.controller = ActiveController(name: peer.name, address: channel.remoteAddress ?? String(localized: "未知地址"), since: session.startedAt)
         current = Current(session: session, channel: ObjectIdentifier(channel), finished: Task {
             let ending = await session.run()
             await finished(session, ending)
@@ -434,7 +434,7 @@ public actor HostServer {
         } else if let next = decision.nextCheck {
             lockCheck = Task { [weak self, patience] in
                 // 没有它，人走开以后系统会把等待拖长好几倍，桌面就多敞开那么久。
-                let lowLatency = LowLatencyActivity(reason: "等着锁屏")
+                let lowLatency = LowLatencyActivity(reason: String(localized: "等着锁屏"))
                 defer { withExtendedLifetime(lowLatency) {} }
                 // 一小段一小段等：中途合上盖子睡过去的时间也要算。
                 while true {
@@ -529,8 +529,10 @@ public actor HostServer {
 
     /// 配对已经取消，但它可能还能登录终端。
     public struct TerminalStillOpen: LocalizedError, Equatable {
+        public var device: DeviceID
         public var reason: String
-        public var errorDescription: String? { "配对已经取消，但没能收回它的终端登录：\(reason)。请打开 ~/.ssh/authorized_keys，删掉结尾是「peacedesk:」加一串字母数字的那一行" }
+        /// 配对过几台，文件里就有几行，得写明是哪一行。
+        public var errorDescription: String? { String(localized: "配对已经取消，但没能收回它的终端登录：\(reason)。请打开 ~/.ssh/authorized_keys，删掉带「peacedesk:\(device.description)」的那一行") }
     }
 
     /// 取消配对，立即生效：断开、收回终端登录，之后在握手阶段就会被拒。
@@ -543,7 +545,7 @@ public actor HostServer {
             // 授权还没写完就收回，迟到的那一笔会把钥匙写回去。
             await session.finishTerminalChange()
         }
-        do { try await services.terminal.revoke(device) } catch { throw TerminalStillOpen(reason: error.localizedDescription) }
+        do { try await services.terminal.revoke(device) } catch { throw TerminalStillOpen(device: device, reason: error.localizedDescription) }
     }
 
     public func setLocksWhenDisconnected(_ locks: Bool) {

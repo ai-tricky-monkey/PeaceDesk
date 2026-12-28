@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import PeaceDeskLink
 import Foundation
 import Synchronization
@@ -50,7 +51,7 @@ final class FileLink: Sendable {
 
     func receive<Message: Decodable>(_ type: Message.Type) async throws -> Message {
         guard let frame = try await receive() else { throw LinkError.closed }
-        guard case .message(let data) = frame else { throw LinkError.malformed("预期消息，收到内容") }
+        guard case .message(let data) = frame else { throw LinkError.malformed(String(localized: "预期消息，收到内容")) }
         return try Self.decode(type, from: data)
     }
 

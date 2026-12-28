@@ -29,6 +29,6 @@ public struct ReportedMac: Equatable, Sendable {
 
     /// 「PeaceDesk 1.2，macOS 26.7.1，Mac16,5，Apple M4 Max」。
     public func described(running application: String) -> String {
-        ["\(application) \(version ?? "版本不知道")", system ?? "系统不知道", model ?? "机型不知道", chip].compactMap(\.self).joined(separator: "，")
+        ["\(application) \(version ?? String(localized: "版本不知道"))", system ?? String(localized: "系统不知道"), model ?? String(localized: "机型不知道"), chip].compactMap(\.self).joined(separator: String(localized: "，"))
     }
 }

@@ -28,7 +28,7 @@ public enum ScreenCoverHelper {
             _exit(0)
         }
 
-        let lowLatency = LowLatencyActivity(reason: "遮着屏幕"), application = NSApplication.shared
+        let lowLatency = LowLatencyActivity(reason: String(localized: "遮着屏幕")), application = NSApplication.shared
         application.setActivationPolicy(.accessory)
         let windows = ScreenCoverWindows(), input = LocalInputBlock(), life = LifeLimit(), host = getppid()
         let injector = InputInjector { _ in }, screenLock = ScreenLock { injector.inject($0) }

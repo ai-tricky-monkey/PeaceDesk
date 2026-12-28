@@ -32,14 +32,14 @@ struct ClipboardOffer: Codable, Equatable, Sendable {
 
     /// 对方声称的一切先核对再照着收。
     init(message: Data) throws {
-        guard message.count <= Self.maxMessageBytes, let offer = try? JSONDecoder().decode(Self.self, from: message) else { throw LinkError.malformed("剪贴板清单") }
-        guard !offer.parts.isEmpty, Set(offer.parts.map(\.kind)).count == offer.parts.count else { throw LinkError.malformed("剪贴板清单：表示为空或重复") }
+        guard message.count <= Self.maxMessageBytes, let offer = try? JSONDecoder().decode(Self.self, from: message) else { throw LinkError.malformed(String(localized: "剪贴板清单")) }
+        guard !offer.parts.isEmpty, Set(offer.parts.map(\.kind)).count == offer.parts.count else { throw LinkError.malformed(String(localized: "剪贴板清单：表示为空或重复")) }
         // 逐个核对之后才相加，否则几个很大的数会加到溢出。
         guard offer.parts.allSatisfy({ (1...ClipboardContent.maxBytes).contains($0.byteCount) }),
               offer.parts.reduce(0, { $0 + $1.byteCount }) <= ClipboardContent.maxBytes else {
-            throw LinkError.malformed("剪贴板清单：大小 \(offer.parts.map(\.byteCount))")
+            throw LinkError.malformed(String(localized: "剪贴板清单：大小 \(String(describing: offer.parts.map(\.byteCount)))"))
         }
-        guard offer.revision.number < .max / 2 else { throw LinkError.malformed("剪贴板清单：编号") }
+        guard offer.revision.number < .max / 2 else { throw LinkError.malformed(String(localized: "剪贴板清单：编号")) }
         self = offer
     }
 }
@@ -91,7 +91,7 @@ struct ClipboardIncoming: Sendable {
 
     mutating func append(_ segment: Data) throws {
         guard let part = missing.first, segment.count == min(part.byteCount, ClipboardOffer.segmentBytes) else {
-            throw LinkError.malformed("剪贴板：分段 \(segment.count) 字节，和清单对不上")
+            throw LinkError.malformed(String(localized: "剪贴板：分段 \(segment.count) 字节，和清单对不上"))
         }
         if isWanted {
             if content.parts.last?.kind != part.kind { content.parts.append(.init(kind: part.kind, data: Data())) }
@@ -101,7 +101,7 @@ struct ClipboardIncoming: Sendable {
         guard missing[0].byteCount == 0 else { return }
         missing.removeFirst()
         if isWanted, part.kind == .text, String(validating: content.parts[content.parts.count - 1].data, as: UTF8.self) == nil {
-            throw LinkError.malformed("剪贴板：文字不是 UTF-8")
+            throw LinkError.malformed(String(localized: "剪贴板：文字不是 UTF-8"))
         }
     }
 }

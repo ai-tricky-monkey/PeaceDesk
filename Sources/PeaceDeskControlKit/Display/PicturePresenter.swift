@@ -1,4 +1,5 @@
 import CoreVideo
+import PeaceDeskCore
 import PeaceDeskLink
 import PeaceDeskMedia
 import Foundation
@@ -54,7 +55,7 @@ final class PicturePresenter: @unchecked Sendable {
     private var patience = 30
 
     init(layer: CAMetalLayer, onPresented: @escaping @Sendable (ReceivedPicture, UInt64) -> Void) throws {
-        guard let device = MTLCreateSystemDefaultDevice() else { throw VideoError(action: "启动 Metal", status: kCVReturnUnsupported) }
+        guard let device = MTLCreateSystemDefaultDevice() else { throw VideoError(action: String(localized: "启动 Metal"), status: kCVReturnUnsupported) }
         self.layer = layer
         self.onPresented = onPresented
         layer.device = device

@@ -1,4 +1,5 @@
 import AppKit
+import PeaceDeskCore
 import PeaceDeskLink
 
 /// 点开的快捷网址都送到这里：找到是哪一台，问一句，再去连。
@@ -41,13 +42,13 @@ import PeaceDeskLink
     private func open(_ url: URL, in model: ControllerModel) {
         // 网页一秒能打开几百个。眼前这句还没答，后来的都不算，不然会叠起来，还可能答错了那个。
         guard !isAsking else { return }
-        guard let link = QuickLink(url) else { return showDevices("看不懂这个快捷网址。" + (model.hosts.isEmpty ? "" : "\n从那台 Mac 的「⋯」里再拷一次。")) }
+        guard let link = QuickLink(url) else { return showDevices(String(localized: "看不懂这个快捷网址。") + (model.hosts.isEmpty ? "" : String(localized: "\n从那台 Mac 的「⋯」里再拷一次。"))) }
         let hosts = link.hosts(in: model.hosts)
         guard let host = hosts.first else {
             // 没配对过的可能就列在同一个窗口里，不能说没有这台 Mac。
-            return showDevices("配对过的 Mac 里没有叫「\(link.target.shortened(to: 40))」的。" + (model.hosts.isEmpty ? "" : "\n改过名，或者重新配对过，就从它的「⋯」里再拷一次快捷网址。"))
+            return showDevices(String(localized: "配对过的 Mac 里没有叫「\(link.target.shortened(to: 40))」的。") + (model.hosts.isEmpty ? "" : String(localized: "\n改过名，或者重新配对过，就从它的「⋯」里再拷一次快捷网址。")))
         }
-        guard hosts.count == 1 else { return showDevices("有 \(hosts.count) 台 Mac 都叫「\(host.name.asLabel.shortened(to: 40))」，在下面选一台。\n从「⋯」里拷的快捷网址不会认错。") }
+        guard hosts.count == 1 else { return showDevices(String(localized: "有 \(hosts.count) 台 Mac 都叫「\(host.name.asLabel.shortened(to: 40))」，在下面选一台。\n从「⋯」里拷的快捷网址不会认错。")) }
         // 不再问的，只有从「⋯」里拷出去的那种，里面写的是编号。名字谁都猜得中，网页上的陌生人也能写一个「Mac mini」。
         let isCopied = link.names(host.id)
         guard !(isCopied && host.trustsQuickLinks == true), !isOpen(link.action, on: host.id, in: model) else { return go(link.action, on: host.id, in: model) }

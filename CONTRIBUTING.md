@@ -28,7 +28,7 @@ scripts/build-app.sh host
 
 You get `PeaceDesk.app` for the Mac you control from and `PeaceDeskHost.app` for the Mac to be controlled, both in `build/`. `scripts/package.sh` builds these two and the demo, and makes the zip files that go on the release page.
 
-If you only have one Mac, run `swift run peacedesk-demo`. It opens the real PeaceDesk window, connected to a pretend Mac on the same computer, and needs no certificate. Its **演示** (Demo) menu can cut the network, lock the screen or plug in a second display.
+If you only have one Mac, run `swift run peacedesk-demo`. It opens the real PeaceDesk window, connected to a pretend Mac on the same computer, and needs no certificate. Its **Demo** menu can cut the network, lock the screen or plug in a second display. It uses the language of your Mac. For the other one, add `-AppleLanguages '(zh-Hans)'` or `-AppleLanguages '(en)'` to the command.
 
 ### Test
 
@@ -38,14 +38,24 @@ If you only have one Mac, run `swift run peacedesk-demo`. It opens the real Peac
 scripts/check.sh --skip-bench
 ```
 
-This runs all the tests, then builds and signs both apps and checks their security settings, so it needs the certificate. Without `--skip-bench` it adds a picture benchmark, which takes about seven minutes on a Mac that isn't doing anything else.
+This runs all the tests, checks the translations, then builds and signs both apps and checks their security settings, so it needs the certificate. Without `--skip-bench` it adds a picture benchmark, which takes about seven minutes on a Mac that isn't doing anything else.
+
+### Text in the interface
+
+The source code holds the Chinese text, and the Chinese text is the key for the other languages. Write `Text("取消")`, or `String(localized: "取消")` where a `String` is needed. Then add the English to `Resources/en.lproj/Localizable.strings`. Text that counts something ("1 file", "2 files") goes in `Localizable.stringsdict` instead. Write whole sentences, because pieces joined with `+` rarely make sense in another language.
+
+```bash
+scripts/check-translations --traditional
+```
+
+This fills in Traditional Chinese by itself, then lists text without English, placeholders that don't match and leftovers. If you don't write Chinese, make your best guess and say so in the pull request.
 
 ### Before you open a pull request
 
 - `scripts/check.sh --skip-bench` passes.
 - A bug fix comes with a test that fails without the fix.
 - A change to the interface comes with screenshots: light, dark, the narrowest window and a very long name.
-- Code, tests, screenshots and commit messages contain no real IP addresses, names, file paths or certificate names. When you need a device name, use 「书房的 Mac mini」 (the Mac mini in the study) or 「随身的 MacBook Pro」 (the MacBook Pro you carry around).
+- Code, tests, screenshots and commit messages contain no real IP addresses, names, file paths or certificate names. When you need a device name, use “Study Mac mini” or “Travel MacBook Pro”, or in Chinese 「书房的 Mac mini」 or 「随身的 MacBook Pro」.
 - You agree that your work is released under AGPL-3.0-only, and that the copyright holder may also release it under other terms as part of PeaceDesk. [NOTICE](NOTICE) has the exact wording.
 
 If you found a security problem, don't open an issue or a pull request. Follow [SECURITY.md](SECURITY.md).
@@ -76,7 +86,7 @@ scripts/build-app.sh host
 
 做出来的应用在 `build/` 里：`PeaceDesk.app` 装在你这台，`PeaceDeskHost.app` 装在要被控制的那台。`scripts/package.sh` 会把它们和演示一起构建，打成发布页上的那几个 zip。
 
-只有一台 Mac 的话，运行 `swift run peacedesk-demo`。打开的是真的 PeaceDesk 窗口，连着的那台 Mac 由同一台电脑上的程序假扮，不用证书。菜单「演示」里能断网、锁屏、接上第二块屏。
+只有一台 Mac 的话，运行 `swift run peacedesk-demo`。打开的是真的 PeaceDesk 窗口，连着的那台 Mac 由同一台电脑上的程序假扮，不用证书。菜单「演示」里能断网、锁屏、接上第二块屏。界面用这台 Mac 的语言，想看英文的，就在命令后面加上 `-AppleLanguages '(en)'`。
 
 ### 测试
 
@@ -86,7 +96,17 @@ scripts/build-app.sh host
 scripts/check.sh --skip-bench
 ```
 
-它会跑全部测试，再构建、签名两个应用，检查它们的安全设置，所以也要用到证书。不加 `--skip-bench`，会多一项画面实测，约 7 分钟，这段时间机器要空着。
+它会跑全部测试、查翻译，再构建、签名两个应用，检查它们的安全设置，所以也要用到证书。不加 `--skip-bench`，会多一项画面实测，约 7 分钟，这段时间机器要空着。
+
+### 界面上的字
+
+源码里写中文，中文原文就是别的语言的键。写 `Text("取消")`；要的是 `String`，就写 `String(localized: "取消")`。再把英文加进 `Resources/en.lproj/Localizable.strings`；带数目的（「1 file」「2 files」）加进旁边的 `Localizable.stringsdict`。写整句，不要拿 `+` 拼：拆开的几段换成英文，多半接不起来。
+
+```bash
+scripts/check-translations --traditional
+```
+
+它先把繁体补上，再列出还没有英文的、占位符对不上的和多出来的旧键。
 
 ### 提交之前
 

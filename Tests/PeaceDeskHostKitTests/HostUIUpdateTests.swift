@@ -72,10 +72,10 @@ import XCTest
 
     /// 平时写着版本；有新版时换成能点的，点了说清楚，不再发请求。
     func testTheVersionBecomesALinkToTheNewOne() throws {
-        XCTAssertTrue(try page().shows("版本 0.9.0"))
+        XCTAssertTrue(try page().shows("版本 0.9.1"))
         standIn.memory.latest = .sample("0.9.1")
         let page = try page()
-        XCTAssertFalse(page.shows("版本 0.9.0"))
+        XCTAssertFalse(page.shows("版本 0.9.1"))
         XCTAssertEqual(standIn.shown, [])
         try page.press("有新版 0.9.1…")
         wait("说了") { standIn.shown.map(\.title) == ["有新版 0.9.1"] }

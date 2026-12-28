@@ -27,7 +27,7 @@ extension ControllerRuntime.System {
                 NSPasteboard.general.setString(text, forType: .string)
             },
             sendByAirDrop: { $0.sendByAirDrop() },
-            showFailure: { reason in MainRunLoop.perform { NSAlert.show("PeaceDesk 有件事没做成", reason) } },
+            showFailure: { reason in MainRunLoop.perform { NSAlert.show(String(localized: "PeaceDesk 有件事没做成"), reason) } },
             show: { window in
                 NSApp.activate()
                 window.showWindow(nil)

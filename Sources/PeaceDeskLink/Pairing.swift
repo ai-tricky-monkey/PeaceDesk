@@ -34,7 +34,7 @@ public struct PairingAttempt: Sendable {
         try await channel.send(json: Greeting(name: name, certificate: identity.certificate,
                                               commitment: PairingCode.commitment(controllerKey: identity.certificate, controllerNonce: nonce)))
         guard let host = try await channel.receive(json: Greeting.self), let hostNonce = host.nonce, hostNonce.count == PairingCode.nonceSize,
-              let id = DeviceID(certificate: host.certificate) else { throw LinkError.malformed("配对应答") }
+              let id = DeviceID(certificate: host.certificate) else { throw LinkError.malformed(String(localized: "配对应答")) }
         try await channel.send(json: Reveal(nonce: nonce))
         let code = PairingCode(controllerKey: identity.certificate, hostKey: host.certificate, controllerNonce: nonce, hostNonce: hostNonce)
         return PairingAttempt(code: code, peer: PairedPeer(id: id, name: host.name.cleanedName, certificate: host.certificate), channel: channel)
@@ -62,13 +62,13 @@ public struct PairingAttempt: Sendable {
         let deadline = closeIfSilent(channel)
         defer { deadline.cancel() }
         guard let controller = try await channel.receive(json: Greeting.self), let commitment = controller.commitment,
-              let id = DeviceID(certificate: controller.certificate) else { throw LinkError.malformed("配对请求") }
+              let id = DeviceID(certificate: controller.certificate) else { throw LinkError.malformed(String(localized: "配对请求")) }
         let nonce = PairingCode.makeNonce()
         try await channel.send(json: Greeting(name: name, certificate: identity.certificate, nonce: nonce))
         guard let reveal = try await channel.receive(json: Reveal.self), reveal.nonce.count == PairingCode.nonceSize,
               PairingCode.commitment(controllerKey: controller.certificate, controllerNonce: reveal.nonce) == commitment else {
             channel.close()
-            throw LinkError.refused("配对数据前后不一致")
+            throw LinkError.refused(String(localized: "配对数据前后不一致"))
         }
         let code = PairingCode(controllerKey: controller.certificate, hostKey: identity.certificate, controllerNonce: reveal.nonce, hostNonce: nonce)
         return PairingAttempt(code: code, peer: PairedPeer(id: id, name: controller.name.cleanedName, certificate: controller.certificate), channel: channel)
@@ -107,6 +107,6 @@ private extension String {
     var cleanedName: String {
         let visible = unicodeScalars.filter { !CharacterSet.controlCharacters.contains($0) && !CharacterSet.newlines.contains($0) }
         let text = String(String.UnicodeScalarView(visible)).trimmingCharacters(in: .whitespaces)
-        return text.isEmpty ? "没有名字的 Mac" : String(text.prefix(60))
+        return text.isEmpty ? String(localized: "没有名字的 Mac") : String(text.prefix(60))
     }
 }

@@ -7,7 +7,7 @@ public enum AccessibilityPermission {
     ///
     /// 名字有两种说法：LinearMouse 的测试和 NewWin 的更新说明都写「覆盖系统保护」，苹果的说明（support.apple.com/zh-cn/149699）写「绕过系统保护」。
     /// 没有在真机上对过，所以连位置一起说。
-    public static let everyAppButton = "左下角的「覆盖系统保护」"
+    public static let everyAppButton = String(localized: "左下角的「覆盖系统保护」")
 
     /// 随时会变，不要缓存。
     public static var isGranted: Bool {

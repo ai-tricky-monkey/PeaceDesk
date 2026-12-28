@@ -34,49 +34,49 @@ enum SetupStep: CaseIterable {
         case .screenRecording:
             let name = HostPermission.screenRecording.settingName(on: version)
             if model.problems.contains(.screenRecordingDenied) {
-                return SetupCard(symbol: "rectangle.inset.filled.badge.record", title: "打开「\(name)」", detail: "从外面看这台 Mac 的画面、听声音，都要靠它。", button: HostButton("去打开", .requestPermission(.screenRecording)),
-                                 hint: "在系统设置的「\(name)」里打开 PeaceDeskHost。系统说要退出才能生效，就点「退出并重新打开」。")
+                return SetupCard(symbol: "rectangle.inset.filled.badge.record", title: String(localized: "打开「\(name)」"), detail: String(localized: "从外面看这台 Mac 的画面、听声音，都要靠它。"), button: HostButton(String(localized: "去打开"), .requestPermission(.screenRecording)),
+                                 hint: String(localized: "在系统设置的「\(name)」里打开 PeaceDeskHost。系统说要退出才能生效，就点「退出并重新打开」。"))
             }
             return model.pictureTrial == .failed
-                ? SetupCard(symbol: "rectangle.inset.filled.badge.record", title: "还没有取到画面", detail: "系统要是有弹窗，先点「允许」，再试一次。", button: HostButton("再试一次", .takePicture),
-                            hint: "弹窗可能被别的窗口挡住了。没有弹窗，就在系统设置的「\(name)」里关掉 PeaceDeskHost 再打开。")
-                : SetupCard(symbol: "rectangle.inset.filled.badge.record", title: "系统再问一次时，点「允许」", detail: "正在取第一帧画面…", isBusy: true)
+                ? SetupCard(symbol: "rectangle.inset.filled.badge.record", title: String(localized: "还没有取到画面"), detail: String(localized: "系统要是有弹窗，先点「允许」，再试一次。"), button: HostButton(String(localized: "再试一次"), .takePicture),
+                            hint: String(localized: "弹窗可能被别的窗口挡住了。没有弹窗，就在系统设置的「\(name)」里关掉 PeaceDeskHost 再打开。"))
+                : SetupCard(symbol: "rectangle.inset.filled.badge.record", title: String(localized: "系统再问一次时，点「允许」"), detail: String(localized: "正在取第一帧画面…"), isBusy: true)
         case .accessibility:
             let name = HostPermission.accessibility.settingName(on: version)
             // 权限这么大，不放心的人会停在这里：说清楚给谁用，也让他先不给。
-            var card = SetupCard(symbol: "keyboard", title: "让你能从外面用键盘和鼠标", detail: "系统把这项授权叫「\(name)」，权限很大。只有和这台配对过的 Mac 用得上，随时能在系统设置里关掉。",
-                                 button: HostButton("去打开", .requestPermission(.accessibility)), hint: "在系统设置的「\(name)」里打开 PeaceDeskHost。已经开着却没有反应，就关掉再打开一次。",
-                                 canSkip: true, skipTitle: "先不开，只看画面", skipNote: "没开之前动不了键盘和鼠标。断开后会锁屏，锁了从外面也解不开。")
+            var card = SetupCard(symbol: "keyboard", title: String(localized: "让你能从外面用键盘和鼠标"), detail: String(localized: "系统把这项授权叫「\(name)」，权限很大。只有和这台配对过的 Mac 用得上，随时能在系统设置里关掉。"),
+                                 button: HostButton(String(localized: "去打开"), .requestPermission(.accessibility)), hint: String(localized: "在系统设置的「\(name)」里打开 PeaceDeskHost。已经开着却没有反应，就关掉再打开一次。"),
+                                 canSkip: true, skipTitle: String(localized: "先不开，只看画面"), skipNote: String(localized: "没开之前动不了键盘和鼠标。断开后会锁屏，锁了从外面也解不开。"))
             guard version.asksWhichAppsToControl else { return card }
-            let confirming = "逐项点「好」，再点「允许系统与 App 保护覆盖」，输管理员密码，点「修改设置」。"
+            let confirming = String(localized: "逐项点「好」，再点「允许系统与 App 保护覆盖」，输管理员密码，点「修改设置」。")
             if model.controlsOnlyChosenApps {
-                (card.title, card.detail, card.hint) = ("现在只能控制你选的那几个 App", "移除了再加一次，才能控制整台 Mac。", nil)
-                card.steps = ["选中列表里的 PeaceDeskHost，点下面的「−」。", "点「＋」，再选一次 PeaceDeskHost。", "这回点\(AccessibilityPermission.everyAppButton)，别点右边的「选取 App」。", confirming]
+                (card.title, card.detail, card.hint) = (String(localized: "现在只能控制你选的那几个 App"), String(localized: "移除了再加一次，才能控制整台 Mac。"), nil)
+                card.steps = [String(localized: "选中列表里的 PeaceDeskHost，点下面的「−」。"), String(localized: "点「＋」，再选一次 PeaceDeskHost。"), String(localized: "这回点\(AccessibilityPermission.everyAppButton)，别点右边的「选取 App」。"), confirming]
                 // 已经开了一半，说「先不开」就不对了。
-                (card.skipTitle, card.skipNote) = ("先不改", "没改之前只能控制那几个 App。断开后会锁屏，锁了从外面也解不开。")
+                (card.skipTitle, card.skipNote) = (String(localized: "先不改"), String(localized: "没改之前只能控制那几个 App。断开后会锁屏，锁了从外面也解不开。"))
             } else {
                 // 没走完确认，PeaceDeskHost 会从那个列表里消失，看起来像从没授权过。
-                card.steps = ["点列表下面的「＋」，在「最近请求」里选 PeaceDeskHost。", "问「可控制的 App」时，点\(AccessibilityPermission.everyAppButton)。别点右边的「选取 App」，那样只能控制选中的几个。", "系统列出五项，" + confirming]
-                card.hint = "第 1 步里没有 PeaceDeskHost，就点那里的「选取 App…」，到「应用程序」文件夹里找。左下角那个按钮，写的也可能是「绕过系统保护」。中途停下来过，它会从列表里消失，从第 1 步再来一遍。"
+                card.steps = [String(localized: "点列表下面的「＋」，在「最近请求」里选 PeaceDeskHost。"), String(localized: "问「可控制的 App」时，点\(AccessibilityPermission.everyAppButton)。别点右边的「选取 App」，那样只能控制选中的几个。"), String(localized: "系统列出五项，\(confirming)")]
+                card.hint = String(localized: "第 1 步里没有 PeaceDeskHost，就点那里的「选取 App…」，到「应用程序」文件夹里找。左下角那个按钮，写的也可能是「绕过系统保护」。中途停下来过，它会从列表里消失，从第 1 步再来一遍。")
             }
             return card
         case .localNetwork:
             let symbol = "wifi", name = HostPermission.localNetwork.settingName(on: version)
-            if model.addresses.isEmpty { return SetupCard(symbol: symbol, title: "先连上网络", detail: "连上 Wi-Fi，或者插上网线，再接着做。", canSkip: true) }
+            if model.addresses.isEmpty { return SetupCard(symbol: symbol, title: String(localized: "先连上网络"), detail: String(localized: "连上 Wi-Fi，或者插上网线，再接着做。"), canSkip: true) }
             return model.isLocalNetworkAllowed == false
-                ? SetupCard(symbol: symbol, title: "打开「\(name)」", detail: "没有它，在同一个网络里连过来，看不到画面。", button: HostButton("去打开", .requestPermission(.localNetwork)),
-                            hint: "在系统设置的「\(name)」里打开 PeaceDeskHost。", canSkip: true)
-                : SetupCard(symbol: symbol, title: "系统问「本地网络」时，点「允许」", detail: "没有它，在同一个网络里连过来，看不到画面。", button: HostButton("现在就试", .askForLocalNetwork),
-                            hint: "没有弹窗，就在系统设置的「\(name)」里打开 PeaceDeskHost。", canSkip: isTried)
+                ? SetupCard(symbol: symbol, title: String(localized: "打开「\(name)」"), detail: String(localized: "没有它，在同一个网络里连过来，看不到画面。"), button: HostButton(String(localized: "去打开"), .requestPermission(.localNetwork)),
+                            hint: String(localized: "在系统设置的「\(name)」里打开 PeaceDeskHost。"), canSkip: true)
+                : SetupCard(symbol: symbol, title: String(localized: "系统问「本地网络」时，点「允许」"), detail: String(localized: "没有它，在同一个网络里连过来，看不到画面。"), button: HostButton(String(localized: "现在就试"), .askForLocalNetwork),
+                            hint: String(localized: "没有弹窗，就在系统设置的「\(name)」里打开 PeaceDeskHost。"), canSkip: isTried)
         case .folders:
             return model.folderAccess == .asking
-                ? SetupCard(symbol: "folder", title: "系统会各问一次，都点「允许」", detail: "正在打开桌面、文稿、下载…", isBusy: true)
-                : SetupCard(symbol: "folder", title: "允许打开桌面、文稿和下载", detail: "从外面取这三处的文件要用到。用不着就跳过。", button: HostButton("一次问完", .askForFolders), canSkip: true)
+                ? SetupCard(symbol: "folder", title: String(localized: "系统会各问一次，都点「允许」"), detail: String(localized: "正在打开桌面、文稿、下载…"), isBusy: true)
+                : SetupCard(symbol: "folder", title: String(localized: "允许打开桌面、文稿和下载"), detail: String(localized: "从外面取这三处的文件要用到。用不着就跳过。"), button: HostButton(String(localized: "一次问完"), .askForFolders), canSkip: true)
         case .startAtLogin:
-            return SetupCard(symbol: "power", title: "登录时自动打开", detail: "这台 Mac 重启以后，登录进来就能连。", button: HostButton("打开", .setStartsAtLogin(true)),
-                             hint: "在系统设置的「登录项与扩展」里，看看 PeaceDeskHost 有没有被关掉。", canSkip: isTried)
+            return SetupCard(symbol: "power", title: String(localized: "登录时自动打开"), detail: String(localized: "这台 Mac 重启以后，登录进来就能连。"), button: HostButton(String(localized: "打开（开关）", defaultValue: "打开"), .setStartsAtLogin(true)),
+                             hint: String(localized: "在系统设置的「登录项与扩展」里，看看 PeaceDeskHost 有没有被关掉。"), canSkip: isTried)
         case .pairing:
-            return SetupCard(symbol: "link", title: "到另一台 Mac 上打开 PeaceDesk", detail: "就是你拿来控制这台的那一台。还没装？在那台上打开：", button: HostButton("那边打开了，开始配对", .openPairing))
+            return SetupCard(symbol: "link", title: String(localized: "到另一台 Mac 上打开 PeaceDesk"), detail: String(localized: "就是你拿来控制这台的那一台。还没装？在那台上打开："), button: HostButton(String(localized: "那边打开了，开始配对"), .openPairing))
         }
     }
 }
@@ -91,7 +91,7 @@ struct SetupCard: Equatable {
     /// 收在「没看到？」里，点过按钮才有。
     var hint: String?
     var canSkip = false
-    var skipTitle = "跳过"
+    var skipTitle = String(localized: "跳过")
     /// 跳过以后会少什么。
     var skipNote: String?
     var isBusy = false

@@ -1,4 +1,5 @@
 import AppKit
+import PeaceDeskCore
 
 extension ControllerMenu {
     /// 右键点程序坞的图标时，系统列的窗口下面再接上这些。
@@ -9,7 +10,7 @@ extension ControllerMenu {
             ClosureItem(host.name.asLabel.shortened(to: 40), isOn: { model.sessions[host.id]?.phase == .connected }) { model.perform(.connect(host.id)) }
         }
         if !recent.isEmpty { menu.addItem(.separator()) }
-        menu.addItem(ClosureItem("我的 Mac", run: showDevices))
+        menu.addItem(ClosureItem(String(localized: "我的 Mac"), run: showDevices))
         return menu
     }
 }

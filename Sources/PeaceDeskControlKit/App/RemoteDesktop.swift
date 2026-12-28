@@ -82,7 +82,7 @@ import Synchronization
         }
         let screen = RemoteScreenView(picture: picture, pictureRect: { picture.convert(picture.pictureRect, to: picture.superview) }, system: devices.screen)
         let sound = RemoteSound(player: try devices.makePlayer()) { error in
-            Task { @MainActor in model.notice = "这台 Mac 的声音设备打不开，听不到那边的声音：\(error.localizedDescription)" }
+            Task { @MainActor in model.notice = String(localized: "这台 Mac 的声音设备打不开，听不到那边的声音：\(error.localizedDescription)") }
         }
         (self.model, self.picture, self.screen, self.sound, self.sideChannels, self.onAction) = (model, picture, screen, sound, sideChannels, onAction)
         (findLocalScreen, screenSettling, needsClipboardChoice) = (devices.localScreen, devices.screenSettling, host.clipboard == nil)
@@ -355,7 +355,7 @@ import Synchronization
 
 /// 断开了，不会再自己连上。再传一次会不会接着传，由传的一方说：有的要从头来。
 struct SessionEnded: LocalizedError {
-    var errorDescription: String? { "已经和那台 Mac 断开" }
+    var errorDescription: String? { String(localized: "已经和那台 Mac 断开") }
 }
 
 extension InputEvent {

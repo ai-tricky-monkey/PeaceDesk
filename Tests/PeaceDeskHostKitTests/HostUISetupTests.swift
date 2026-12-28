@@ -23,14 +23,14 @@ import XCTest
     /// 从远处更新也走这里：点之前要知道会断一下，但会自己回来。
     func testReplacingAnOlderVersionSaysWhatWillHappen() {
         let model = log.freshModel { ($0.installation, $0.move.installedVersion) = (.notInApplications, "0.8") }, page = window(model)
-        XCTAssertTrue(page.shows("「应用程序」里现在是 0.8 版，会换成 0.9.0 版"))
+        XCTAssertTrue(page.shows("「应用程序」里现在是 0.8 版，会换成 0.9.1 版"))
         XCTAssertFalse(page.shows("会断开"))
         model.move.interruptsControl = true
         page.settle()
         XCTAssertTrue(page.shows("会断开十几秒，然后自己连回来"))
-        model.move.installedVersion = "0.9.0"
+        model.move.installedVersion = "0.9.1"
         page.settle()
-        XCTAssertTrue(page.shows("已经有一份 0.9.0 版"))
+        XCTAssertTrue(page.shows("已经有一份 0.9.1 版"))
     }
 
     func testMovingCannotBeStartedTwice() {

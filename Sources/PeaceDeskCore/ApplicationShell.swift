@@ -32,7 +32,7 @@ import AppKit
 
 extension NSAlert {
     /// 只能从事件循环里调，见 `MainRunLoop`。返回点了第几个按钮，从 0 数起。
-    @MainActor @discardableResult public static func show(_ title: String, _ detail: String, buttons: [String] = ["好"]) -> Int {
+    @MainActor @discardableResult public static func show(_ title: String, _ detail: String, buttons: [String] = [String(localized: "好")]) -> Int {
         let alert = NSAlert()
         alert.messageText = title
         alert.informativeText = detail

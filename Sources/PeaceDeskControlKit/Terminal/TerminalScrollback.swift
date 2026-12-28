@@ -1,3 +1,5 @@
+import PeaceDeskCore
+
 /// 在终端里往上滑，看见的是前面的输出。
 ///
 /// 会话都跑在对方的 tmux 或者系统的 screen 里，它们占着整个屏幕，滚出去的行不会留在这边。SwiftTerm 这时会把滑动换成 ↑ ↓ 键：提示符下换出来的是旧命令，顺手一个回车就执行了。
@@ -96,5 +98,5 @@ enum TerminalScrollback {
     /// 接回原来的 screen 会话时，断开期间的输出不在这边。不说的话，会以为那边就出了这么多。
     ///
     /// 写在最上面，再往上推两行，窄窗口里它会折成两行。接着 screen 会把整个屏幕重画一遍。
-    static let gapNotice = "echo \"\(escape)[H\(escape)[J—— 从这里接回来的。断开期间和更早的输出，按 ⌃A 再按 [，用 ⌃B 翻，Esc 回来 ——\(escape)[999H\"; echo"
+    static let gapNotice = "echo \"\(escape)[H\(escape)[J\(String(localized: "—— 从这里接回来的。断开期间和更早的输出，按 ⌃A 再按 [，用 ⌃B 翻，Esc 回来 ——"))\(escape)[999H\"; echo"
 }

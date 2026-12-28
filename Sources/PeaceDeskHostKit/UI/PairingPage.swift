@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import SwiftUI
 
 struct PairingPage: View {
@@ -36,8 +37,8 @@ struct PairingPage: View {
             cancel
         case .waiting(let until):
             MachinePicture(model: model.macModel)
-            CenteredHeading(title: "在另一台 Mac 的 PeaceDesk 里，点「\(model.hostName)」旁边的「配对」", detail: "两台 Mac 要在同一个网络里。")
-            stoppedNotice("那边的列表里看不到这台 Mac")
+            CenteredHeading(title: String(localized: "在另一台 Mac 的 PeaceDesk 里，点「\(model.hostName)」旁边的「配对」"), detail: String(localized: "两台 Mac 要在同一个网络里。"))
+            stoppedNotice(String(localized: "已停止接受连接，那边的列表里看不到这台 Mac。"))
             VStack(spacing: 8) {
                 Button("列表里没有？") { showsAddresses.toggle() }.buttonStyle(.link)
                 if showsAddresses { addresses }
@@ -50,10 +51,10 @@ struct PairingPage: View {
             }
         case .nobodyCame:
             symbol("clock.fill", .secondary)
-            CenteredHeading(title: "还没等到那台 Mac", detail: "在那边点这台旁边的「配对」。")
-            closeOrPairAgain("再等两分钟")
+            CenteredHeading(title: String(localized: "还没等到那台 Mac"), detail: String(localized: "在那边点这台旁边的「配对」。"))
+            closeOrPairAgain(String(localized: "再等两分钟"))
         case .comparing(let code, let name):
-            CenteredHeading(title: "「\(name.asName())」想和这台 Mac 配对", detail: "两台 Mac 上的数字一模一样，就都点「一致」。")
+            CenteredHeading(title: String(localized: "「\(name.asName())」想和这台 Mac 配对"), detail: String(localized: "两台 Mac 上的数字一模一样，就都点「一致」。"))
             digits(code)
             HStack(spacing: 12) {
                 Button("不一致") { model.perform(.answerPairing(matches: false)) }.keyboardShortcut(.cancelAction)
@@ -61,7 +62,7 @@ struct PairingPage: View {
             }
             .controlSize(.large)
         case .waitingForOther(let name):
-            CenteredHeading(title: "在「\(name.asName())」上也点「一致」", detail: "两台都点了才算配好。")
+            CenteredHeading(title: String(localized: "在「\(name.asName())」上也点「一致」"), detail: String(localized: "两台都点了才算配好。"))
             if let code { digits(code) }
             HStack(spacing: 12) {
                 ProgressView().controlSize(.small)
@@ -69,8 +70,8 @@ struct PairingPage: View {
             }
         case .paired(let name):
             symbol("checkmark.circle.fill", .green)
-            CenteredHeading(title: "已和「\(name.asName())」配对", detail: (model.isAccepting ? "在家现在就能连。" : "") + "出门前，先在这台上看一眼。")
-            stoppedNotice("那台 Mac 还连不上")
+            CenteredHeading(title: String(localized: "已和「\(name.asName())」配对"), detail: .paragraph(model.isAccepting ? String(localized: "在家现在就能连。") : nil, String(localized: "出门前，先在这台上看一眼。")))
+            stoppedNotice(String(localized: "已停止接受连接，那台 Mac 还连不上。"))
             HStack(spacing: 12) {
                 Button("完成") { close() }.keyboardShortcut(.cancelAction)
                 Button("出门前看一眼…") { close(goingTo: .departure) }.keyboardShortcut(.defaultAction)
@@ -78,8 +79,8 @@ struct PairingPage: View {
             .controlSize(.large)
         case .failed(let reason):
             symbol("xmark.circle.fill", .secondary)
-            CenteredHeading(title: "没有配对成功", detail: reason)
-            closeOrPairAgain("重新配对")
+            CenteredHeading(title: String(localized: "没有配对成功"), detail: reason)
+            closeOrPairAgain(String(localized: "重新配对"))
         }
     }
 
@@ -110,10 +111,10 @@ struct PairingPage: View {
     }
 
     /// 附近的列表是监听的时候广播出去的，停着的话那台 Mac 上根本看不到它。
-    @ViewBuilder private func stoppedNotice(_ consequence: String) -> some View {
+    @ViewBuilder private func stoppedNotice(_ notice: String) -> some View {
         if !model.isAccepting {
             VStack(spacing: 8) {
-                Text("已停止接受连接，\(consequence)。").foregroundStyle(.secondary).multilineTextAlignment(.center)
+                Text(notice).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 Button("恢复接受连接") { model.perform(.resumeAccepting) }
             }
         }
@@ -140,7 +141,7 @@ struct PairingPage: View {
 struct HostAddress: Identifiable {
     let text: String
     var id: String { text }
-    var kind: String { isPrivateNetwork ? "私有网络" : "同一个网络" }
+    var kind: String { isPrivateNetwork ? String(localized: "私有网络") : String(localized: "同一个网络") }
 
     /// 模型没有写明种类，这里只认得出 Tailscale 用的两段地址，其他私有网络会被当成局域网。
     var isPrivateNetwork: Bool {

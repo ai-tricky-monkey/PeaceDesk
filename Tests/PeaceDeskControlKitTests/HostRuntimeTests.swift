@@ -934,7 +934,7 @@ import XCTest
         await expect("名单") { host.model.devices.count == 1 }
         host.model.perform(.removeDevice(me.id))
         await expect("说明原因") { host.calls.failures.count == 1 && host.model.devices.isEmpty }
-        XCTAssertTrue(host.calls.failures[0].contains("authorized_keys"), host.calls.failures[0])
+        XCTAssertTrue(host.calls.failures[0].contains("authorized_keys，删掉带「peacedesk:\(me.id)」的那一行"), host.calls.failures[0])
         XCTAssertFalse(host.calls.failures[0].contains("没能取消配对"))
         await assertUnreachable(me, host)
     }
@@ -1431,7 +1431,7 @@ import XCTest
         machine.arrange { $0.canRevokeTerminals = false }
         let byNumber = await run("--remove-device", second.id.description)
         XCTAssertEqual(byNumber?.exitCode, 1)
-        XCTAssertTrue(byNumber?.output.contains("authorized_keys") ?? false)
+        XCTAssertTrue(byNumber?.output.contains("authorized_keys 里带「peacedesk:\(second.id)」的那一行") ?? false, byNumber?.output ?? "")
         XCTAssertEqual(restarts, 2)
         XCTAssertTrue(try PeerStore(url: HostRuntime.peers(in: folder)).all.isEmpty)
     }

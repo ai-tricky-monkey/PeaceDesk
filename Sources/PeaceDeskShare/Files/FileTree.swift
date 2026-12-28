@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import Foundation
 
 /// 传之前先清点：一共有哪些文件，哪些不传。
@@ -15,7 +16,7 @@ enum FileTree {
         while let path = waiting.popLast() {
             try Task.checkCancellation()
             do {
-                let folder = path.isEmpty ? top : try OpenedFile("打开文件夹") {
+                let folder = path.isEmpty ? top : try OpenedFile(String(localized: "打开文件夹")) {
                     openat(top.descriptor, path.joined(separator: "/"), O_RDONLY | O_DIRECTORY | O_NOFOLLOW_ANY | O_CLOEXEC)
                 }
                 let names = try folder.names().sorted()
@@ -43,7 +44,7 @@ enum FileTree {
                 guard !path.isEmpty else { throw problem }
                 items.append(SurveyedItem(path: path, problem: problem))
             }
-            guard items.count <= limit else { throw FileProblem(.tooManyItems, "超过 \(limit) 个，请分开传") }
+            guard items.count <= limit else { throw FileProblem(.tooManyItems, String(localized: "超过 \(limit) 个，请分开传")) }
         }
         return items
     }

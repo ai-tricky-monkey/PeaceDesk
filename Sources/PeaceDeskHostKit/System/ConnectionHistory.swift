@@ -151,9 +151,14 @@ struct ConnectionHistory: Equatable, Sendable {
 
     /// 「今天」「昨天」「12 月 3 日」「2025 年 12 月 3 日」。
     private static func title(of day: Date, now: Date, _ calendar: Calendar) -> String {
-        if calendar.isDate(day, inSameDayAs: now) { return "今天" }
-        if let yesterday = calendar.date(byAdding: .day, value: -1, to: now), calendar.isDate(day, inSameDayAs: yesterday) { return "昨天" }
-        let year = calendar.component(.year, from: day)
-        return (year == calendar.component(.year, from: now) ? "" : "\(year) 年 ") + "\(calendar.component(.month, from: day)) 月 \(calendar.component(.day, from: day)) 日"
+        if calendar.isDate(day, inSameDayAs: now) { return String(localized: "今天") }
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: now), calendar.isDate(day, inSameDayAs: yesterday) { return String(localized: "昨天") }
+        let year = calendar.component(.year, from: day), isThisYear = year == calendar.component(.year, from: now)
+        guard Locale.interface.language.languageCode == .chinese else {
+            let format = Date.FormatStyle(locale: .interface, calendar: calendar, timeZone: calendar.timeZone).month(.wide).day()
+            return day.formatted(isThisYear ? format : format.year())
+        }
+        let monthAndDay = "\(calendar.component(.month, from: day)) 月 \(calendar.component(.day, from: day)) 日"
+        return isThisYear ? monthAndDay : "\(year) 年 \(monthAndDay)"
     }
 }

@@ -88,10 +88,7 @@ import PeaceDeskLink
             let screen = try makeScreen(for: display), window = ExtraWindowController(screen: screen, model: model)
             window.onClose = { [weak self, unowned screen] in self?.close(screen.display, isWanted: true) }
             window.onMinimize = { [weak self] in self?.divideLine() }
-            window.onShortcut = { [weak self, main] in
-                self?.bringMainForward(for: $0)
-                main.onShortcut($0)
-            }
+            window.onShortcut = { [weak self] in self?.pass($0) }
             window.copyPicture = copyPicture
             window.canPerform = { [main] in (main.window?.windowController as? RemoteWindowController)?.validateMenuItem($0) ?? true }
             let shape = model.wantedScreens.first { $0.slot == slot && $0.app != nil }?.shape
@@ -107,8 +104,18 @@ import PeaceDeskLink
             show(window)
         } catch {
             if let slot { giveUp(slot) }
-            model.notice = "没能打开「\(name)」的窗口：\(error.localizedDescription)"
+            model.notice = String(localized: "没能打开「\(name)」的窗口：\(error.localizedDescription)")
         }
+    }
+
+    /// 在多开的窗口里按的，交给主窗口去做。
+    private func pass(_ shortcut: PeaceDeskShortcut) {
+        // 它正等人回答，例如「还有东西没传完」。在它自己那里按不动，从这里也不能绕过去。
+        guard main.window?.attachedSheet == nil else { return showMain() }
+        bringMainForward(for: shortcut)
+        main.onShortcut(shortcut)
+        // 缩在程序坞里变成了小窗，不放出来人看不见。先变完再放，两个动画不会撞上。
+        if shortcut == .toggleMini, main.window?.isMiniaturized == true { showMain() }
     }
 
     /// 换屏、文件、还差一步的终端，都出在主窗口里。它可能被盖着，也可能缩在程序坞里，不带到前面来就像没按一样。
@@ -267,7 +274,7 @@ import PeaceDeskLink
             case (nil, let window?): displayVanished(window)
             case (nil, nil):
                 // 已经加好、正在主窗口里看的没了，主窗口自己会换一块。
-                if arriving.contains(slot) { model.notice = "那台 Mac 没能另建一块屏幕，可以再试一次" }
+                if arriving.contains(slot) { model.notice = String(localized: "那台 Mac 没能另建一块屏幕，可以再试一次") }
                 giveUp(slot)
             case (let id?, let window?): if id != window { move(window, to: id) }
             case (let id?, nil):
@@ -287,10 +294,10 @@ import PeaceDeskLink
     private func appIsGone(from slot: Int, because problem: AddedScreenProblem?, closing hasWindow: Bool) -> String {
         let name = model.app(on: slot)?.asLabel ?? ""
         return switch problem {
-        case .windowClosed where hasWindow: "「\(name)」在那台 Mac 上关掉了，这边的窗口也关了"
-        case .windowClosed: "「\(name)」在那台 Mac 上关掉了"
-        case .windowCannotMove: "没能把「\(name)」搬过来：正在全屏的、没有响应的窗口搬不动"
-        default: "没能把「\(name)」搬过来，可以再试一次"
+        case .windowClosed where hasWindow: String(localized: "「\(name)」在那台 Mac 上关掉了，这边的窗口也关了")
+        case .windowClosed: String(localized: "「\(name)」在那台 Mac 上关掉了")
+        case .windowCannotMove: String(localized: "没能把「\(name)」搬过来：正在全屏的、没有响应的窗口搬不动")
+        default: String(localized: "没能把「\(name)」搬过来，可以再试一次")
         }
     }
 
@@ -318,7 +325,7 @@ import PeaceDeskLink
         let name = entry.screen.name.asLabel, isApp = model.app(on: entry.slot) != nil
         close(id)
         // 应用还开着，没了的只是给它加的那块屏。
-        model.notice = isApp ? "「\(name)」的画面断了，它的窗口已经关掉，可以再打开一次" : "「\(name)」不在那台 Mac 上了，它的窗口已经关掉"
+        model.notice = isApp ? String(localized: "「\(name)」的画面断了，它的窗口已经关掉，可以再打开一次") : String(localized: "「\(name)」不在那台 Mac 上了，它的窗口已经关掉")
     }
 
     private func pictureFailed(on id: UInt32, because error: LinkError?) {
@@ -327,12 +334,11 @@ import PeaceDeskLink
         close(id)
         if case .identity(let reason) = error {
             // 看着看着断了的，自己重新连时也可能要按指纹。
-            let what = entry.screen.picture == .waiting ? "没能打开「\(name)」的窗口" : "「\(name)」的窗口已经关掉"
-            model.notice = "\(what)：\(reason)"
+            model.notice = entry.screen.picture == .waiting ? String(localized: "没能打开「\(name)」的窗口：\(reason)") : String(localized: "「\(name)」的窗口已经关掉：\(reason)")
         } else {
-            let place = model.hasSeveralScreens ? "。可以在「屏幕」里换过去看" : "。可以在「显示」里换过去看"
             // 人另外加的那块跟着窗口撤了，没有可以换过去看的。
-            model.notice = "「\(name)」的画面过不来，它的窗口已经关掉" + (entry.slot == nil ? place : "")
+            model.notice = entry.slot != nil ? String(localized: "「\(name)」的画面过不来，它的窗口已经关掉")
+                : model.hasSeveralScreens ? String(localized: "「\(name)」的画面过不来，它的窗口已经关掉。可以在「屏幕」里换过去看") : String(localized: "「\(name)」的画面过不来，它的窗口已经关掉。可以在「显示」里换过去看")
         }
     }
 

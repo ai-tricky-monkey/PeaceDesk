@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import PeaceDeskLink
 import Foundation
 import Synchronization
@@ -17,11 +18,11 @@ public final class SingleInstance: Sendable {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         // 不让子进程继承：远程终端的 shell 可能活得比被控端久，锁会跟着它留下来。
         let descriptor = open(url.path, O_RDWR | O_CREAT | O_CLOEXEC, 0o600)
-        guard descriptor >= 0 else { throw LinkError.socket("打开 \(url.lastPathComponent)", errno) }
+        guard descriptor >= 0 else { throw LinkError.socket(String(localized: "打开 \(url.lastPathComponent)"), errno) }
         guard flock(descriptor, LOCK_EX | LOCK_NB) == 0 else {
             let code = errno
             close(descriptor)
-            guard code == EWOULDBLOCK else { throw LinkError.socket("锁定 \(url.lastPathComponent)", code) }
+            guard code == EWOULDBLOCK else { throw LinkError.socket(String(localized: "锁定 \(url.lastPathComponent)"), code) }
             return nil
         }
         return SingleInstance(descriptor: descriptor)

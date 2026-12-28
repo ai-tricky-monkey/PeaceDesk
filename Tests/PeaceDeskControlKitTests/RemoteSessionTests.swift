@@ -111,6 +111,22 @@ import XCTest
         XCTAssertTrue(rig.host.machine.now.events.isEmpty, "断网时按的键不能在恢复后突然执行")
     }
 
+    /// 网络恢复时，新的会话已经提出来了，那边正在结束旧的，旧线路上才迟迟来了几个包。以前这时就说连上了，按的键全丢。
+    func testKeysAreOnlyTakenOnceTheNewSessionIsThere() async throws {
+        let rig = try await start(), machine = rig.host.machine
+        await more(rig)
+        machine.arrange { $0.unmutingTakes = .milliseconds(600) }
+        rig.network.slowRealtime(roundTrip: 600)
+        rig.network.isDown = true
+        await expect("看得出断了") { rig.isReconnecting }
+        let connectedAt = rig.session.connectedAt, key = InputEvent.key(code: 0, isDown: true, isRepeat: false, flags: [])
+        rig.network.isDown = false
+        await expect("恢复连接") { rig.model.phase == .connected }
+        rig.session.input.send(key)
+        XCTAssertNotEqual(rig.session.connectedAt, connectedAt, "旧的那条正在结束，不能说连上了")
+        await expect("按的键送到了", within: 3) { machine.now.events.contains(key) }
+    }
+
     /// 断流刚过 1 秒就恢复：这边已经当按住的键都松开了，被控端查得慢，还没来得及自己抬起，⌘ 和左键就会一直按着。
     func testWhateverWasHeldWhenTheNetworkDroppedIsReleasedWhenItReturns() async throws {
         let rig = try await start(keepsKeysHeld: true), input = rig.session.input, machine = rig.host.machine, place = PointerPosition(sequence: 1, x: 0.5, y: 0.5)
@@ -141,7 +157,7 @@ import XCTest
         let before = rig.pictures.total
         rig.network.restoreRealtime()
         await more(rig, than: before, "恢复后的画面")
-        XCTAssertEqual(rig.model.phase, .connected)
+        await expect("恢复连接") { rig.model.phase == .connected }
     }
 
     /// 断得太久，被控端已经锁屏并结束了会话：网络回来后要开一次新的。
@@ -765,7 +781,7 @@ import XCTest
         let me = try DeviceIdentity.temporary(), host = try DeviceIdentity.temporary(), peers = try PeerStore(url: nil)
         try peers.add(PairedPeer(id: me.id, name: "主控", certificate: me.certificate))
         let secret = RealtimeLink.makeSecret(), link = try RealtimeLink.host(on: XCTUnwrap(SocketAddress(host: "127.0.0.1", port: 0)), secret: secret)
-        let listener = try SecureListener.session(port: 0, loopbackOnly: true, identity: host.issueConnectionIdentity(validFor: 3_600), peers: peers)
+        let listener = try SecureListener.session(port: freePort(), loopbackOnly: true, identity: host.issueConnectionIdentity(validFor: 3_600), peers: peers)
         let requests = Atomic(0), isOver = Atomic(false)
         let port = try await listener.start(onChannel: { channel in
             _ = Task {

@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import PeaceDeskLink
 import Foundation
 
@@ -7,8 +8,8 @@ public enum RemoteLoginError: Error, LocalizedError, Equatable {
 
     public var errorDescription: String? {
         switch self {
-        case .sessionsSurvived(let detail): "没能结束远程终端：\(detail)"
-        case .noResponse(let command): "\(command) 没有响应"
+        case .sessionsSurvived(let detail): String(localized: "没能结束远程终端：\(detail)")
+        case .noResponse(let command): String(localized: "\(command) 没有响应")
         }
     }
 }
@@ -85,7 +86,7 @@ public struct RemoteLogin: Sendable {
             alive = try await stopSessions(in: group)
             if alive.isEmpty { return }
         }
-        throw RemoteLoginError.sessionsSurvived(alive.joined(separator: "、"))
+        throw RemoteLoginError.sessionsSurvived(alive.joined(separator: String(localized: "、")))
     }
 
     /// 给还活着的会话都发一遍结束命令，返回它们的名字。

@@ -121,11 +121,11 @@ final class DemoPainter {
             hill.fill()
         }
         guard screen.isHome, !isLocked else { return }
-        drawWindow(screen.note, "备忘录")
-        drawWindow(screen.page, "一页长文")
-        drawWindow(screen.board, "画板")
-        drawButton("清空", screen.clearButton, isOn: false)
-        drawWindow(screen.panel, "试一试")
+        drawWindow(screen.note, String(localized: "备忘录"))
+        drawWindow(screen.page, String(localized: "一页长文"))
+        drawWindow(screen.board, String(localized: "画板"))
+        drawButton(String(localized: "清空"), screen.clearButton, isOn: false)
+        drawWindow(screen.panel, String(localized: "试一试"))
         drawDock()
     }
 
@@ -135,7 +135,7 @@ final class DemoPainter {
             NSColor(white: 1, alpha: 0.22).setFill()
             bar.fill(using: .sourceOver)
             var x: CGFloat = 16
-            for (index, title) in ["演示 Mac", "文件", "编辑", "显示", "窗口", "帮助"].enumerated() {
+            for (index, title) in [String(localized: "演示 Mac"), String(localized: "文件（菜单）", defaultValue: "文件"), String(localized: "编辑"), String(localized: "显示（菜单）", defaultValue: "显示"), String(localized: "窗口"), String(localized: "帮助")].enumerated() {
                 let text = string(title, 13, index == 0 ? .bold : .medium, .white)
                 text.draw(at: CGPoint(x: x, y: 5))
                 x += text.size().width + 20
@@ -149,13 +149,13 @@ final class DemoPainter {
 
     private func drawDesktop() {
         for (index, file) in desktop.files.enumerated() {
-            let count = desktop.counts[index].map { "（\($0) 项）" } ?? ""
+            let count = desktop.counts[index].map { String(localized: "（\($0) 项）") } ?? ""
             drawIcon(file.lastPathComponent + count, file.hasDirectoryPath ? "folder.fill" : "photo.fill", in: screen.icon(index), isLifted: desktop.draggedFile == index)
         }
         let names = desktop.receivedNames
-        drawIcon(names.isEmpty ? "下载（空的）" : "下载（\(names.count) 项）", names.isEmpty ? "tray" : "tray.full.fill", in: screen.icon(desktop.files.count), isLifted: false)
+        drawIcon(names.isEmpty ? String(localized: "下载（空的）") : String(localized: "下载（\(names.count) 项）"), names.isEmpty ? "tray" : "tray.full.fill", in: screen.icon(desktop.files.count), isLifted: false)
         if let last = names.last {
-            let text = string("收到了 \(last)", 11, .regular, .white), icon = screen.icon(desktop.files.count)
+            let text = string(String(localized: "收到了 \(last)"), 11, .regular, .white), icon = screen.icon(desktop.files.count)
             text.draw(in: CGRect(x: icon.minX, y: icon.maxY + 2, width: icon.width, height: 44))
         }
         drawNote()
@@ -184,7 +184,7 @@ final class DemoPainter {
         NSGraphicsContext.restoreGraphicsState()
     }
 
-    private static let words = ["滚动试试", "这一页很长", "看字清不清楚", "快滑慢滑都可以", "远程的画面", "一行一行往下走", "松手以后还会滑一段", "每一行颜色不一样"]
+    private static let words = [String(localized: "滚动试试"), String(localized: "这一页很长"), String(localized: "看字清不清楚"), String(localized: "快滑慢滑都可以"), String(localized: "远程的画面"), String(localized: "一行一行往下走"), String(localized: "松手以后还会滑一段"), String(localized: "每一行颜色不一样")]
 
     private func drawPage() {
         let area = screen.pageArea, height = DemoDesktop.pageLineHeight
@@ -196,7 +196,7 @@ final class DemoPainter {
                 let y = area.minY + 16 + CGFloat(line) * height - desktop.scrolled
                 string("\(line + 1)", 12, .regular, NSColor(white: 0.62, alpha: 1)).draw(at: CGPoint(x: area.minX + 16, y: y + 2))
                 let color = NSColor(hue: CGFloat(line % 12) / 12, saturation: 0.75, brightness: 0.55, alpha: 1)
-                string(Self.words[line % Self.words.count] + "，第 \(line + 1) 行。" + Self.words[(line * 5 + 3) % Self.words.count] + "。", 14, line % 8 == 0 ? .semibold : .regular, color)
+                string(String(localized: "\(Self.words[line % Self.words.count])，第 \(line + 1) 行。\(Self.words[(line * 5 + 3) % Self.words.count])。"), 14, line % 8 == 0 ? .semibold : .regular, color)
                     .draw(at: CGPoint(x: area.minX + 54, y: y))
             }
         }
@@ -208,7 +208,7 @@ final class DemoPainter {
 
     private func drawBoard() {
         if desktop.marks(on: screen).strokes.isEmpty {
-            string("按住左键画几笔", 13, .regular, NSColor(white: 0.6, alpha: 1)).draw(at: CGPoint(x: screen.boardArea.minX + 16, y: screen.boardArea.minY + 12))
+            string(String(localized: "按住左键画几笔"), 13, .regular, NSColor(white: 0.6, alpha: 1)).draw(at: CGPoint(x: screen.boardArea.minX + 16, y: screen.boardArea.minY + 12))
         }
         drawStrokes(brightness: 0.8)
     }
@@ -233,8 +233,8 @@ final class DemoPainter {
     /// 两个按钮和一个来回跑的球，看画面顺不顺。
     private func drawTrials() {
         let marks = desktop.marks(on: screen), track = screen.track
-        drawButton("点了 \(marks.clicks) 次", screen.countButton, isOn: false)
-        drawButton(marks.rollingSince == nil ? "让球动起来" : "停下", screen.animationButton, isOn: marks.rollingSince != nil)
+        drawButton(String(localized: "点了 \(marks.clicks) 次"), screen.countButton, isOn: false)
+        drawButton(marks.rollingSince == nil ? String(localized: "让球动起来") : String(localized: "停下"), screen.animationButton, isOn: marks.rollingSince != nil)
         NSColor(white: screen.isHome ? 0 : 1, alpha: screen.isHome ? 0.06 : 0.14).setFill()
         NSBezierPath(roundedRect: track, xRadius: track.height / 2, yRadius: track.height / 2).fill()
         // 一秒半跑一趟。照时间算，画得慢的时候也不会变慢。
@@ -275,11 +275,11 @@ final class DemoPainter {
             text.draw(at: CGPoint(x: (screen.size.width - text.size().width) / 2, y: screen.size.height * y))
         }
         line(time(.dateTime.hour().minute()), 88, .thin, at: 0.13)
-        line("第 \(screen.number) 块屏", 24, .semibold, at: 0.35)
-        line("\(screen.name)，\(Int(screen.pixels.width)) × \(Int(screen.pixels.height))", 15, .regular, at: 0.42, alpha: 0.75)
-        line(marks.typed.isEmpty ? "点一下这里，画几笔，再打几个字" : marks.typed, 18, .medium, at: 0.515, alpha: marks.typed.isEmpty ? 0.6 : 1)
+        line(String(localized: "第 \(screen.number) 块屏"), 24, .semibold, at: 0.35)
+        line(String(localized: "\(screen.name)，\(Int(screen.pixels.width)) × \(Int(screen.pixels.height))"), 15, .regular, at: 0.42, alpha: 0.75)
+        line(marks.typed.isEmpty ? String(localized: "点一下这里，画几笔，再打几个字") : marks.typed, 18, .medium, at: 0.515, alpha: marks.typed.isEmpty ? 0.6 : 1)
         drawTrials()
-        drawButton("清空", screen.clearButton, isOn: false)
+        drawButton(String(localized: "清空"), screen.clearButton, isOn: false)
         drawStrokes(brightness: 1)
         drawHeard()
     }
@@ -297,8 +297,8 @@ final class DemoPainter {
         let field = screen.passwordField, count = max(desktop.typedPassword.count, now.passwordField.count)
         NSColor(white: 1, alpha: 0.25).setFill()
         NSBezierPath(roundedRect: field, xRadius: 16, yRadius: 16).fill()
-        string(count == 0 ? "输入密码" : String(repeating: "●", count: min(count, 16)), count == 0 ? 14 : 11, .regular, NSColor(white: 1, alpha: count == 0 ? 0.6 : 1)).draw(at: CGPoint(x: field.minX + 14, y: field.minY + (count == 0 ? 7 : 9)))
-        let hint = string(desktop.isPasswordWrong ? "密码不对，再试一次。演示的密码是 \(DemoDesktop.password)" : "演示的密码是 \(DemoDesktop.password)，打完按回车", 13, .regular, NSColor(white: 1, alpha: 0.85))
+        string(count == 0 ? String(localized: "输入密码") : String(repeating: "●", count: min(count, 16)), count == 0 ? 14 : 11, .regular, NSColor(white: 1, alpha: count == 0 ? 0.6 : 1)).draw(at: CGPoint(x: field.minX + 14, y: field.minY + (count == 0 ? 7 : 9)))
+        let hint = string(desktop.isPasswordWrong ? String(localized: "密码不对，再试一次。演示的密码是 \(DemoDesktop.password)") : String(localized: "演示的密码是 \(DemoDesktop.password)，打完按回车"), 13, .regular, NSColor(white: 1, alpha: 0.85))
         hint.draw(at: CGPoint(x: (size.width - hint.size().width) / 2, y: field.maxY + 14))
     }
 

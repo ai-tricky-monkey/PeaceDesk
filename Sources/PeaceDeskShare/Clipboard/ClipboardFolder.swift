@@ -1,4 +1,5 @@
 import AppKit
+import PeaceDeskCore
 import Synchronization
 
 /// 从另一台 Mac 复制过来的文件放在这里，一次复制一个文件夹，名字就是它的编号。
@@ -91,7 +92,7 @@ public final class ClipboardFolder: Sendable {
         // 上一次放好了，只是答复丢在了路上。
         if case .placed = stage { return }
         guard case .arriving(let since, _) = stage else { throw FileProblem(.notFound) }
-        let folder = folder(for: id), names = try OpenedFile("打开文件夹") { open(folder.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC) }.names()
+        let folder = folder(for: id), names = try OpenedFile(String(localized: "打开文件夹")) { open(folder.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC) }.names()
         let files = names.filter { !FileName.isPartial($0) }.sorted().map { folder.appending(path: $0) }
         guard count > 0, files.count >= count else { throw FileProblem(.notFound) }
         let isPlaced = await withCheckedContinuation { done in
@@ -159,7 +160,7 @@ public final class ClipboardFolder: Sendable {
 
     private func removeLeftovers(changedBefore time: Date) {
         ClipboardSync.queue(for: pasteboard).async { [self] in
-            guard let folder = try? OpenedFile("打开文件夹", { open(root.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC) }), let names = try? folder.names() else { return }
+            guard let folder = try? OpenedFile(String(localized: "打开文件夹"), { open(root.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC) }), let names = try? folder.names() else { return }
             let old = names.compactMap { name in UUID(uuidString: name).flatMap { $0.uuidString == name ? $0 : nil } }.filter { id in
                 if case .placed = stages.withLock({ $0[id] }) { return false }
                 guard let status = try? folder.status(of: id.uuidString) else { return false }

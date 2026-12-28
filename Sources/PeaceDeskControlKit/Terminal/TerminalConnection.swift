@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import PeaceDeskLink
 import Foundation
 import SwiftTerm
@@ -22,7 +23,7 @@ final class TerminalConnection {
         var retries: Bool
         /// 那个地址上是另一台机器。
         var isAnotherMachine = false
-        var text: String { detail.map { "\(reason)（\($0)）" } ?? reason }
+        var text: String { detail.map { String(localized: "\(reason)（\($0)）") } ?? reason }
     }
 
     private struct Attempt {
@@ -84,7 +85,7 @@ final class TerminalConnection {
                 let arguments = shell.arguments(agent: agent, files: files, misses: misses, isAutomatic: isAutomatic)
                 switch process.startProcessChecked(executable: sshPath, args: arguments, environment: RemoteShell.environment) {
                 case .success: return process.shellPid
-                case .failure(.forkFailed(let code)), .failure(.writeChannelFailed(let code)): throw LinkError.socket("启动 ssh", code)
+                case .failure(.forkFailed(let code)), .failure(.writeChannelFailed(let code)): throw LinkError.socket(String(localized: "启动 ssh"), code)
                 case .failure(let error): throw error
                 }
             }
@@ -123,7 +124,7 @@ final class TerminalConnection {
         let wasWaitingForUser = agent.endClient(attempt.pid), log = files.readLog()
         files.remove()
         if attempt.startedAt.duration(to: .now) > .seconds(30) { failures = 0 }
-        var outcome = wasWaitingForUser ? Outcome(reason: "没有等到你确认身份", retries: false) : explain(exitCode, log)
+        var outcome = wasWaitingForUser ? Outcome(reason: String(localized: "没有等到你确认身份"), retries: false) : explain(exitCode, log)
         if outcome.isAnotherMachine {
             // 家里的地址在眼前的 Wi-Fi 里可能是别人的机器。换下一个，每个都不是才停下来问人。
             strangers += 1
@@ -150,21 +151,21 @@ final class TerminalConnection {
 
     /// 退出码 255 是 ssh 自己出错，其他的来自远端的 shell，说明它已经结束了。
     nonisolated static func outcome(exitCode: Int32?, log: String) -> Outcome {
-        if let exitCode, exitCode != 255 { return Outcome(reason: exitCode == 0 ? "终端已结束" : "终端已结束（退出码 \(exitCode)）", retries: false) }
+        if let exitCode, exitCode != 255 { return Outcome(reason: exitCode == 0 ? String(localized: "终端已结束") : String(localized: "终端已结束（退出码 \(exitCode)）"), retries: false) }
         // 只看最后一行：前面可能有输错密码之类已经过去的事。里面可能有对方发来的文字。
         let detail = RemoteTerminalView.cleaned(log.split(whereSeparator: \.isNewline).last ?? "", limit: 160)
-        guard !detail.isEmpty else { return Outcome(reason: "连接已断开", retries: true) }
+        guard !detail.isEmpty else { return Outcome(reason: String(localized: "连接已断开"), retries: true) }
         // 后两种再试也一样，还会反复弹指纹框。
         let known: [(sign: String, reason: String, retries: Bool)] = [
-            ("Connection refused", "那台 Mac 没有打开「远程登录」", true),
-            ("not responding", "那台 Mac 没有回音", true),
-            ("timed out", "那台 Mac 没有回音", true),
-            ("No route to host", "网络不通，或者没有允许 PeaceDesk 访问本地网络", true),
-            ("Permission denied", "登录被拒绝", false),
-            ("Host key verification failed", "找到的多半不是那台 Mac，没有登录", false)
+            ("Connection refused", String(localized: "那台 Mac 没有打开「远程登录」"), true),
+            ("not responding", String(localized: "那台 Mac 没有回音"), true),
+            ("timed out", String(localized: "那台 Mac 没有回音"), true),
+            ("No route to host", String(localized: "网络不通，或者没有允许 PeaceDesk 访问本地网络"), true),
+            ("Permission denied", String(localized: "登录被拒绝"), false),
+            ("Host key verification failed", String(localized: "找到的多半不是那台 Mac，没有登录"), false)
         ]
         let match = known.first { detail.contains($0.sign) }
-        return Outcome(reason: match?.reason ?? "连接已断开", detail: detail, retries: match?.retries ?? true, isAnotherMachine: match?.sign == "Host key verification failed")
+        return Outcome(reason: match?.reason ?? String(localized: "连接已断开"), detail: detail, retries: match?.retries ?? true, isAnotherMachine: match?.sign == "Host key verification failed")
     }
 }
 

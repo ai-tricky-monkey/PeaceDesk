@@ -1,5 +1,6 @@
 #if DEBUG
 import AppKit
+import PeaceDeskCore
 @testable import PeaceDeskHostKit
 import PeaceDeskLink
 import Synchronization
@@ -106,7 +107,7 @@ final class DemoMonitor: @unchecked Sendable {
     init(send: @escaping (DemoCommand) -> Void) {
         self.send = send
         let window = NSWindow(contentRect: picture.frame, styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: true)
-        window.title = "演示 Mac 的屏幕（站在它前面看到的）"
+        window.title = String(localized: "演示 Mac 的屏幕（站在它前面看到的）")
         window.contentView = picture
         window.contentAspectRatio = picture.frame.size
         window.contentMinSize = NSSize(width: 560, height: 350)
@@ -167,7 +168,7 @@ final class DemoFrontView: NSView {
         bounds.fill()
         image?.draw(in: bounds)
         guard front.isAsleep, !front.isCovered else { return }
-        let text = NSAttributedString(string: "屏幕没亮", attributes: [.font: NSFont.systemFont(ofSize: 15), .foregroundColor: NSColor(white: 0.4, alpha: 1)]), size = text.size()
+        let text = NSAttributedString(string: String(localized: "屏幕没亮"), attributes: [.font: NSFont.systemFont(ofSize: 15), .foregroundColor: NSColor(white: 0.4, alpha: 1)]), size = text.size()
         text.draw(at: NSPoint(x: bounds.midX - size.width / 2, y: bounds.midY - size.height / 2))
     }
 

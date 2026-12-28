@@ -84,7 +84,9 @@ import XCTest
     func says(_ text: String) -> Bool { texts.contains { $0.contains(text) } }
 
     func press(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
-        guard let button = buttons.first(where: { $0.label == name }) else {
+        // 画英文界面时，按钮上写的是译文。平时没有译文，查到的还是原来的名字。
+        let shown = Bundle.main.localizedString(forKey: name, value: nil, table: nil)
+        guard let button = buttons.first(where: { $0.label == shown }) else {
             return XCTFail("没有「\(name)」按钮，只有 \(buttonNames)", file: file, line: line)
         }
         guard button.isEnabled else { return XCTFail("「\(name)」点不了", file: file, line: line) }

@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import Foundation
 
 /// 父进程手里的一个小进程。不再持有它，它的标准输入就关了，它会自己退出。
@@ -33,7 +34,7 @@ enum VirtualDisplayProcess {
         Thread.detachNewThread {
             withExtendedLifetime(output) {
                 VirtualDisplayLines.read(from: output.fileDescriptor) { line in
-                    onEvent(.reply((try? JSONDecoder().decode(VirtualDisplayReply.self, from: line)) ?? .failed("看不懂小进程的答复")))
+                    onEvent(.reply((try? JSONDecoder().decode(VirtualDisplayReply.self, from: line)) ?? .failed(String(localized: "看不懂小进程的答复"))))
                 }
             }
             // 读完通常是它退出了；也可能是它没完没了地写，那就不要它了。

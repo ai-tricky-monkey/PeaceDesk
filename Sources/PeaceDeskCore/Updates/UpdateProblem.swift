@@ -35,11 +35,11 @@ public enum UpdateProblem: Error, Equatable, Sendable {
     /// 手动查的时候说给人听。
     var explanation: String {
         switch self {
-        case .offline: "这台 Mac 没有联网，连上再试。"
-        case .unreachable: "现在连不上 GitHub，过一会儿再试。"
-        case .askedTooOften: "从这个网络问 GitHub 问得太勤了，过一小时再试。"
-        case .nothingPublished: "GitHub 上还没有发布过。"
-        case .unreadable: "GitHub 没有给出看得懂的回答，过一会儿再试。"
+        case .offline: String(localized: "这台 Mac 没有联网，连上再试。")
+        case .unreachable: String(localized: "现在连不上 GitHub，过一会儿再试。")
+        case .askedTooOften: String(localized: "从这个网络问 GitHub 问得太勤了，过一小时再试。")
+        case .nothingPublished: String(localized: "GitHub 上还没有发布过。")
+        case .unreadable: String(localized: "GitHub 没有给出看得懂的回答，过一会儿再试。")
         }
     }
 }

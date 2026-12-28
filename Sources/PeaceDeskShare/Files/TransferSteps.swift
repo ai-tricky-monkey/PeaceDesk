@@ -1,3 +1,4 @@
+import PeaceDeskCore
 import PeaceDeskLink
 import Foundation
 
@@ -25,16 +26,16 @@ struct Upload: TransferSteps {
     let meter: ProgressMeter
 
     func openFolder(named name: String, source: String) async throws -> (name: String, path: String) {
-        guard case .opened(let name, let path) = try await link.ask(.openFolder(name: name, source: source)) else { throw LinkError.malformed("打开文件夹") }
+        guard case .opened(let name, let path) = try await link.ask(.openFolder(name: name, source: source)) else { throw LinkError.malformed(String(localized: "打开文件夹（答复）", defaultValue: "打开文件夹")) }
         return (name, path)
     }
 
     func finishFolder(named name: String, source: String) async throws {
-        guard case .done = try await link.ask(.finishFolder(name: name, source: source)) else { throw LinkError.malformed("收尾") }
+        guard case .done = try await link.ask(.finishFolder(name: name, source: source)) else { throw LinkError.malformed(String(localized: "收尾")) }
     }
 
     func standings(of offers: [FileOffer], laterBytes: Int64) async throws -> [FileStanding] {
-        guard case .standings(let standings) = try await link.ask(.store(files: offers, laterBytes: laterBytes)) else { throw LinkError.malformed("已有多少") }
+        guard case .standings(let standings) = try await link.ask(.store(files: offers, laterBytes: laterBytes)) else { throw LinkError.malformed(String(localized: "已有多少")) }
         return standings
     }
 
@@ -69,6 +70,6 @@ struct Download: TransferSteps {
 extension OpenedFile {
     /// 打开本机要发出去的文件或文件夹。符号链接不跟进去。
     convenience init(sending path: String) throws {
-        try self.init("打开") { open(path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC) }
+        try self.init(String(localized: "打开")) { open(path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC) }
     }
 }
