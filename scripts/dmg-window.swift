@@ -16,7 +16,11 @@ struct Window {
 
 let size = CGSize(width: 640, height: 452), iconSize = 112.0, row = 206.0
 let drag = (left: 178.0, right: 462.0)
-let firstLaunch = [("第一次打开会被系统拦下", "点「完成」，再到「系统设置 → 隐私与安全性」，往下拉到「安全性」，点「仍要打开」。"), ("macOS blocks the first launch", "Click Done. Go to System Settings → Privacy & Security, scroll down and click Open Anyway.")]
+// 送去公证的包，系统只问一句；没公证的会被拦下。
+let isNotarized = !(ProcessInfo.processInfo.environment["PEACEDESK_NOTARY_PROFILE"] ?? "").isEmpty
+let firstLaunch = isNotarized
+    ? [("第一次打开", "系统会问你要不要打开，点「打开」。"), ("First launch", "macOS asks if you want to open an app from the internet. Click Open.")]
+    : [("第一次打开会被系统拦下", "点「完成」，再到「系统设置 → 隐私与安全性」，往下拉到「安全性」，点「仍要打开」。"), ("macOS blocks the first launch", "Click Done. Go to System Settings → Privacy & Security, scroll down and click Open Anyway.")]
 let updating = [("更新", "不用拖。双击图标，它会问你要不要换掉旧的。"), ("Updating", "Don’t drag it. Double-click the icon, and it offers to replace the old copy.")]
 
 func installer(_ name: String, _ title: [String]) -> Window {

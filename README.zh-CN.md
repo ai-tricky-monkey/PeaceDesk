@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest"><img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-0.9.2%20%E9%A2%84%E8%A7%88%E7%89%88-E57A54?style=flat-square" alt="版本 0.9.2 预览版" /></a>
+  <a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest"><img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-0.9.3%20%E9%A2%84%E8%A7%88%E7%89%88-E57A54?style=flat-square" alt="版本 0.9.3 预览版" /></a>
   <a href="#能不能用"><img src="https://img.shields.io/badge/%E5%B9%B3%E5%8F%B0-macOS%2026%2B%20%7C%20Apple%20%E8%8A%AF%E7%89%87-18181B?style=flat-square" alt="macOS 26 以上，Apple 芯片" /></a>
   <a href="#从源码构建"><img src="https://img.shields.io/badge/Swift-6-F05138?style=flat-square&logo=swift&logoColor=white" alt="用 Swift 6 写成" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/%E5%BC%80%E6%BA%90%E5%8D%8F%E8%AE%AE-AGPL--3.0--only-2563EB?style=flat-square" alt="开源协议 AGPL-3.0-only" /></a>
@@ -82,7 +82,7 @@
 - 两台都要是 **Apple 芯片、macOS 26 以上**。Intel 的 Mac、Windows、iPhone 都不行。
 - 两台要在**同一个局域网**，或者同一个私有网络里，例如 Tailscale。PeaceDesk 没有自己的中转服务器。
 - 那台 Mac 重启以后，有人登录了才连得上，所以人在外面别点重启。[出门前要准备好](#出门在外)。
-- **没有苹果公证**，第一次打开要[手动放行](#第一次打开)。公司管理的 Mac 可能不让。
+- **经过苹果公证**，第一次打开[点一下「打开」](#第一次打开)就行。公司管理的 Mac 可能只许打开公司同意的应用。
 - 界面有中文（简体、繁体）和英文，跟着系统的语言走：系统是中文就显示中文，其他都显示英文。想单独换，到「系统设置 → 通用 → 语言与地区」，在「应用程序」里加上它。
 
 ## 核心特性
@@ -221,7 +221,7 @@
 | 要被控制的，例如书房的 Mac mini | [PeaceDeskHost.dmg](https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskHost.dmg) |
 | 你拿来控制的，例如随身的 MacBook Pro | [PeaceDesk.dmg](https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDesk.dmg) |
 
-打开 dmg，把图标拖进「应用程序」，就装好了。先把两台都装好、都放行，再配对。两台的登录密码都会用到。
+打开 dmg，把图标拖进「应用程序」，就装好了。先把两台都装好，再配对。两台的登录密码都会用到。
 
 <details>
 <summary><strong>用一行命令装</strong></summary>
@@ -248,7 +248,7 @@ curl -fsSL https://raw.githubusercontent.com/ai-tricky-monkey/PeaceDesk/main/ins
 
 平时不怎么用「终端」的，粘贴从网页拷来的命令，系统会说[「可能是恶意软件，已阻止粘贴」](https://support.apple.com/zh-cn/127377)。先对一遍，是上面这一行，再点「仍然粘贴」。
 
-用 `curl` 下载的文件，系统不加隔离标记，所以第一次打开不会被拦，下面「第一次打开」那三步可以跳过。
+用 `curl` 下载的文件，系统不加隔离标记，所以第一次打开连问都不问。
 
 </details>
 
@@ -257,26 +257,21 @@ curl -fsSL https://raw.githubusercontent.com/ai-tricky-monkey/PeaceDesk/main/ins
 
 下载 [PeaceDeskDemo.dmg](https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskDemo.dmg)，打开它，双击里面的图标，不用安装。看到的是真的 PeaceDesk 窗口，连着一台假的 Mac，画面是合成的。那台锁屏时，密码是 1234。菜单栏的「演示」里能断网、锁屏、接第二块屏，看看窗口里怎么说。
 
-它只在本机里跑，不连别的电脑。第一次打开也会被系统拦下，照下面三步放行。
+它只在本机里跑，不连别的电脑。
 
 </details>
 
 ### 第一次打开
 
-没有苹果公证，第一次打开会被系统拦下。两台各放行一次，以后装新版可能还要再做：
-
-1. 双击应用。系统说「未打开」，点「完成」，不要点「移到废纸篓」。没有公证的应用都会这样，不是查出了病毒。
-2. 到「系统设置 → 隐私与安全性」，往下拉到「安全性」，点「仍要打开」。这个按钮只在双击后约一小时内有，没看到就再双击一次。
-3. 系统再问一次，还是点「仍要打开」，再按指纹或输登录密码。以后双击就能开。
+应用经过苹果公证。第一次打开，系统会说它是从网上下载的，问你要不要打开，点「打开」就行，以后不再问。
 
 装好就可以推出磁盘，删掉 dmg。没拖，直接双击了 dmg 里的图标也行：点「移到「应用程序」并重新打开」，它自己搬过去。
 
 <details>
-<summary><strong>放行不了，或者提示「已损坏」</strong></summary>
+<summary><strong>打不开，或者提示「已损坏」</strong></summary>
 
-- 公司管理的 Mac 可能不允许这样打开。
-- 按住 Control 点「打开」已经不管用了，只能到系统设置里点「仍要打开」。
-- 提示「已损坏」就重新下载，不要硬开。[怎么核对下载的文件 →](https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest)
+- 公司管理的 Mac 可能只许打开公司同意的应用。
+- 提示「已损坏」或者「无法验证」，就重新下载，不要硬开。[怎么核对下载的文件 →](https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest)
 
 </details>
 
@@ -342,7 +337,7 @@ PeaceDeskHost 靠这一项动那台 Mac 的键盘和鼠标。先不开也能看�
 
 1. 在要让我控制的那台 Mac 上打开这个链接，会开始下载：https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskHost.dmg
 2. 打开「下载」文件夹里的 PeaceDeskHost.dmg，把左边的图标拖到右边写着 Applications 的文件夹上，它就是「应用程序」。再打开「应用程序」文件夹，双击 PeaceDeskHost。
-3. 弹出「未打开」是正常的，点「完成」。打开「系统设置 → 隐私与安全性」，往下拉到「安全性」，点「仍要打开」。系统再问一次，还是点「仍要打开」，再输这台 Mac 的登录密码。
+3. 系统说它是从网上下载的，问要不要打开，点「打开」。
 4. 窗口会一项一项问你。让你去系统设置的，就把 PeaceDeskHost 的开关打开。弹窗问允不允许的，点「允许」。
 5. 窗口里写着「系统与 App 保护覆盖」的话，照着它列的三步做：点「＋」选 PeaceDeskHost；点左下角的「覆盖系统保护」（也可能写作「绕过系统保护」），别点「选取 App」；逐项点「好」，再点「允许系统与 App 保护覆盖」，输密码，点「修改设置」。
 6. 到了「到另一台 Mac 上打开 PeaceDesk」，点「那边打开了，开始配对」，再点「列表里没有？」，把「私有网络」那行地址念给我。两边的数字一样，再点「一致」。过了两分钟，就点「再等两分钟」。
@@ -554,13 +549,15 @@ Tailscale 是别人家的产品，要注册它的账号。两台直连不上时�
 
 想看有没有新版，在菜单栏的「PeaceDesk」里点「检查更新…」；PeaceDeskHost 的在它的菜单栏图标里。
 
-两个应用做法一样：打开新的 dmg，不用拖，双击里面的图标。系统多半还会拦一次，照[第一次打开](#第一次打开)放行。然后点「移到「应用程序」并重新打开」。它自己退出旧的，放进废纸篓，再打开新的。不用重新配对。
+两个应用做法一样：打开新的 dmg，不用拖，双击里面的图标。系统问要不要打开，就点「打开」。然后点「移到「应用程序」并重新打开」。它自己退出旧的，放进废纸篓，再打开新的。不用重新配对。
 
 PeaceDeskHost 要在它前面更新，会断开十几秒，再自己连回来。人在外面先别换：授权万一没保住，就看不到、也动不了。非换不可的话，先确认系统的「屏幕共享」从外面连得进去。
 
 两边版本不一样也能连，只是新功能用不上。
 
 配对和授权应该都还在：PeaceDeskHost 的窗口里没有「要处理的问题」，「能连它的 Mac」里还有你这台，就没问题。
+
+**从 0.9.2 或更早的版本更新，授权要重新给一遍**：0.9.3 起换成了苹果开发者签名，系统把它当成新的应用。到「系统设置 → 隐私与安全性」，把它原来有的那几项关掉再打开；还不行，就选中它点「−」移除，再加一次。配对不受影响。以后再更新就不用了。
 
 </details>
 

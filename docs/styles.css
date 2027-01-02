@@ -540,9 +540,10 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .gate h3 { font-size: 26px; line-height: 1.3; }
 .gate-head p { margin-top: 12px; color: var(--text-sec); font-size: 16px; }
 .gate .steps { margin-top: 3px; }
+.gate .only { margin-top: 3px; color: var(--text-sec); font-size: 16px; }
 .gate .fine { grid-column: 2; padding-left: 40px; color: var(--text-sec); }
+.gate .only + .fine { margin-top: 12px; padding-left: 0; }
 .sys { display: inline-block; padding: 0 9px; border: 1px solid var(--border-strong); border-radius: 7px; background: var(--surface); color: var(--text); font-size: 0.9em; font-weight: 500; line-height: 1.6; white-space: nowrap; }
-.sys.no { color: var(--muted); }
 .gate.out { border: 1px solid var(--border); background: var(--surface-sub); }
 .last-check { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 6px 52px; margin-top: 34px; padding: 0 40px 0 34px; }
 .last-check p { padding-left: 40px; color: var(--text-sec); font-size: 16px; }
@@ -639,7 +640,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .duo-card img { width: 56px; height: 56px; margin-left: -5px; }
   .duo-card h3 { font-size: 18px; }
   .gate { grid-template-columns: minmax(0, 1fr); }
-  .gate .steps { margin-top: 24px; }
+  .gate .steps, .gate .only { margin-top: 24px; }
   .gate .fine { grid-column: 1; }
   .last-check { grid-template-columns: minmax(0, 1fr); }
   .last-check p { padding-left: 0; }

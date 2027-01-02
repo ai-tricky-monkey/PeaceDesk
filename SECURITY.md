@@ -80,7 +80,7 @@ Three things to know about:
 - **Shared clipboard.** It is off until you click **Share**. After that, whatever you copy on one Mac goes to the other, except items that password managers mark as secret.
 - **Finding Macs nearby.** The host announces its name and a hash of its public key on the local network.
 - **Logs.** On the host, `~/Library/Logs/PeaceDeskHost/host.log` records times, device names, IP addresses and actions, such as who connected, who was refused and when the screen was locked. **Connection History…** in PeaceDeskHost is read from it, and **Clear History…** deletes all of it, not just the list you see. On the Mac you control from, `~/Library/Logs/PeaceDesk/link.log` gets one line per connection: how fast it was, how often it dropped and how it ended, with no names or addresses. Neither has your keystrokes, clipboard or files in it. Take the names and addresses out of `host.log` before you share it.
-- **Downloads.** The apps are self-signed and not notarized by Apple. `SHA256SUMS.txt` tells you a download is intact, not who made it. The [install script](install.sh) runs the same check, and it won't replace an installed app with one signed by a different certificate unless you add `--new-certificate`. macOS doesn't stop files downloaded with `curl` at first launch, so you won't see its warning.
+- **Downloads.** From 0.9.3 on, the apps are signed with an Apple developer certificate and notarized: Apple has scanned them for known malware, and macOS won't open a copy that was altered afterwards. That isn't a review of the source code. Versions up to 0.9.2 were self-signed and not notarized. The [install script](install.sh) checks the checksum and the signature, and it won't replace an installed app with one signed by a different certificate, except for this one change, unless you add `--new-certificate`. macOS doesn't ask about files downloaded with `curl` at first launch.
 
 ### If you lose the Mac you control from
 
@@ -170,7 +170,7 @@ On its own it lists the paired Macs. Add a name or an ID to unpair that one.
 - **共用剪贴板。** 你点了「共用」才开。开了以后，复制的东西都会到另一台，密码管理器标了保密的除外。
 - **附近的 Mac 能看到它。** 那台 Mac 会在局域网里广播自己的名字和公钥的哈希。
 - **日志。** 那台 Mac 的 `~/Library/Logs/PeaceDeskHost/host.log` 记时间、设备名、IP 地址和动作，例如谁连上了、没让谁连、什么时候锁了屏。PeaceDeskHost 里的「连接记录…」就是从它读的，「清空记录…」会把它整个删掉，不只是看得见的那一页。这台 Mac 的 `~/Library/Logs/PeaceDesk/link.log` 每次连接记一行：多快、断了几次、怎么结束的，没有名字和地址。两边都不记按键、剪贴板和文件内容。把 `host.log` 发给别人之前，先去掉名字和地址。
-- **下载的应用。** 是自己签名的，没有苹果公证。`SHA256SUMS.txt` 只能说明文件没下坏，不能证明是谁做的。[安装脚本](install.sh)也核对这一份；新版的签名证书和你装着的那份不一样，它就不装，除非你加上 `--new-certificate`。用 `curl` 下载的文件，第一次打开时系统不拦，也就看不到那句提醒。
+- **下载的应用。** 0.9.3 起用苹果开发者证书签名，也经过苹果公证：苹果扫过一遍，没有查出已知的恶意软件；之后被人改过的，系统不让打开。这不等于苹果审过源码。0.9.2 和更早的是自己签名的，没有公证。[安装脚本](install.sh)会核对校验值和签名；新版的签名证书和你装着的那份不一样，它就不装，只有这一次换证书例外，别的情况要你加上 `--new-certificate`。用 `curl` 下载的文件，第一次打开时系统不会问。
 
 ### 你这台丢了
 

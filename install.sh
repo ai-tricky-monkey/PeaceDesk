@@ -46,7 +46,7 @@ main() {
   (cd "$work" && grep -F "  $name.dmg" SHA256SUMS.txt | shasum -a 256 -c --status -) || stop "下载的文件和发布页上的校验值对不上，再下一次。" "The download does not match its checksum. Try again."
   mkdir "$work/disk"
   hdiutil attach -quiet -readonly -nobrowse -noautoopen -mountpoint "$work/disk" "$work/$name.dmg" || stop "打不开下载的磁盘映像，没有安装。" "Could not open the disk image. Nothing was installed."
-  local new="$work/disk/$name.app" was
+  local new="$work/disk/$name.app" was renewed=0
   codesign --verify --strict "$new" 2>/dev/null || stop "签名验不过，没有安装。" "The signature is not valid. Nothing was installed."
   [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$new/Contents/Info.plist")" = "$id" ] || stop "下载到的不是 ${name}，没有安装。" "This is not $name. Nothing was installed."
 
@@ -55,7 +55,10 @@ main() {
   if [ -e "$old" ]; then
     # 系统授权跟着签名证书走。换了证书，要么是发布说明里说过的，要么就是有人动了手脚。装着的那一份本来就残缺，就没有证书可比。
     was="$(codesign -d -r- "$old" 2>/dev/null | sed 's/^designated => //')" || was=""
-    if [ -n "$was" ] && [ "$accepts_new_certificate" = 0 ] && ! codesign --verify --strict -R="$was" "$new" 2>/dev/null; then
+    if [ -n "$was" ] && ! codesign --verify --strict -R="$was" "$new" 2>/dev/null; then renewed=1; fi
+    # 0.9.3 起，从自己做的证书换成了苹果开发者证书。只有这一种换法不用问。
+    if [ "$renewed" = 1 ] && [ "$accepts_new_certificate" = 0 ] && ! { [[ "$was" == *'certificate leaf = H"4827f867af53ad3b8a9224cf853ce4af6a07f771"'* ]] &&
+      codesign --verify --strict -R="identifier \"$id\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = DKKEBGWM7P" "$new" 2>/dev/null; }; then
       stop "新版的签名证书和你装着的那一份不一样，没有安装。发布说明里写明换了证书，再用下面这一行装。" \
            "The new version is signed with a different certificate. Nothing was installed. If the release notes announce this, install it with the line below.
   curl -fsSL https://raw.githubusercontent.com/ai-tricky-monkey/PeaceDesk/main/install.sh | ${PEACEDESK_APPLICATIONS:+PEACEDESK_APPLICATIONS=\"$folder\" }bash -s -- $role --new-certificate"
@@ -65,6 +68,10 @@ main() {
   fi
   mv "$work/new.app" "$old" || { rm -rf "$old"; stop "放不进 ${folder}，已经还原。" "Cannot put it into $folder. Everything is back as it was."; }
   echo "✓ $old $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$old/Contents/Info.plist")"
+  if [ "$renewed" = 1 ] && [ "$role" != demo ]; then
+    printf '! %s\n  %s\n' "换了签名证书，系统把它当成新的应用：以前给过的授权，要到「系统设置 → 隐私与安全性」里关掉再打开。配对还在。" \
+      "The signing certificate changed, so macOS treats this as a new app. In System Settings → Privacy & Security, turn each permission it had off and on again. Pairing stays."
+  fi
   [ -n "${PEACEDESK_APPLICATIONS:-}" ] || open "$old"
 }
 

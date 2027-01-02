@@ -72,9 +72,11 @@ for bundle in "$BIN"/*.bundle; do
 done
 strip -Sx "$APP/Contents/MacOS/$PRODUCT"
 
+# 公证要求签名带苹果的时间戳；自己建的证书用不着，也省得每次联网。
+case "$IDENTITY" in "Developer ID Application: "*) STAMP=--timestamp ;; *) STAMP=--timestamp=none ;; esac
 # 首次使用证书时钥匙串可能弹窗等人点，无人值守时不能一直卡着
 perl -e 'alarm shift; exec @ARGV' 60 \
-  codesign --force --options runtime --timestamp=none --sign "$IDENTITY" --identifier "$BUNDLE_ID" "$APP" \
+  codesign --force --options runtime "$STAMP" --sign "$IDENTITY" --identifier "$BUNDLE_ID" "$APP" \
   || { echo "签名失败或等待超过 60 秒（钥匙串可能在等你点「允许」）。" >&2; exit 1; }
 codesign --verify --strict "$APP"
 echo "$APP"

@@ -1,5 +1,17 @@
 # 更新日志 / Changelog
 
+## 0.9.3（2027-01，预览版 / preview）
+
+有苹果公证了，第一次打开不再被系统拦下。功能没有变。仍是预览版，还没有在两台真机之间完整连过。
+
+- **用苹果开发者证书签名，也经过苹果公证**。第一次打开，系统只问一句，点「打开」就行。
+- **从 0.9.2 或更早的版本更新，系统授权要重新给一遍**：录屏、键盘和鼠标、本地网络。换了签名，系统把它当成新的应用。配对和存的密码都还在。要在被控制的那台前面更新，别在外面换。以后再更新就不用了。
+
+The apps are now notarized by Apple, so macOS no longer blocks the first launch. Nothing else has changed. This is still a preview, not yet run end to end between two real Macs.
+
+- **Signed with an Apple developer certificate and notarized by Apple.** The first time, macOS only asks whether to open the app. Click Open.
+- **When you update from 0.9.2 or earlier, you have to grant the permissions again**: screen recording, keyboard and mouse, and local network. The signature changed, so macOS treats the app as new. Pairing and saved passwords stay. Update the Mac to be controlled while you're at it, not from a distance. Later updates won't need this.
+
 ## 0.9.2（2026-12，预览版 / preview）
 
 安装更简单了：打开 dmg，把图标拖进「应用程序」。仍是预览版，还没有在两台真机之间完整连过。

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PeaceDesk：一台 Mac 控制另一台 Mac</title>
-  <meta name="description" content="一台 Mac 控制另一台 Mac，两台直接连。打开就是那台 Mac 的桌面，⌘Tab 也归它；断开就锁屏。免费，源码公开，不用注册账号。要 Apple 芯片和 macOS 26 以上。0.9.2 预览版。">
+  <meta name="description" content="一台 Mac 控制另一台 Mac，两台直接连。打开就是那台 Mac 的桌面，⌘Tab 也归它；断开就锁屏。免费，源码公开，不用注册账号。要 Apple 芯片和 macOS 26 以上。0.9.3 预览版。">
   <link rel="canonical" href="https://ai-tricky-monkey.github.io/PeaceDesk/">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#FBFCFE" media="(prefers-color-scheme: light)">
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="PeaceDesk">
   <meta property="og:title" content="PeaceDesk：一台 Mac 控制另一台 Mac · Control one Mac from another">
-  <meta property="og:description" content="打开就是那台 Mac 的桌面，断开就锁屏。免费，源码公开，不用注册账号。0.9.2 预览版。Open the app and you’re at the other Mac’s desktop. It locks when you leave. Free and open source, with no account. 0.9.2 preview.">
+  <meta property="og:description" content="打开就是那台 Mac 的桌面，断开就锁屏。免费，源码公开，不用注册账号。0.9.3 预览版。Open the app and you’re at the other Mac’s desktop. It locks when you leave. Free and open source, with no account. 0.9.3 preview.">
   <meta property="og:url" content="https://ai-tricky-monkey.github.io/PeaceDesk/">
   <meta property="og:image" content="https://ai-tricky-monkey.github.io/PeaceDesk/assets/og.png">
   <meta property="og:image:width" content="1200">
@@ -49,7 +49,7 @@
     <a class="brand" href="#top">
       <img src="assets/icon.png" width="512" height="512" alt="">
       <span>PeaceDesk</span>
-      <span class="brand-ver" data-i18n="version">0.9.2 预览版</span>
+      <span class="brand-ver" data-i18n="version">0.9.3 预览版</span>
     </a>
     <nav class="nav-links" aria-label="这一页的内容" data-i18n-attr="aria-label:nav_label">
       <a href="#try" data-i18n="nav_try">试一试</a>
@@ -92,7 +92,7 @@
   <!-- 首屏 -->
   <section class="hero">
     <div class="container hero-in">
-      <p class="hero-tag"><a href="#status"><b data-i18n="version">0.9.2 预览版</b><span data-i18n="hero_tag">还没有在两台真机之间<span class="nb">完整连过</span></span></a></p>
+      <p class="hero-tag"><a href="#status"><b data-i18n="version">0.9.3 预览版</b><span data-i18n="hero_tag">还没有在两台真机之间<span class="nb">完整连过</span></span></a></p>
       <h1 data-i18n="h1">一台 Mac <wbr>控制<wbr>另一台 Mac。<br>两台直接连。</h1>
       <p class="hero-sub" data-i18n="hero_sub"><span class="nb">打开就是那台 Mac 的桌面，</span><span class="nb">画面一出来就能打字。</span><span class="nb">⌘Tab 这类快捷键也归它，</span><span class="nb">关掉窗口就是断开。</span></p>
       <h2 class="duo-h" data-i18n="duo_h">两台 Mac，各装一个</h2>
@@ -109,7 +109,7 @@
           <a class="btn btn-primary btn-lg" href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskHost.dmg" data-i18n="get_there">下载 PeaceDeskHost <span class="kind">dmg</span></a>
         </article>
       </div>
-      <p class="hero-note" data-i18n="hero_note"><span class="nb">两台都要 Apple 芯片、</span><span class="nb">macOS 26 以上，</span><span class="nb">连着同一个局域网，</span>或者同一个私有网络。<br><b class="nb">现在是预览版</b>，第一次打开会被系统拦下。<span class="go"><a href="#status">做到哪一步了</a><a href="#start">先看怎么装</a></span></p>
+      <p class="hero-note" data-i18n="hero_note"><span class="nb">两台都要 Apple 芯片、</span><span class="nb">macOS 26 以上，</span><span class="nb">连着同一个局域网，</span>或者同一个私有网络。<br><b class="nb">现在是预览版。</b><span class="go"><a href="#status">做到哪一步了</a><a href="#start">先看怎么装</a></span></p>
     </div>
     <div class="stage">
       <noscript id="hero-picture"><picture>
@@ -459,7 +459,7 @@
       <div class="table-wrap" role="region" aria-labelledby="cmp-h" tabindex="0">
         <table class="compare">
           <thead>
-            <tr><td></td><th scope="col">PeaceDesk 0.9.2<small data-i18n="from_us">来自源码，还没有在两台真机之间验过</small></th><th scope="col"><span data-i18n="col_uu">UU 远程</span><small data-i18n="from_uu">来自它 <span class="nb">2026-12-27</span> 的公开文档，<span class="nb">没有实测</span></small></th><th scope="col"><span data-i18n="col_ss">系统自带<span class="nb">「屏幕共享」</span></span><small data-i18n="from_ss">来自苹果的使用手册，没有实测</small></th></tr>
+            <tr><td></td><th scope="col">PeaceDesk 0.9.3<small data-i18n="from_us">来自源码，还没有在两台真机之间验过</small></th><th scope="col"><span data-i18n="col_uu">UU 远程</span><small data-i18n="from_uu">来自它 <span class="nb">2026-12-27</span> 的公开文档，<span class="nb">没有实测</span></small></th><th scope="col"><span data-i18n="col_ss">系统自带<span class="nb">「屏幕共享」</span></span><small data-i18n="from_ss">来自苹果的使用手册，没有实测</small></th></tr>
           </thead>
           <tbody>
             <tr class="group"><th colspan="4" scope="rowgroup"><span data-i18n="g1">别家有，PeaceDesk 没有</span></th></tr>
@@ -498,13 +498,13 @@
     <div class="container">
       <div class="head left">
         <h2 id="start-h" data-i18n="start_h">怎么装。</h2>
-        <p data-i18n="start_p">两台都先装好、都放行，再配对。还要给几项授权，两台的登录密码都会用到，下面都写了。配好以后，打开就连。</p>
+        <p data-i18n="start_p">两台都先装好，再配对。还要给几项授权，两台的登录密码都会用到，下面都写了。配好以后，打开就连。</p>
       </div>
       <div class="sides">
         <article class="side">
           <header><img src="assets/icon-host.png" width="512" height="512" loading="lazy" alt=""><h3><span data-i18n="side1_h">要被控制的 Mac</span><small>PeaceDeskHost</small></h3></header>
           <ol class="steps">
-            <li data-i18n="s1"><a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskHost.dmg">下载 PeaceDeskHost</a>，打开 dmg，把图标拖进<span class="nb">「应用程序」，</span>再从那里打开。<a class="nb" href="#first-open">系统会拦一次</a>。</li>
+            <li data-i18n="s1"><a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskHost.dmg">下载 PeaceDeskHost</a>，打开 dmg，把图标拖进<span class="nb">「应用程序」，</span>再从那里打开。<a class="nb" href="#first-open">系统会问一句</a>。</li>
             <li data-i18n="s2">照着窗口一项一项做。要去系统设置的，<span class="nb">点「去打开」，</span>把 PeaceDeskHost <span class="nb">的开关打开；</span>弹窗来问的，<span class="nb">点「允许」。</span>键盘和鼠标那项，macOS 27.3 起<a class="nb" href="#override">要多点几步</a>；也可以点<span class="nb">「先不开，只看画面」。</span></li>
             <li data-i18n="s3">最后一步是配对。先去把另一台<span class="nb">装好、打开，</span><span class="nb">再回来点</span><span class="nb">「那边打开了，开始配对」。</span>两分钟没等到，<span class="nb">就点「再等两分钟」。</span></li>
           </ol>
@@ -513,7 +513,7 @@
         <article class="side">
           <header><img src="assets/icon.png" width="512" height="512" loading="lazy" alt=""><h3><span data-i18n="side2_h">你拿来控制的 Mac</span><small>PeaceDesk</small></h3></header>
           <ol class="steps">
-            <li data-i18n="s4"><a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDesk.dmg">下载 PeaceDesk</a>，打开 dmg，把图标拖进<span class="nb">「应用程序」，</span>再从那里打开。<a class="nb" href="#first-open">系统会拦一次</a>。</li>
+            <li data-i18n="s4"><a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDesk.dmg">下载 PeaceDesk</a>，打开 dmg，把图标拖进<span class="nb">「应用程序」，</span>再从那里打开。<a class="nb" href="#first-open">系统会问一句</a>。</li>
             <li data-i18n="s5">系统问「本地网络」，点「允许」，不给就<span class="nb">连不上</span>同一<span class="nb">局域网里的</span> Mac。想把 ⌘Tab 这类<span class="nb">系统快捷键</span><span class="nb">也发过去，</span>到「设置…」里<span class="nb">点「去打开」，</span>给它和那台一样的<a class="nb" href="#override">键盘和鼠标授权</a>；<span class="nb">不给也能连。</span></li>
             <li data-i18n="s6">那台 Mac 会自己出现在窗口里。<span class="nb">点「配对」，</span><span class="nb">按指纹或输密码。</span><span class="nb">先点哪边都行，</span>这边最多等 <span class="nb">10 分钟。</span>两边出现同一个 <span class="nb">6 位数字，</span><span class="nb">都点「一致」，</span><span class="nb">就直接连上。</span>一直没出现，就在那台开始配对以后点<span class="nb">「列表里没有？」，</span>把它显示的地址填进这边的<span class="nb">「用地址配对…」。</span></li>
           </ol>
@@ -534,22 +534,18 @@
           <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/ai-tricky-monkey/PeaceDesk/main/install.sh | bash</code><button type="button" class="btn btn-secondary btn-sm needs-js" aria-live="polite" data-i18n="copy">复制</button></div>
           <p data-i18n="curl_p3">只有一台 Mac，先看演示：</p>
           <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/ai-tricky-monkey/PeaceDesk/main/install.sh | bash -s -- demo</code><button type="button" class="btn btn-secondary btn-sm needs-js" aria-live="polite" data-i18n="copy">复制</button></div>
-          <p data-i18n="curl_p4">它下载最新版，核对校验值和签名，放进「应用程序」，再打开。不要管理员密码，不改系统设置，不留后台程序。不放心就先<a href="https://github.com/ai-tricky-monkey/PeaceDesk/blob/main/install.sh">打开脚本看一眼</a>。用 curl 下载的文件，系统不加隔离标记，所以第一次打开不会被拦。</p>
+          <p data-i18n="curl_p4">它下载最新版，核对校验值和签名，放进「应用程序」，再打开。不要管理员密码，不改系统设置，不留后台程序。不放心就先<a href="https://github.com/ai-tricky-monkey/PeaceDesk/blob/main/install.sh">打开脚本看一眼</a>。用 curl 下载的文件，系统不加隔离标记，所以第一次打开连问都不问。</p>
           <p data-i18n="curl_p5">平时不怎么用「终端」的，粘贴从网页拷来的命令，系统会说<a href="https://support.apple.com/zh-cn/127377">「可能是恶意软件，已阻止粘贴」</a>。先对一遍，是上面这一行，再点<span class="nb">「仍然粘贴」。</span></p>
         </details>
       </div>
 
       <div class="gate" id="first-open">
         <div class="gate-head">
-          <h3 data-i18n="gate_h">第一次打开，<wbr>系统会拦一下。</h3>
-          <p data-i18n="gate_p">两个应用都没有苹果公证，<span class="nb">是自己签名的。</span>每台<span class="nb">放行一次，</span>以后<span class="nb">双击就开。</span><span class="nb">装新版时，</span><span class="nb">可能还要再放行。</span></p>
+          <h3 data-i18n="gate_h">第一次打开，<wbr>点一下「打开」。</h3>
+          <p data-i18n="gate_p">两个应用都经过苹果公证。</p>
         </div>
-        <ol class="steps">
-          <li data-i18n="gate1">双击应用。系统弹出「未打开“PeaceDeskHost”」（另一台上是“PeaceDesk”），说 Apple 无法验证它有没有恶意软件。没有公证的应用都会看到这句，<span class="nb">不是查出了病毒。</span><span class="nb">点 <span class="sys">完成</span>，</span><span class="nb">不要点 <span class="sys no">移到废纸篓</span>。</span></li>
-          <li data-i18n="gate2">打开「系统设置 → 隐私与安全性」，往下拉到「安全性」，找到写着<span class="nb">这个应用名字的</span>那一行，<span class="nb">点 <span class="sys">仍要打开</span>。</span><span class="nb">这个按钮</span>只在双击后<span class="nb">约一小时内有，</span><span class="nb">没看到就</span><span class="nb">再双击一次。</span></li>
-          <li data-i18n="gate3">系统再问一次，<span class="nb">还是点 <span class="sys">仍要打开</span>，</span>再输这台 Mac 的登录密码，或者按指纹。</li>
-        </ol>
-        <p class="fine" data-i18n="gate_fine">按住 Control 点「打开」已经不管用。提示「已损坏」就重新下载，不要硬开。<span class="nb">公司管理的 Mac，</span><span class="nb">可能不让放行。</span></p>
+        <p class="only" data-i18n="gate1">双击应用。系统会说它是从网上下载的，问你要不要打开，<span class="nb">点 <span class="sys">打开</span>。</span>以后双击就开，<span class="nb">不再问。</span></p>
+        <p class="fine" data-i18n="gate_fine">提示「已损坏」或者<span class="nb">「无法验证」，</span>就重新下载，不要硬开。<span class="nb">公司管理的 Mac，</span>可能只许打开<span class="nb">公司同意的应用。</span></p>
       </div>
 
       <div class="gate out" id="away">
@@ -631,13 +627,13 @@
         <details><summary data-i18n="q9">要钱吗？</summary><p data-i18n="a9">不要，也不分会员。源码公开，下载就能用。</p></details>
         <details><summary data-i18n="q10">它会联网吗？</summary><p data-i18n="a10">它只在你自己的两台 Mac 之间通信，只有一个例外：问 GitHub 最新的是哪一版。默认不问。你点「检查更新…」时问一次；你打开了「每天自动检查更新」，才会每天问一次，没问到就过一小时再试。</p><p data-i18n="a10_2">只问 api.github.com，发出去的只有这个请求本身和应用的名字，没有版本号、系统、语言、编号，也没有 Cookie。和打开任何网站一样，GitHub 会看到你的网络地址。两台各查各的，要分别关。应用不会自己下载或替换，「去下载」只是用浏览器打开 GitHub 上的发布页。</p></details>
         <details><summary data-i18n="q8">会收集数据吗？</summary><p data-i18n="a8">不会。没有账号，也没有我们的服务器。日志只留在各自的 Mac 上，不记按键、剪贴板和文件内容。</p></details>
-        <details><summary data-i18n="q2">没有苹果公证，怎么知道装的是什么？</summary><p data-i18n="a2">公证是苹果替你扫一遍，这两个应用没有做。源码全部公开，想更放心，就自己从源码构建。直接下载的这份，是作者在自己的 Mac 上打的包。SHA256SUMS.txt 只能说明文件没下坏，不能证明它<span class="nb">出自哪份源码。</span></p></details>
+        <details><summary data-i18n="q2">怎么知道装的是什么？</summary><p data-i18n="a2">两个应用都有苹果开发者签名，也经过苹果公证：苹果扫过一遍，没有查出已知的恶意软件；之后被人改过的，系统不让打开。这不等于苹果审过源码。源码全部公开，想更放心，就自己从源码构建。直接下载的这份，是作者在自己的 Mac 上打的包。SHA256SUMS.txt 只能说明文件没下坏，不能证明它<span class="nb">出自哪份源码。</span></p></details>
         <details><summary data-i18n="q3">网断了会怎样？</summary><p data-i18n="a3">窗口停在断开前的样子，自己一直重连，不用你点。30 秒还没接上，那台 Mac 就锁屏，<span class="nb">这之前</span><span class="nb">桌面是敞着的。</span></p></details>
         <details><summary data-i18n="q4">那台 Mac 的密码存在哪？</summary><p data-i18n="a4">默认不存，每次在锁屏上自己输。愿意存的话，它用安全芯片里的密钥加密，存在你拿来控制的那台 Mac 上，每次用都要按指纹，或者输这台的<span class="nb">登录密码。</span></p></details>
         <details><summary data-i18n="q5">刚重启、还没登录，怎么办？</summary><p data-i18n="a5">先用系统自带的「屏幕共享」登录进去，再用 PeaceDesk 连。「屏幕共享」要提前打开，两台还要在同一个局域网里，或者私有网络已经自己连上。Tailscale 的商店版要登录以后才运行，所以人在外面多半进不去。</p><p data-i18n="a5_2">开着文件保险箱的，在这之前还要用 ssh 登录一次，解锁磁盘，所以「远程登录」也得提前打开。出远门前，最好在那个局域网里留一台常开的设备，<span class="nb">从它那里进去。</span></p></details>
         <details><summary data-i18n="q6">要在路由器上开端口吗？</summary><p data-i18n="a6">不要。那台 Mac 只处理来自局域网和私有网络地址的连接，别把 7790 和 7791 <span class="nb">开放到外网。</span></p></details>
         <details><summary data-i18n="q7">Intel 的 Mac、Windows、iPhone 能用吗？</summary><p data-i18n="a7">不能。两台都要 Apple 芯片、<span class="nb">macOS 26 以上。</span></p></details>
-        <details><summary data-i18n="q11">怎么更新？</summary><p data-i18n="a11">两台都要换，先换要被控制的那台，换的时候要有人在它前面。两台做法一样：打开新的 dmg，不用拖，双击里面的图标。<a class="nb" href="#first-open">系统多半还会拦一次</a>，放行以后，点「移到「应用程序」并重新打开」。它自己退出旧的，放进废纸篓，再打开新的。要被控制的那台会断开十几秒，再自己接回来。</p><p data-i18n="a11_2">人在外面先别换那台：授权万一没保住，就看不到、也动不了。非换不可的话，先确认系统的「屏幕共享」从外面连得进去。</p></details>
+        <details><summary data-i18n="q11">怎么更新？</summary><p data-i18n="a11">两台都要换，先换要被控制的那台，换的时候要有人在它前面。两台做法一样：打开新的 dmg，不用拖，双击里面的图标。系统问要不要打开，就点「打开」，再点「移到「应用程序」并重新打开」。它自己退出旧的，放进废纸篓，再打开新的。要被控制的那台会断开十几秒，再自己接回来。从 0.9.2 或更早的版本换过来，<b>系统授权要重新给一遍</b>：换了签名，系统把它当成新的应用。配对还在。</p><p data-i18n="a11_2">人在外面先别换那台：授权万一没保住，就看不到、也动不了。非换不可的话，先确认系统的「屏幕共享」从外面连得进去。</p></details>
         <details><summary data-i18n="q12">怎么卸载？</summary><p data-i18n="a12">要被控制的那台，点菜单栏图标里的「卸载 PeaceDeskHost…」。它会取消所有配对，收回登录终端的钥匙，删掉设置和记录，把自己放进废纸篓，以后不再自动打开。只把应用拖进废纸篓不算卸载，自动运行和钥匙都还在。</p><p data-i18n="a12_2">你拿来控制的那台，先在 PeaceDeskHost 里取消它的配对，再退出应用，拖进废纸篓。系统里给过的授权，两台都要自己去掉。应用打不开时怎么做、还剩哪些文件，<a href="https://github.com/ai-tricky-monkey/PeaceDesk/blob/main/README.zh-CN.md#更新和卸载">说明里都写着</a>。</p></details>
         <details><summary data-i18n="q13">出了问题，怎么告诉作者？</summary><p data-i18n="a13">菜单栏里点「帮助 → 反馈问题…」，PeaceDeskHost 里是窗口最下面的「帮助」。它先把要拷的内容原样给你看：应用和系统的版本、机型，PeaceDesk 里还有最近几次连接有多快、怎么断的，PeaceDeskHost 里还有三项授权给了没有。点「拷贝并打开」才拷到剪贴板，再打开 GitHub 的提问页，由你自己粘贴、自己发出。</p><p data-i18n="a13_2">里面没有名字、地址和账号，这个功能自己不往外发任何东西。</p></details>
       </div>
@@ -665,7 +661,7 @@
         </article>
       </div>
       <div class="dl before-you-open">
-        <div><h3 data-i18n="first_h">第一次打开会被拦下</h3><p data-i18n="first_p">没有苹果公证。第一次打开会被系统拦下：到「系统设置 → 隐私与安全性」，拉到「安全性」，<span class="nb">点「仍要打开」，</span><span class="nb">输一次密码。</span>两台 Mac <span class="nb">各做一次，</span>以后装新版可能还要再做。公司管理的 Mac 可能不允许这样打开。<a class="nb" href="#first-open">一步一步看</a></p></div>
+        <div><h3 data-i18n="first_h">第一次打开，点「打开」</h3><p data-i18n="first_p">经过苹果公证。第一次打开，系统会问要不要打开从网上下载的应用，<span class="nb">点「打开」就行。</span>公司管理的 Mac 可能只许打开公司同意的应用。</p></div>
         <div><h3 data-i18n="now_h">0.9 是预览版</h3><p data-i18n="now_p">适合愿意帮忙试的人。录屏、键盘鼠标、锁屏和虚拟屏，还没有在两台真机之间完整试过。第一次用，请在两台 Mac 都够得着的时候试。测试时苹果的视频编码器<span class="nb">崩过一次，</span>整台 Mac 重启，原因没有确定，连接前先存好<span class="nb">手头的东西。</span><a class="nb" href="#status">做到哪一步了</a></p></div>
       </div>
       <p class="center demo-line" data-i18n="dl_demo">想先看看？只有一台 Mac 也行：<a class="nb" href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest/download/PeaceDeskDemo.dmg">下载 PeaceDeskDemo</a>，打开 dmg，双击图标，<span class="nb">不用安装。</span>看到的是<span class="nb">真的 PeaceDesk 窗口，</span>连着一台假的 Mac。画面是合成的，锁屏密码是 1234。</p>
@@ -677,7 +673,7 @@
           <p data-i18n="verify_none">只显示 <code>no file was verified</code>，就是这个文件夹里没有下载的 dmg。</p>
         </details>
       </div>
-      <p class="fine center links" data-i18n="dl_links"><a href="#first-open">第一次打开被拦下怎么办</a><a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest">发布说明</a><a href="https://github.com/ai-tricky-monkey/PeaceDesk">源码</a><a href="https://github.com/ai-tricky-monkey/PeaceDesk/blob/main/LICENSE">AGPL-3.0 许可</a></p>
+      <p class="fine center links" data-i18n="dl_links"><a href="#first-open">第一次打开</a><a href="https://github.com/ai-tricky-monkey/PeaceDesk/releases/latest">发布说明</a><a href="https://github.com/ai-tricky-monkey/PeaceDesk">源码</a><a href="https://github.com/ai-tricky-monkey/PeaceDesk/blob/main/LICENSE">AGPL-3.0 许可</a></p>
     </div>
   </section>
 </main>
